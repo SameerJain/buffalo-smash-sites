@@ -1,4 +1,4 @@
-// usage: node --env-file=.env series/backfill/game.mjs [--icons]
+// usage: node --env-file=../Sama-tracker/.env series/backfill/game.mjs [--icons]
 // saves the games in a series' extraGames that nothing has asked start.gg about yet. the refresh does the same for new nights.
 // --icons also fetches each game's character icons into series/page/char-icons, once
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';

@@ -1,12 +1,12 @@
 // saves the start.gg histories the upset lists are ranked by. it can take hours, so it's run by hand:
 // estimate, without requests or writes: node series/backfill/upsets.mjs [slug] [--game melee] --estimate
-// fetch/resume: node --env-file=.env series/backfill/upsets.mjs [slug] [--game melee] --fetch --players 10
+// fetch/resume: node --env-file=../Sama-tracker/.env series/backfill/upsets.mjs [slug] [--game melee] --fetch --players 10
 // explicit frequent-player set sample: add --candidates 100; omit it for every saved singles set
 // discover actual page counts first: use --probe instead of --fetch (only missing first pages)
 // rebuild reports from the existing cache only: node series/backfill/upsets.mjs [slug] --offline
 import path from 'node:path';
-import { getSetHistory } from '../../src/startgg/index.js';
 import { setRequestGap } from '../../src/startgg/queue.js';
+import { getSetHistory } from '../../src/startgg/sets.js';
 import { secondsNow } from '../../src/time.js';
 import { REQUEST_GAP } from '../scrape/lookups.mjs';
 import { everySeries, readJSON, ROOT, writeAtomic, writeJSON } from '../shared/files.mjs';

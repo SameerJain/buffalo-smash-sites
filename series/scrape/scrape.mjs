@@ -1,6 +1,5 @@
-// start.gg requests for the series scrapes, through the bot's own queue in src/startgg/queue.js: the same rate limit, retries,
-// outage tracking and page splitting. the scrapes share the token with the deployed bot, so they ask a little slower than its
-// 800ms
+// start.gg requests for the series scrapes, through the queue in src/startgg/queue.js: its rate limit, retries and page
+// splitting. the scrapes share the token with the deployed bot, so they ask a little slower than its 800ms
 import { allPages, fitPage, pagesOf, query, setRequestGap } from '../../src/startgg/queue.js';
 import { byStart } from '../stats/dates.mjs';
 
@@ -8,7 +7,7 @@ setRequestGap(900);
 
 // a clear error instead of start.gg's 401 when the token isn't loaded
 function needToken() {
-  if (!process.env.STARTGG_TOKEN) throw new Error('missing STARTGG_TOKEN, run it with --env-file=.env');
+  if (!process.env.STARTGG_TOKEN) throw new Error('missing STARTGG_TOKEN, run it with --env-file=../Sama-tracker/.env');
 }
 
 async function ask(text, variables) {

@@ -1,0 +1,7 @@
+# npm run format lays out the pages' styles and the code that runs in the browser.
+# everything else stays as it's written
+*
+!*/
+!series/page/styles/**
+!series/page/browser/**
+.vercel/

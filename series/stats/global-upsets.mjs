@@ -19,7 +19,7 @@ const METHOD = {
     + 'The page orders them by pregame prediction.',
   elo: { initialRating: INITIAL_RATING, k: K, scale: SCALE, decay: 'none', games: 'separate ratings' },
   timing: 'Only completedAt strictly before the target; equal-second results update together. No night-date fallback.',
-  prediction: 'Unmodified src/stats/predict.js on pre-set game-matched history: H2H, softened common opponents and historical seeds. '
+  prediction: 'src/stats/predict.js, the bot\'s /predict without Slippi, on pre-set game-matched history: H2H, softened common opponents and historical seeds. '
     + 'Diagnostic only, not blended into Elo.',
   limits: [
     'Elo probabilities are model estimates, not calibrated historical odds or subjective reputation.',
@@ -177,7 +177,7 @@ function ratingBook() {
   };
 }
 
-// the bot's own model on what was known before the set
+// the bot's /predict model on what was known before the set
 function pregame({ game, winner, loser, completedAt }, book) {
   const setsBefore = ({ playerId, record }) => book.get(game, playerId).sets.slice(0, record.total).reverse();
   const prediction = predict(

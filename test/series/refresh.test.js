@@ -173,7 +173,7 @@ test('with no token it stops right away, and with no network it waits for the ne
   const noToken = openTick(t);
   assert.equal(await noToken.tick(), 1);
   assert.deepEqual(noToken.calls.run, []);
-  assert.equal(noToken.saved().a.lastError.message, 'no STARTGG_TOKEN, run it with --env-file=.env');
+  assert.equal(noToken.saved().a.lastError.message, 'no STARTGG_TOKEN, run it with --env-file=../Sama-tracker/.env');
 });
 
 test('it waits for the network after a laptop wakes, and gives up instead of hanging', async () => {

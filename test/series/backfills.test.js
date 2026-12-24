@@ -319,7 +319,7 @@ test('the organizer backfill stops on a reply missing a night, instead of saving
   assert.deepEqual(read('notes/organizers.json'), known);
 });
 
-test('a lookup given no api asks start.gg through the bot\'s own queue', async (t) => {
+test('a lookup given no api asks start.gg through the shared queue', async (t) => {
   t.after(() => setRequestGap(0));
   const { root, read } = repo(t, { 'notes/tournaments.json': [{ id: 1 }] });
   mockApi(() => ({ t1: { id: 1, owner: { id: 2, slug: 'user/to', player: { gamerTag: 'TO' } } } }));

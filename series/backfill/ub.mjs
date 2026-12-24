@@ -5,7 +5,7 @@
 //   melee        nights of melee and nothing else
 //   one-offs     casual events run outside the competitive club, which stay out of every other view
 // it also fills in the main bracket's top 8 for off weeks saved before those were kept.
-// usage: node --env-file=.env series/backfill/ub.mjs
+// usage: node --env-file=../Sama-tracker/.env series/backfill/ub.mjs
 // it skips what's done, so it's fine to rerun. requests go 1.5s apart, since the deployed bot shares the token
 import path from 'node:path';
 import { setRequestGap } from '../../src/startgg/queue.js';

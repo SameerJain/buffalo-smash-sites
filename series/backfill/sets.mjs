@@ -1,7 +1,7 @@
 // fills in what the series scrapes are missing: set results for events scraped before those were saved, nights saved empty
 // because the scan found them early, each off-week night's singles bracket, and every night's melee entrants, since melee
 // players count toward attendance.
-// usage: node --env-file=.env series/backfill/sets.mjs [slug]
+// usage: node --env-file=../Sama-tracker/.env series/backfill/sets.mjs [slug]
 // it skips what's done, so it's fine to rerun. requests go 1.5s apart, slower than the refresh, since the deployed bot shares
 // the token's 80 a minute
 import path from 'node:path';

@@ -29,7 +29,7 @@ new doubles and rechecks recent results.`;
 
 const MELEE_UPSETS = `The Melee page has its own list, from Melee sets and Melee history only, with its
 numbers in \`data/melee/global-upsets.json\`. A set counts once both players' histories
-are cached, and \`node --env-file=.env series/backfill/upsets.mjs --game melee --fetch\`
+are cached, and \`node --env-file=../Sama-tracker/.env series/backfill/upsets.mjs --game melee --fetch\`
 adds anyone new.`;
 
 const thousands = (n) => n.toLocaleString('en-US');
@@ -198,7 +198,7 @@ Research scrape lives in \`../../data/ub-smash-royale/\`
 \`attendance-offweek.json\`, \`offweek-tournaments.json\`, and
 \`offweek-chars-by-event.jsonl\` for the off-week singles sets).
 Its \`pre-rebrand/\`, \`melee/\` and \`one-offs/\` folders hold the same files for those events.
-\`node --env-file=.env series/backfill/ub.mjs\` scrapes whatever a \`nights.json\` there adds.
+\`node --env-file=../Sama-tracker/.env series/backfill/ub.mjs\` scrapes whatever a \`nights.json\` there adds.
 To regenerate this folder:
 
 \`\`\`sh

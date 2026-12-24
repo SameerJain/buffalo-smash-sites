@@ -7,7 +7,7 @@ Charts are static SVGs in `images/`, raw numbers in `data/` (JSON + CSV).
 
 - 190 events at the Buffalo local, Heart of the Game, 85 S Rossler Ave, Buffalo, NY (series numbers 1–192).
   The Ultimate | Melee | Street Fighter 6 | Rivals of Aether toggle at the top switches the whole page between games:
-  `index.html` has Ultimate results, with the whole night in its events, players, attendance and sets total.
+  `index.html` has Ultimate results, with the whole event in its events, players, attendance and sets total.
   `melee.html` is Melee brackets only.
 - Largest Attendance: Monday Night SmashBall 100 $100 POT BONUS @ Heart Of The Game, 58 attendees, 2025-02-03.
 - Ultimate only: 190 Ultimate Singles events, 8,486 sets, 4,908 games with
@@ -17,8 +17,8 @@ Charts are static SVGs in `images/`, raw numbers in `data/` (JSON + CSV).
   Events-attended ranking from full Ultimate, side bracket and Melee entrant lists, one per player per event
   (Unique lifetime players: ~406, a best guess).
 - Known multiple accounts share the same identity mapping as UB Smash and the hub, and
-  guests with the same name count as one person. A night someone only got DQed on doesn't count for them, unless they
-  made a top 8 that night, and someone with nothing but those isn't counted.
+  guests with the same name count as one person. An event someone only got DQed at doesn't count for them, unless they
+  made a top 8 there, and someone with nothing but those isn't counted.
   Attendance counts a person once per date, with no attendance tiers. Character
   cards show reporting percentages with counts and denominators. The character
   timeline lets you pick up to 5 characters at once.
@@ -67,7 +67,7 @@ include no results after the target set.
 
 The Melee page has its own list, from Melee sets and Melee history only, with its
 numbers in `data/melee/global-upsets.json`. A set counts once both players' histories
-are cached, and `node --env-file=.env series/backfill/upsets.mjs --game melee --fetch`
+are cached, and `node --env-file=../Sama-tracker/.env series/backfill/upsets.mjs --game melee --fetch`
 adds anyone new.
 
 ## Rebuild

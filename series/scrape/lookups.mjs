@@ -4,7 +4,7 @@ import { aliases, chunk, query, setRequestGap } from '../../src/startgg/queue.js
 // the backfills ask slower than the refresh does, since the live bot shares the token
 export const REQUEST_GAP = 1500;
 
-// the bot's own request queue, with every request from here on this many ms apart
+// the request queue, with every request from here on this many ms apart
 export function startggEvery(gap = REQUEST_GAP) {
   setRequestGap(gap);
   return { aliases, query };

@@ -1,4 +1,4 @@
-// usage: node --env-file=.env series/backfill/locations.mjs [--plan]
+// usage: node --env-file=../Sama-tracker/.env series/backfill/locations.mjs [--plan]
 // player-locations.json ties start.gg accounts to where people live, and this repo is public, so the file is gitignored
 // and only ever read by stats/locations.mjs, which turns it into totals per place
 import path from 'node:path';

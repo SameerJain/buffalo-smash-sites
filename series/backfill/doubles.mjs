@@ -1,4 +1,4 @@
-// usage: node --env-file=.env series/backfill/doubles.mjs [slug] [--plan]
+// usage: node --env-file=../Sama-tracker/.env series/backfill/doubles.mjs [slug] [--plan]
 import path from 'node:path';
 import { setRequestGap } from '../../src/startgg/queue.js';
 import { DAY, secondsNow } from '../../src/time.js';

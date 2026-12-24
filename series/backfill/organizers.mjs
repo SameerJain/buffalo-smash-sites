@@ -1,6 +1,6 @@
 // who owns each night on start.gg, for the About card and the series table. only asks about nights it has no answer
 // for, and a night nobody owns saves null, so most runs cost nothing
-// usage: node --env-file=.env series/backfill/organizers.mjs
+// usage: node --env-file=../Sama-tracker/.env series/backfill/organizers.mjs
 import path from 'node:path';
 import { lookUpMany, startggEvery } from '../scrape/lookups.mjs';
 import { NIGHT_FILES } from '../scrape/night-files.mjs';

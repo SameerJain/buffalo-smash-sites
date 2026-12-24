@@ -43,14 +43,14 @@ function awardsOf(page, { brackets, games, pairs, regulars, nights, newcomers })
   const characters = charStats(games).filter(({ name }) => !NOT_CHARACTERS.has(name));
   const reported = characters.reduce((sum, character) => sum + character.games, 0) / 2;
   return [
-    { label: 'Champion', rows: results, by: 'wins', unit: ['win'], ...person },
+    { label: 'Most Wins', rows: results, by: 'wins', unit: ['win'], ...person },
     { label: 'Most events', rows: regulars, by: 'events', unit: ['event'], ...person },
     {
       label: 'Best newcomer', by: 'top8', unit: ['top 8'], ...person,
       rows: results.filter(({ id }) => newcomers.has(id)).sort((a, b) => b.top8 - a.top8),
     },
     {
-      label: 'Biggest rivalry', rows: pairs, by: 'sets', unit: ['set'],
+      label: 'Most Played H2H', rows: pairs, by: 'sets', unit: ['set'],
       name: ({ a, b }) => `${tagOf(a.id, a.tag)} vs. ${tagOf(b.id, b.tag)}`,
       link: ({ a, b, aSets, bSets }) => `${personLink(a.id, a.tag)} ${aSets}–${bSets} ${personLink(b.id, b.tag)}`,
     },

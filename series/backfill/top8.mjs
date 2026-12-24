@@ -1,5 +1,5 @@
 // re-scrapes every saved standings row with top 8 instead of top 4
-// usage: node --env-file=.env series/backfill/top8.mjs
+// usage: node --env-file=../Sama-tracker/.env series/backfill/top8.mjs
 // one request at a time through getTop8, which shares the token with the live bot
 import fs from 'node:fs';
 import path from 'node:path';

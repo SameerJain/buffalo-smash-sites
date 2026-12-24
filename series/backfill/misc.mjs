@@ -1,5 +1,5 @@
 // the saved NASB side brackets have their own results, never Ultimate standings
-// usage: node --env-file=.env series/backfill/misc.mjs
+// usage: node --env-file=../Sama-tracker/.env series/backfill/misc.mjs
 import path from 'node:path';
 import { getTop8 } from '../scrape/scrape.mjs';
 import { readJSON, ROOT, writeJSON } from '../shared/files.mjs';

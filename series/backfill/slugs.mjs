@@ -1,5 +1,5 @@
 // the profile link of every saved player, which is how two ids turn out to be one account
-// usage: node --env-file=.env series/backfill/slugs.mjs [--plan]
+// usage: node --env-file=../Sama-tracker/.env series/backfill/slugs.mjs [--plan]
 import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { lookUpMany, startggEvery } from '../scrape/lookups.mjs';

@@ -1,7 +1,7 @@
 // fills in what past nights never saved: who played a side bracket, like redemption or randoms, and the redemption and
 // melee results too small for the old 8 entrant minimum. the refresh keeps both up from here. it skips what's done, so
 // it's safe to rerun
-// usage: node --env-file=.env series/backfill/sides.mjs
+// usage: node --env-file=../Sama-tracker/.env series/backfill/sides.mjs
 import path from 'node:path';
 import { isSideBracket, savesSideResults, sideRow, standingsRow } from '../scrape/rows.mjs';
 import { getTop8 } from '../scrape/scrape.mjs';
