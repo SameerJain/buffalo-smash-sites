@@ -10,7 +10,7 @@
 body {
   font-family: Archivo, Arial, Helvetica, sans-serif;
   font-variant-numeric: tabular-nums;
-  line-height: 1.45;
+  line-height: 1.4;
   margin: 0;
   color: var(--fg);
   background: var(--bg);
@@ -30,13 +30,22 @@ h4,
 h2 {
   font-size: 25px;
   font-weight: 650;
-  margin: 0 0 12px;
+  margin: 0 0 8px;
 }
 
 h3 {
   font-size: 19px;
   font-weight: 650;
-  margin: 20px 0 6px;
+  margin: 14px 0 4px;
+}
+
+p {
+  margin: 6px 0 8px;
+}
+
+/* a note in small print sits on lines its own size */
+p:has(> small:first-child:last-child) {
+  line-height: 1.25;
 }
 
 h2 + p,
@@ -47,7 +56,7 @@ h3 + p {
 h4 {
   font-size: 16px;
   font-weight: 650;
-  margin: 16px 0 4px;
+  margin: 10px 0 4px;
 }
 
 h2 small {
@@ -131,7 +140,7 @@ body[data-view].dark svg line:not([class]) {
 }
 
 .card {
-  margin: 14px 0 24px;
+  margin: 12px 0 16px;
   overflow: hidden;
   /* a page has tens of thousands of elements, so a card is only laid out once it's near the screen */
   content-visibility: auto;

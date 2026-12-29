@@ -113,9 +113,9 @@
   }
 
   .pagehead {
-    margin-bottom: 16px;
-    padding-top: 20px;
-    padding-bottom: 18px;
+    margin-bottom: 12px;
+    padding-top: 14px;
+    padding-bottom: 12px;
   }
 
   .pagehead h1 {
@@ -124,7 +124,7 @@
 
   .card {
     padding: 0;
-    margin: 10px 0 20px;
+    margin: 8px 0 14px;
   }
 
   .nextevent {
@@ -137,16 +137,16 @@
 
   .card h3 {
     font-size: 17px;
-    margin-top: 16px;
+    margin-top: 12px;
   }
 
   .wrapyear {
-    padding: 18px 16px 10px;
+    padding: 14px 14px 8px;
   }
 
   .sectionhead {
     font-size: 31px;
-    margin: 12px 0 0;
+    margin: 10px 0 0;
   }
 
   .viewtiles {
@@ -212,7 +212,7 @@
 .seasonal .card,
 .card#numbers,
 .viewswitch {
-  margin: 16px 0;
+  margin: 12px 0;
 }
 
 .seasonal .wrapyear:last-child,
@@ -221,6 +221,5 @@
 }
 
 #numbers p {
-  margin-top: 10px;
-  line-height: 1.4;
+  margin-top: 6px;
 }

@@ -76,7 +76,7 @@
 
 /* the history box is long, so it runs tighter than other cards to fit more on a screen */
 #runs h3 {
-  margin: 20px 0 4px;
+  margin: 12px 0 4px;
 }
 
 #runs h4 {
@@ -133,7 +133,7 @@
 
   color: var(--fg);
   background: var(--panel);
-  padding: 24px 28px 16px;
+  padding: 18px 24px 12px;
   margin: 0 0 16px;
 }
 
@@ -191,6 +191,10 @@ body.dark .wrapyear {
   margin: 0;
 }
 
+.card .wrapyear h3 + p {
+  margin-top: 6px;
+}
+
 .card .wrapyear h3 {
   font-size: clamp(30px, 4vw, 44px);
 }
@@ -202,7 +206,7 @@ body.dark .wrapyear {
 
 .wraponly {
   font-weight: 650;
-  margin: 8px 0 12px;
+  margin: 4px 0 8px;
 }
 
 .seasonal .viewtiles {
