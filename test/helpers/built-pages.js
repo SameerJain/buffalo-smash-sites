@@ -25,8 +25,11 @@ export const numberIn = (text) => Number(text.replace(/[^\d]/g, ''));
 
 // what a popup opens, with each list's link numbers put back as the links
 export const popupsOf = once((page) => {
-  const table = JSON.parse(page.match(/const WINLINKS = (.*);/)[1]);
-  const popups = JSON.parse(page.match(/const WININFO = (.*);/)[1]);
+  // UB's are in a file of their own, which its page names
+  const file = page.match(/"(lists\/[\w-]+\.json)"/)?.[1];
+  const { links: table, popups } = file ? JSON.parse(readFileSync(`${UB}/${file}`, 'utf8')) : {
+    links: JSON.parse(page.match(/const WINLINKS = (.*);/)[1]), popups: JSON.parse(page.match(/const WININFO = (.*);/)[1]),
+  };
   for (const popup of Object.values(popups)) {
     if (popup.links) popup.links = popup.links.map((i) => table[i]);
     if (popup.sets) popup.sets = popup.sets.map(([i, id, text]) => ({ ...table[i], id, text }));

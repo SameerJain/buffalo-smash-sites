@@ -9,7 +9,7 @@
   }
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
   body {
     --edge: 28px;
 
@@ -26,10 +26,24 @@
     display: none;
   }
 
+  /* the dark button sits in the band's top right corner, and the title runs around it */
   #toolbar {
-    position: static;
-    justify-content: flex-end;
-    margin: 0 0 8px;
+    position: absolute;
+    top: 14px;
+    right: var(--edge);
+  }
+
+  #toolbar button {
+    background: none;
+    border-color: rgb(255 255 255 / 55%);
+    color: #fff;
+  }
+
+  .pagehead::before {
+    content: '';
+    float: right;
+    width: 76px;
+    height: 34px;
   }
 
   /* stays at the top of the screen and scrolls sideways, since the page is long */
@@ -121,6 +135,10 @@
     font-size: 17px;
   }
 
+  .wrapyear {
+    padding: 18px 16px 10px;
+  }
+
   .sectionhead {
     font-size: 31px;
     margin: 12px 0 0;
@@ -169,7 +187,7 @@
 }
 
 /* a phone on its side has little height, so the band and the bar give most of it to the page */
-@media (max-height: 480px) and (max-width: 1023px) {
+@media (max-height: 480px) and (max-width: 1023.98px) {
   .pagehead {
     padding-top: 14px;
     padding-bottom: 12px;

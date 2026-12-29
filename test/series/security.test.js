@@ -12,7 +12,7 @@ import {
   IMAGES_POLICY, SERIES_HEADER_POLICY, inlineScriptHashes, pagePolicy, withPolicy, writeDeployFiles,
 } from '../../series/page/security.mjs';
 import { readRegistry } from '../../series/shared/files.mjs';
-import { BUILT, readPage } from '../helpers/built-pages.js';
+import { BUILT, readPage, UB } from '../helpers/built-pages.js';
 import { quiet } from '../helpers/series-startgg.js';
 import { tempFolder } from '../helpers/temp-folder.js';
 
@@ -73,6 +73,8 @@ test('analytics allows its one file and where it reports, going by the config an
   const [, queue] = html.match(/<script>([\s\S]*?)<\/script>/);
   assert.deepEqual(allowed(policyOf(html), 'script-src'), [sha(queue), `${site}/_vercel/insights/script.js`]);
   assert.deepEqual(allowed(policyOf(html), 'connect-src'), [`${site}/_vercel/insights/`]);
+  // and only a page with its lists in a file can read one, from its own site
+  assert.deepEqual(allowed(pagePolicy(page(''), { analytics: site, lists: true }), 'connect-src'), [`${site}/_vercel/insights/`, "'self'"]);
   const typed = pagePolicy(page('<script defer src="https://evil.example/_vercel/insights/script.js"></script>'));
   assert.deepEqual([allowed(typed, 'script-src'), allowed(typed, 'connect-src')], [["'none'"], undefined]);
 });
@@ -129,8 +131,14 @@ test('the deploy files carry the headers and keep the build script and tokens of
   assert.match(IMAGES_POLICY, /^default-src 'none'/);
   assert.doesNotMatch(IMAGES_POLICY, /script-src/);
   for (const name of ['build.mjs', '.env*']) assert.ok(ignored.includes(name), name);
-  // and every site has them
-  for (const { outDir } of Object.values(readRegistry())) assert.deepEqual(filesIn(outDir), { ignored, rules }, outDir);
+  // and every site has them, with UB's font and icons kept by the browser as well
+  for (const { outDir } of Object.values(readRegistry())) {
+    const found = filesIn(outDir);
+    assert.deepEqual([found.ignored, found.rules.slice(0, 2)], [ignored, rules], outDir);
+    assert.deepEqual(found.rules.slice(2).map(({ source }) => source), outDir === UB ? ['/fonts/(.*)', '/images/chars/(.*)'] : [], outDir);
+  }
+  writeDeployFiles(dir, SERIES_HEADER_POLICY, IMAGES_POLICY, { '/fonts/(.*)': 60 });
+  assert.deepEqual(filesIn(dir).rules[2], { source: '/fonts/(.*)', headers: [{ key: 'Cache-Control', value: 'public, max-age=60' }] });
 });
 
 test('every built page carries a policy that fits it, with analytics reporting only to its own site', () => {
@@ -155,6 +163,7 @@ test('every built page carries a policy that fits it, with analytics reporting o
     assert.doesNotMatch(inline.join('\n'), /location\.(search|hash|href)|document\.(URL|referrer)/, file);
     assert.ok(html.includes('<script defer src="/_vercel/insights/script.js"></script>'), file);
     assert.ok(scripts.includes(`${url}/_vercel/insights/script.js`), file);
-    assert.deepEqual(allowed(policy, 'connect-src'), [`${url}/_vercel/insights/`], file);
+    const own = file.startsWith(UB) ? ["'self'"] : [];
+    assert.deepEqual(allowed(policy, 'connect-src'), [`${url}/_vercel/insights/`, ...own], file);
   }
 });

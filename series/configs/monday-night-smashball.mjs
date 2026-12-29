@@ -9,6 +9,13 @@ export default {
   formalTitle: 'Monday Night SmashBall Competitive History and Data Analysis on Start.gg',
   lede: 'Every Monday Night SmashBall tournament on start.gg, from #1 in January 2023 to today.',
   short: 'MNSB',
+  // the invite on its start.gg pages is dead. this one is from 716Esports' page on X and doesn't expire
+  social: {
+    label: 'Follow',
+    links: {
+      '716 Smash Discord': 'https://discord.gg/CSP5mPHGKH', X: 'https://x.com/716Smash', Twitch: 'https://www.twitch.tv/716esports',
+    },
+  },
   // vercel web analytics, which also has to be enabled on the monday-night-smashball project
   analytics: true,
   extras: ['melee', 'sides'],

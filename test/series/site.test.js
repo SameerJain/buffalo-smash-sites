@@ -31,11 +31,11 @@ const charRow = (at, main, winner, loser) => {
   };
 };
 
-function build(t, files) {
+function build(t, files, slug = SLUG) {
   const root = tempFolder(t, {
     'series/player-aliases.json': {},
     'series/series.json': {
-      [SLUG]: { name: 'Small', short: 'S', researchDir: 'notes', outDir: 'out', schedule: { tz: 'America/New_York' } },
+      [slug]: { name: 'Small', short: 'S', researchDir: 'notes', outDir: 'out', schedule: { tz: 'America/New_York' } },
     },
     'notes/tournaments-events.json': nights,
     'notes/standings.json': [
@@ -58,7 +58,7 @@ function build(t, files) {
     ...files,
   });
   const said = quiet(t);
-  buildSite(SLUG, { root });
+  buildSite(slug, { root });
   return { root, said, html: readFileSync(path.join(root, 'out/index.html'), 'utf8') };
 }
 
@@ -79,6 +79,15 @@ test('a small series builds a whole page, its images and its deploy files', (t) 
   for (const file of ['images/attendance.svg', 'images/chars/1-fox-2.png', 'vercel.json', 'README.md', 'data/winners.csv'])
     assert.ok(existsSync(path.join(root, 'out', file)), file);
   assert.match(said.join('\n'), /viewer built/);
+});
+
+test('a UB page keeps the lists behind its popups in a file of their own', (t) => {
+  const { root, html } = build(t, {}, 'ub-smash-royale');
+  const { links, popups } = JSON.parse(readFileSync(path.join(root, 'out/lists/index.json'), 'utf8'));
+  assert.ok(html.includes('"lists/index.json"') && !html.includes('WINLINKS'));
+  const opened = [...html.matchAll(/data-k="(metric:[^"]+)"/g)].map(([, key]) => key);
+  assert.ok(opened.length > 1 && opened.every((key) => popups[key]), opened.find((key) => !popups[key]));
+  assert.ok(popups['metric:events'].links.every((number) => links[number].u));
 });
 
 test('a series with nothing to map still builds', (t) => {

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { chartTips } from '../../series/page/browser/chart-tips.mjs';
 import { openLinksInNewTabs } from '../../series/page/browser/links.mjs';
+import { loadLists } from '../../series/page/browser/lists.mjs';
 import { highlightMatrix, winrateShade, wireMatchups } from '../../series/page/browser/matchups.mjs';
 import { followMenu } from '../../series/page/browser/menu.mjs';
 import { wireControls } from '../../series/page/browser/page-controls.mjs';
@@ -264,6 +265,52 @@ test('a number opens the list behind it, with each group under one header', () =
   title.textContent = '';
   nothing.click();
   assert.equal(title.textContent, '');
+});
+
+test('lists in a file come once the page is up, or on a click, and a failed one is tried again', async () => {
+  const page = fakePage(`<button class="clickable" data-k="wins"></button><i class="dot" data-x="A dot" data-y="1"></i>${POPUP}`);
+  const { document, window } = page;
+  const answers = [{ ok: false, status: 500 }, { ok: false, status: 500 }, {
+    ok: true, json: async () => ({ popups: { wins: { title: 'Ann', links: [1] } }, links: LINKS }),
+  }];
+  const asked = [], onLoad = [];
+  window.fetch = async (file) => {
+    asked.push(file);
+    return answers.shift() ?? assert.fail('asked again for lists it has');
+  };
+  window.addEventListener = (type, listener) => onLoad.push([type, listener]);
+  let tips;
+  loadLists(document, window, 'lists/a.json', wirePopup, (doc, win, popups) => { tips = popups; });
+  assert.deepEqual([asked, onLoad.map(([type]) => type)], [[], ['load']]);
+  const settled = () => new Promise(setImmediate);
+  const [button, dot] = [document.querySelector('.clickable'), document.querySelector('.dot')];
+  const title = document.getElementById('winmodal-title');
+  button.click();
+  await settled();
+  assert.match(title.textContent, /^Couldn't load this list/);
+  // a dot with no list still says its own values
+  dot.click();
+  await settled();
+  assert.equal(title.textContent, 'A dot');
+  onLoad[0][1]();
+  await settled();
+  button.click();
+  await settled();
+  assert.equal(title.textContent, 'Ann');
+  assert.equal(document.getElementById('winmodal-list').querySelector('a').getAttribute('href'), LINKS[1].u);
+  assert.equal(tips.wins.title, 'Ann');
+  assert.deepEqual(asked, Array(3).fill('lists/a.json'));
+});
+
+test('a page whose lists never load says nothing until someone clicks', async () => {
+  const { document, window } = fakePage(POPUP);
+  let whenLoaded;
+  window.fetch = async () => { throw new Error('offline'); };
+  window.addEventListener = (type, listener) => { whenLoaded = listener; };
+  loadLists(document, window, 'lists/a.json', wirePopup, () => {});
+  whenLoaded();
+  await new Promise(setImmediate);
+  assert.notEqual(document.getElementById('winmodal').style.display, 'block');
 });
 
 test('a popup closes by its button, the space around it or Escape, and gives the focus back', () => {

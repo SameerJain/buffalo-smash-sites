@@ -103,7 +103,9 @@ function yearInNumbers(page, { year, avgAtt }, { nights, regulars, newcomers, se
     ...(newcomers.size ? [opensPeople(`wr:${year}:new`, firstTimers, `${firstTimers} · ${year}`, [...newcomers])] : []),
     opens('sets', `${sets.count.toLocaleString('en-US')} ${game} sets`, { links: sets.rows.map((row) => resultLink(row)) }),
   ];
-  return `<p>${facts.join(' · ')} · ${avgAtt} people per event${before ? `, ${compared} ${year - 1}` : ''}</p>`;
+  const line = (more) => `<p>${facts.join(' · ')} · ${avgAtt} people per event${more ? `, ${compared} ${year - 1}` : ''}</p>`;
+  // the top of a page only brings up the year before when more people came this year
+  return { numbers: line(before), topNumbers: line(change > 0) };
 }
 
 // each year with enough to say, newest first. the one-offs and NASB pages have too little for any
@@ -124,19 +126,29 @@ export function wrapUp(page) {
     };
     if (own.nights.length < MIN_EVENTS || sets.count < MIN_SETS) return null;
     const tiles = awardsOf(page, own).map((award) => awardTile(award, year, addPopup)).join('');
-    return { year, html: `${yearInNumbers(page, { year, avgAtt: row.avgAtt }, own)}<div class="viewtiles">${tiles}</div>` };
+    const { numbers, topNumbers } = yearInNumbers(page, { year, avgAtt: row.avgAtt }, own);
+    const withTiles = (line) => `${line}<div class="viewtiles">${tiles}</div>`;
+    return { year, html: withTiles(numbers), topHtml: withTiles(topNumbers) };
   }).filter(Boolean).reverse();
 }
+
+// UB's pages set each year in a box of its own that says which year it is, so it can't pass for all-time stats
+const yearBox = (html) => `<div class="wrapyear">${html}</div>`;
 
 export function thisYearCard(page) {
   const year = wrappedYear();
   const wrapped = page.wrapped.find((each) => each.year === year);
   if (!wrapped) return '';
   const viewing = optionsOf(page).map(({ chosen }) => chosen).join(' · ');
-  return inSeason(card(null, `${esc(page.cfg.short)} ${year} Wrapped <small>${esc(viewing)}</small>`, wrapped.html), year);
+  if (page.cfg.look === 'ub') {
+    return inSeason(card(null, '', yearBox(`<h2>${esc(page.cfg.short)} <b>${year}</b> Wrapped</h2>`
+      + `<p class="wraponly">${esc(`Only ${year} · ${viewing}`)}</p>${wrapped.topHtml}`)), year);
+  }
+  return inSeason(card(null, `${esc(page.cfg.short)} ${year} Wrapped <small>${esc(viewing)}</small>`, wrapped.topHtml), year);
 }
 
-export const archiveCard = ({ wrapped }) => wrapped.length > 0 && {
+export const archiveCard = ({ cfg, wrapped }) => wrapped.length > 0 && {
   id: 'wrapped', label: 'Every year wrapped',
-  html: card('wrapped', 'Every year wrapped', wrapped.map(({ year, html }) => `<h3>${year}</h3>${html}`).join('')),
+  html: card('wrapped', 'Every year wrapped', wrapped.map(({ year, html }) => (
+    cfg.look === 'ub' ? yearBox(`<h3><b>${year}</b> Wrapped</h3>${html}`) : `<h3>${year}</h3>${html}`)).join('')),
 };

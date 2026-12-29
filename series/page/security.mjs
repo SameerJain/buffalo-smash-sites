@@ -20,17 +20,19 @@ const inlineScriptCount = (html) => [...html.matchAll(/<script\b(?![^>]*\bsrc\s*
 
 // the exact Leaflet files rather than all of unpkg, which serves every package on npm. analytics is the site's own
 // address when it has vercel analytics on. that comes from the config and not the page, since a tag could say anything
-export function pagePolicy(html, { analytics = null } = {}) {
+// lists is for a page that reads its popups' lists from a file on the site
+export function pagePolicy(html, { analytics = null, lists = false } = {}) {
   const map = html.includes(OUTSIDE.js);
   const scripts = [
     ...inlineScriptHashes(html),
     ...(map ? [OUTSIDE.js] : []),
     ...(analytics ? [`${analytics}${ANALYTICS_PATH}script.js`] : []),
   ];
+  const connects = [...(analytics ? [`${analytics}${ANALYTICS_PATH}`] : []), ...(lists ? ["'self'"] : [])];
   return [
     "default-src 'none'",
     `script-src ${scripts.join(' ') || "'none'"}`,
-    ...(analytics ? [`connect-src ${analytics}${ANALYTICS_PATH}`] : []),
+    ...(connects.length ? [`connect-src ${connects.join(' ')}`] : []),
     // thousands of style="" attributes, and a style can't run anything
     `style-src 'unsafe-inline'${map ? ` ${OUTSIDE.css}` : ''}`,
     // data: is the favicon
@@ -74,9 +76,14 @@ const NOT_PUBLIC = ['build.mjs', '.env*'];
 
 // every deploy reads these from the folder it uploads, so the builder writes them and a new series gets them too.
 // vercel applies every rule that matches, with the last one winning, so the images rule goes after the general one
-export function writeDeployFiles(folder, policy, imagesPolicy = null) {
+// vercel has a browser ask again about every file on every visit, so keep lists the paths that hardly change with how many
+// seconds it can hold on to them
+export function writeDeployFiles(folder, policy, imagesPolicy = null, keep = {}) {
   const headers = [{ source: '/(.*)', headers: securityHeaders(policy) }];
   if (imagesPolicy) headers.push({ source: '/images/(.*)', headers: [{ key: 'Content-Security-Policy', value: imagesPolicy }] });
+  for (const [source, seconds] of Object.entries(keep)) {
+    headers.push({ source, headers: [{ key: 'Cache-Control', value: `public, max-age=${seconds}` }] });
+  }
   writeFileSync(path.join(folder, 'vercel.json'), `${JSON.stringify({ headers }, null, 2)}\n`);
   writeFileSync(path.join(folder, '.vercelignore'), `${NOT_PUBLIC.join('\n')}\n`);
 }

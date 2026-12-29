@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
+import { socialLinks } from '../../series/page/page.mjs';
 import { previewPage } from '../../series/page/preview.mjs';
 import { loadPlayerAliases } from '../../series/stats/players.mjs';
 import {
@@ -67,9 +68,25 @@ test('UB has its own look and the font it needs, and MNSB has neither', () => {
     const ub = file.startsWith(UB);
     assert.equal(page.includes('@font-face'), ub, file);
     assert.equal(page.includes("font-src 'self'"), ub, file);
+    assert.equal(page.includes('<link rel="preload" href="fonts/archivo.woff2"'), ub, file);
+    // the lists behind the popups are half the page, so UB's are in a file next to it
+    assert.equal(page.includes('const WINLINKS'), !ub, file);
   }
   assert.ok(existsSync(`${UB}/fonts/archivo.woff2`));
   assert.ok(!existsSync(`${MNSB}/fonts`));
+});
+
+const SOCIAL = {
+  ub: /Follow: Instagram · X · Twitch · YouTube · UB Esports Discord$/, mnsb: /Follow: 716 Smash Discord · X · Twitch$/,
+};
+test('every page links where to find people, UB with each platform\'s logo', () => {
+  for (const file of BUILT) {
+    const header = readPage(file).match(/<header class="pagehead">[\s\S]*?<\/header>/)[0];
+    assert.equal(header.split('<svg class="logo"').length - 1, file.startsWith(UB) ? 5 : 0, file);
+    assert.match(textOf(header), file.startsWith(UB) ? SOCIAL.ub : SOCIAL.mnsb, file);
+  }
+  assert.equal(socialLinks(undefined), '');
+  assert.match(socialLinks({ label: 'A & B', links: { '<b>': 'https://x.example/?a&b' } }), /A &amp; B: <a [^>]*\?a&amp;b">&lt;b&gt;</);
 });
 
 test('the menu lists every card on a page in the order they come, under the same sections', () => {

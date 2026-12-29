@@ -2,6 +2,7 @@
 import { randomBytes } from 'node:crypto';
 import { chartTips } from './browser/chart-tips.mjs';
 import { openLinksInNewTabs } from './browser/links.mjs';
+import { loadLists } from './browser/lists.mjs';
 import { highlightMatrix } from './browser/matchups.mjs';
 import { followMenu } from './browser/menu.mjs';
 import { wireControls } from './browser/page-controls.mjs';
@@ -38,7 +39,7 @@ export const PAGE_SCRIPTS = [
 
 // the lists behind a page's popups. the same tournament sits in hundreds of them, so each link is written once and the
 // lists hold its number
-export function popupScript(popups) {
+export function popupLists(popups) {
   const numbers = new Map();
   const links = [];
   const numbered = (link) => {
@@ -52,10 +53,18 @@ export function popupScript(popups) {
     if (popup.sets) small.sets = popup.sets.map((set) => [numbered(set.link), set.id, set.text]);
     return [key, small];
   }));
+  return { links, popups: compact };
+}
+
+export function popupScript(lists) {
+  const { links, popups } = popupLists(lists);
   return inlineScript(
     `const WINLINKS = ${scriptJson(links)};`,
-    `const WININFO = ${scriptJson(compact)};`,
+    `const WININFO = ${scriptJson(popups)};`,
     `(${wirePopup})(document, window, WININFO, WINLINKS);`,
     `(${chartTips})(document, window, WININFO);`,
   );
 }
+
+// the same, for a page with its lists in a file
+export const listsScript = (file) => inlineScript(call(loadLists, file, wirePopup, chartTips));

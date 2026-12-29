@@ -44,6 +44,7 @@ function seriesOf(years) {
 }
 const weeks = (count, order) => Array(count).fill(order);
 const bodyOf = (page, year) => page.wrapped.find((each) => each.year === year)?.html;
+const topOf = (page, year) => page.wrapped.find((each) => each.year === year).topHtml;
 
 test('each year gets its own numbers and winners, newest first', () => {
   const page = seriesOf({
@@ -103,7 +104,7 @@ test('the top only has the year ending, and the archive has them all', (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2025, 11, 20) });
   const page = seriesOf({ 2024: { orders: weeks(8, [1, 2]), rounds: 20 }, 2025: { orders: weeks(12, [1, 2]) } });
   assert.match(thisYearCard(page), /<h2>S &amp; T 2025 Wrapped/);
-  assert.ok(thisYearCard(page).includes(bodyOf(page, 2025)) && !thisYearCard(page).includes('2024 Wrapped'));
+  assert.ok(thisYearCard(page).includes(topOf(page, 2025)) && !thisYearCard(page).includes('2024 Wrapped'));
   assert.deepEqual([...archiveCard(page).html.matchAll(/<h3>(\d+)/g)].map(([, year]) => year), ['2025', '2024']);
   // a page built on january 10 still opens with 2025, under the dates it already had. the 11th starts the next year
   const inDecember = thisYearCard(page);
@@ -111,6 +112,27 @@ test('the top only has the year ending, and the archive has them all', (t) => {
   assert.equal(thisYearCard(page), inDecember);
   t.mock.timers.setTime(Date.UTC(2026, 0, 11, 5));
   assert.equal(thisYearCard(page), '');
+});
+
+test('the top only compares with the year before when more people came', () => {
+  const said = (before, after) => {
+    const page = seriesOf({ 2024: { orders: weeks(10, before), rounds: 20 }, 2025: { orders: weeks(10, after), rounds: 20 } });
+    return [bodyOf(page, 2025), topOf(page, 2025)].map((html) => textOf(html).match(/per event(.*?than 2024|, the same as 2024)?/)[1]);
+  };
+  assert.deepEqual(said([1, 2], [1, 2, 3]), [', 1 more than 2024', ', 1 more than 2024']);
+  assert.deepEqual(said([1, 2, 3], [1, 2]), [', 1 fewer than 2024', undefined]);
+  assert.deepEqual(said([1, 2], [1, 2]), [', the same as 2024', undefined]);
+});
+
+test('UB sets each year in a box that says which year it is', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2025, 11, 20) });
+  const page = seriesOf({ 2024: { orders: weeks(8, [1, 2]), rounds: 20 }, 2025: { orders: weeks(12, [1, 2]) } });
+  assert.doesNotMatch(thisYearCard(page) + archiveCard(page).html, /wrapyear/);
+  page.cfg.look = 'ub';
+  assert.match(textOf(thisYearCard(page)), /^S &amp; T 2025 Wrapped Only 2025 · 12 events/);
+  assert.ok(thisYearCard(page).includes(topOf(page, 2025)));
+  const years = archiveCard(page).html.split('<div class="wrapyear">').slice(1).map(textOf);
+  assert.deepEqual(years.map((text) => text.slice(0, 22)), ['2025 Wrapped 12 events', '2024 Wrapped 8 events ']);
 });
 
 test('the season is december 16 through january 10 in Buffalo', () => {
@@ -134,7 +156,7 @@ test('a built page keeps Wrapped hidden, right before About, with each year\'s e
     // the menu's link and the section, and this year's at the top when it has enough
     const parts = [...page.matchAll(/<div class="seasonal"( hidden data-from="\d+" data-until="\d+")?>/g)];
     assert.ok([2, 3].includes(parts.length) && parts.every(([, dates]) => dates), file);
-    for (const [, year, body] of cardOf(page, 'wrapped').matchAll(/<h3>(\d+)<\/h3>([\s\S]*?)(?=<h3>|$)/g)) {
+    for (const [, year, body] of cardOf(page, 'wrapped').matchAll(/<h3>(?:<b>)?(\d+)(?:<\/b> Wrapped)?<\/h3>([\s\S]*?)(?=<h3>|$)/g)) {
       const events = popups[`wr:${year}:events`].links;
       assert.equal(events.length, numberIn(body.match(/>([\d,]+) events?</)[1]), `${file} ${year}`);
       assert.ok(events.every(({ d }) => d.startsWith(`<b>${year}</b>`)), `${file} ${year}`);

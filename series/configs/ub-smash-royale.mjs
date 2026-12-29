@@ -30,6 +30,18 @@ export default {
   venues: Object.fromEntries(STUDENT_UNION_NIGHTS.map((id) => [id, 'Student Union'])),
   lede: 'Every University at Buffalo Super Smash Bros. tournament on start.gg, from the earliest in fall 2019 to today.',
   short: 'UB Smash',
+  // the club's own accounts, the channel its X page names, and the server UB's esports page sends people to. discord.gg/ubesports is all over the web and dead
+  social: {
+    label: 'Follow',
+    logos: true,
+    links: {
+      Instagram: 'https://www.instagram.com/ubsmashclub/',
+      X: 'https://x.com/ubsgasmashclub',
+      Twitch: 'https://www.twitch.tv/megachadssb',
+      YouTube: 'https://www.youtube.com/@ubsmashclub',
+      'UB Esports Discord': 'https://discord.com/invite/ub-student-gaming-association-484515928009211904',
+    },
+  },
   // vercel web analytics, which also has to be enabled on the ub-smash project
   analytics: true,
   academic: true,

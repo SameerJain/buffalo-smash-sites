@@ -34,6 +34,14 @@ body[data-view] .series-switch a {
   color: #fff;
 }
 
+.logo {
+  width: 15px;
+  height: 15px;
+  margin-right: 5px;
+  vertical-align: -2px;
+  fill: currentcolor;
+}
+
 .series-switch .pill {
   background: none;
   padding: 0;

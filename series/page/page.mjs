@@ -1,5 +1,6 @@
 // the pieces of html every card is built from
 import { readJSON } from '../shared/files.mjs';
+import { LOGOS } from './logos.mjs';
 import { dstr } from '../stats/dates.mjs';
 
 
@@ -102,6 +103,16 @@ export function seriesSwitcher(current, registry) {
     return `<a class="series-link" href="${esc(url || `../${outDir.split('/').pop()}/index.html`)}">${label}</a>`;
   });
   return `<p class="series-switch">More: ${links.join(' · ')}</p>`;
+}
+
+// where to find the people behind a series, as { label, links: { name: address } } from its config. logos puts each
+// platform's mark before its name
+const logoOf = (url) => `<svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="${LOGOS[new URL(url).hostname]}"/></svg>`;
+export function socialLinks(social) {
+  if (!social) return '';
+  const links = Object.entries(social.links).map(([name, url]) => (
+    `<a class="series-link" href="${esc(url)}">${social.logos ? logoOf(url) : ''}${esc(name)}</a>`));
+  return `<p class="series-switch">${esc(social.label)}: ${links.join(' · ')}</p>`;
 }
 
 // a live search box above a big table. the table needs the matching id
