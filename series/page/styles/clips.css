@@ -1,7 +1,8 @@
-/* the Clips button, in the colored band at the top. it sits under the links until there's room for it on the right */
+/* the Clips button, in the colored band at the top, under the links */
 #clips-open {
   display: flex;
   align-items: center;
+  justify-self: start;
   gap: 10px;
   margin-top: 14px;
   font: inherit;
@@ -23,27 +24,6 @@
   width: 26px;
   height: 26px;
   fill: var(--brand);
-}
-
-@media (min-width: 1024px) {
-  .pagehead {
-    position: relative;
-  }
-
-  #clips-open {
-    position: absolute;
-    top: 50%;
-    right: 24px;
-    transform: translateY(-50%);
-    margin: 0;
-    font-size: 24px;
-    padding: 14px 28px;
-  }
-
-  #clips-open svg {
-    width: 34px;
-    height: 34px;
-  }
 }
 
 /* as big as the screen fits, since X picks its resolution by the size of its player. 138px is the rows above and below it */
