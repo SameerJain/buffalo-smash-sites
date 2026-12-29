@@ -79,6 +79,7 @@ export function playAttendance(document, window, playback, tallyNumber, steps, n
 export function playRuns(document, window, playback, tallyNumber, steps, snapshots) {
   document.addEventListener('DOMContentLoaded', () => {
     const marks = [...document.querySelectorAll('#runs-chart [data-i]')];
+    const nudged = ['runs-chart', 'runs-play'].map((id) => document.getElementById(id));
     const element = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
 
     const showWinners = (game, winners) => {
@@ -96,6 +97,7 @@ export function playRuns(document, window, playback, tallyNumber, steps, snapsho
     };
 
     const show = (step) => {
+      for (const each of nudged) each.classList.toggle('waiting', false);
       for (const mark of marks) mark.style.display = Number(mark.dataset.i) <= step ? '' : 'none';
       const [series, number, date, people, isNew, color] = steps[step];
       const swatch = document.createElement('span');
@@ -108,5 +110,9 @@ export function playRuns(document, window, playback, tallyNumber, steps, snapsho
     };
     const showStep = playback(document, window, tallyNumber, { id: 'runs', numbers: snapshots, everyMs: 140, show });
     showStep(steps.length - 1);
+    // one series is only a straight line until it plays, so it waits in gray and Play asks for a click
+    if (steps.length > 1 && steps.every(([series]) => series === steps[0][0])) {
+      for (const each of nudged) each.classList.toggle('waiting', true);
+    }
   });
 }

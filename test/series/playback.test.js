@@ -71,6 +71,23 @@ test('the slider moves the marks, the totals and both winners tables', () => {
   assert.deepEqual([board('ultimate').length, board('melee')], [5, ['Winner 7']]);
 });
 
+test('one series waits in gray with a nudge on Play, and any move ends both. more than one never waits', () => {
+  const waiting = ({ document }) => ['runs-chart', 'runs-play'].map((id) => document.getElementById(id).classList.contains('waiting'));
+  assert.deepEqual(waiting(runsPage()), [false, false]);
+  const one = () => runsPage(STEPS.slice(0, 2), SNAPSHOTS.slice(0, 2));
+  const [played, moved] = [one(), one()];
+  assert.deepEqual([waiting(played), waiting(moved)], [[true, true], [true, true]]);
+  // the numbers beside it are still the newest
+  assert.deepEqual(played.tally(), ['2', '2', '~1,200', '12', '30']);
+  played.play.click();
+  moved.moveTo(0);
+  assert.deepEqual([waiting(played), waiting(moved)], [[false, false], [false, false]]);
+  played.page.timer.tick();
+  assert.deepEqual(waiting(played), [false, false]);
+  // a single event has nothing to play
+  assert.deepEqual(waiting(runsPage(STEPS.slice(0, 1), SNAPSHOTS.slice(0, 1))), [false, false]);
+});
+
 test('attendance shows the whole chart until Play, then reveals it by date and ends back on the whole chart', () => {
   const steps = [[100, '1970-01-01', 10, 'One', 10], [200, '1970-01-02', 30, 'Two', 35], [300, '1970-01-03', 20, 'Three', 1040]];
   const chart = '<div class="attchart"><svg viewBox="0 0 900 360" data-x0="100" data-x1="300" data-padl="50" data-padr="50">'
