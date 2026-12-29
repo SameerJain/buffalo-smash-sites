@@ -110,7 +110,7 @@ export function playRuns(document, window, playback, tallyNumber, steps, snapsho
         svg.setAttribute('viewBox', `0 ${top} ${width} ${height - top}`);
         svg.setAttribute('height', String(height - top));
       }
-      if (ending) ending.hidden = step < steps.length - 1;
+      if (ending) ending.hidden = step < steps.length / 2;
       for (const mark of marks) mark.style.display = Number(mark.dataset.i) <= step ? '' : 'none';
       const [series, number, date, people, isNew, color] = steps[step];
       const swatch = document.createElement('span');

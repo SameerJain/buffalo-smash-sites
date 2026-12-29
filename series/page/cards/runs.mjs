@@ -50,8 +50,8 @@ export function runsCard(page) {
   const players = runs.length === 1 ? totals.map((by) => by.uniqueEntrants) : null;
   // bigger dots on the phone one, since they get tapped
   const svgs = wideAndNarrow(numberChart(runs, { players }), numberChart(runs, { width: 380, height: 300, dot: 5, players }));
-  // a joke for luci, who asked why one series had a graph. it only shows on the last event
-  const ending = players ? `<p id="runs-end" hidden><a href="${LUCI_CLIP}">Are you happy now Luci?</a></p>` : '';
+  // a joke for luci, who asked why one series had a graph. it shows from halfway through
+  const ending = players ? `<p id="runs-end" hidden><a href="${LUCI_CLIP}">Are you happy now Luci? Click here for more</a></p>` : '';
   for (const night of nights) addPopup(`n:${night.id}`, {
     title: `${night.series} #${night.number}`, links: [{ ...nightLink(night), d: dstr(night.startAt) }],
   });

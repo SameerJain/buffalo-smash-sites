@@ -59,6 +59,32 @@
   }
 }
 
+#runs-chart {
+  position: relative;
+}
+
+/* in the empty space under the line */
+#runs-end {
+  position: absolute;
+  inset: auto 15% 28%;
+  margin: 0;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* the line is steeper on a phone, so this keeps to its right */
+@media (max-width: 767px) {
+  #runs-end {
+    inset: auto 2% 24% 32%;
+    font-size: 14px;
+  }
+}
+
+#runs-end a {
+  color: light-dark(#c81e1e, #ff6b6b);
+  font-weight: 600;
+}
+
 #runs-slider,
 .playrange {
   flex: 1 1 180px;
