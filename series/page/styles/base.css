@@ -36,7 +36,12 @@ h2 {
 h3 {
   font-size: 19px;
   font-weight: 650;
-  margin: 32px 0 8px;
+  margin: 20px 0 6px;
+}
+
+h2 + p,
+h3 + p {
+  margin-top: 0;
 }
 
 h4 {
@@ -126,7 +131,7 @@ body[data-view].dark svg line:not([class]) {
 }
 
 .card {
-  margin: 20px 0 44px;
+  margin: 14px 0 24px;
   overflow: hidden;
   /* a page has tens of thousands of elements, so a card is only laid out once it's near the screen */
   content-visibility: auto;
