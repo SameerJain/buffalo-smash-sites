@@ -1,4 +1,4 @@
-
+// what the UB Smash site says: its title, links, notes and pages. HANDOVER.md says how to change each
 const BOTH_ERAS = 'from before and after the club became the Smash Royale Series';
 const JUST_THESE = 'Every card counts just these.';
 const MARKED = 'Records are Ultimate unless they say (Melee), and characters are Ultimate only.';

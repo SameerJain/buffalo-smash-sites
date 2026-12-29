@@ -15,5 +15,5 @@ export const styles = (...names) => names
 
 // a later file wins, so the rules for a phone, a finger and each size of screen come after what they change
 export const PAGE_CSS = styles(
-  'themes', 'base', 'matrix', 'layout', 'header', 'sections', 'controls', 'charts', 'cards', 'next-event', 'phone', 'touch', 'channels', 'sizes',
+  'themes', 'base', 'matrix', 'layout', 'header', 'sections', 'controls', 'charts', 'cards', 'next-event', 'phone', 'touch', 'channels', 'sizes', 'clips',
 );

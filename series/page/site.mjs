@@ -7,6 +7,7 @@ import { MAIN_BRACKET_RE } from '../shared/brackets.mjs';
 import { writeAtomic } from '../shared/files.mjs';
 import { validateSeries } from '../stats/checks.mjs';
 import { SCHOOL_YEAR, wrapUp, YEAR } from './cards/wrapped.mjs';
+import { clipsFor, framesFor } from './clips.mjs';
 import { writeDataFiles } from './data-files.mjs';
 import { copyIcons } from './images.mjs';
 import { linksFor } from './links.mjs';
@@ -46,8 +47,12 @@ export function buildSite(slug, options) {
   writeDataFiles(page);
   page.listsFile = `lists/${page.htmlFile.replace('.html', '.json')}`;
   mkdirSync(path.join(page.out, 'lists'), { recursive: true });
+  page.clips = clipsFor(slug, page.series.url);
   // before the lists are saved, since a card can still add to them while the page is put together
-  const html = withPolicy(pageHtml(page), { analytics: page.cfg.analytics ? page.series.url : null });
+  const html = withPolicy(pageHtml(page), {
+    analytics: page.cfg.analytics ? page.series.url : null,
+    frames: framesFor(page.clips),
+  });
   writeAtomic(path.join(page.out, page.listsFile), JSON.stringify(popupLists(page.popups)));
   writeAtomic(path.join(page.out, page.htmlFile), html);
   writeDeployFiles(page.out, SERIES_HEADER_POLICY, IMAGES_POLICY, KEEP);

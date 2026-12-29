@@ -20,7 +20,7 @@ const inlineScriptCount = (html) => [...html.matchAll(/<script\b(?![^>]*\bsrc\s*
 
 // the exact Leaflet files rather than all of unpkg, which serves every package on npm. analytics is the site's own
 // address when it has vercel analytics on. that comes from the config and not the page, since a tag could say anything
-export function pagePolicy(html, { analytics = null } = {}) {
+export function pagePolicy(html, { analytics = null, frames = [] } = {}) {
   const map = html.includes(OUTSIDE.js);
   const scripts = [
     ...inlineScriptHashes(html),
@@ -37,6 +37,8 @@ export function pagePolicy(html, { analytics = null } = {}) {
     // data: is the favicon
     `img-src 'self' data:${map ? ` ${new URL(OUTSIDE.tiles.split('{')[0]).origin}` : ''}`,
     ...(html.includes('@font-face') ? ["font-src 'self'"] : []),
+    // the players in the Clips window, from the config like analytics
+    ...(frames.length ? [`frame-src ${frames.join(' ')}`] : []),
     "base-uri 'none'",
     "form-action 'none'",
   ].join('; ');

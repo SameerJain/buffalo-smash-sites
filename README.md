@@ -11,6 +11,8 @@ The history and data pages for Buffalo's two weekly Smash series:
 
 Everything comes from start.gg. The pages are plain HTML, built by plain Node scripts, with nothing to install.
 
+To change what a site says, add a clip or take the sites over, read [HANDOVER.md](HANDOVER.md).
+
 ## Build the pages
 
 You need [Node](https://nodejs.org) 22.9 or newer.
@@ -76,6 +78,8 @@ node series/refresh.mjs --deploy-only
 
 **Wrapped** is a recap of one year, at the top of each page from December 16 through January 10. UB Smash has a second one for the academic year, from May 16 through May 31. A year needs 8 events and 100 sets to get one.
 
+**Clips** at the top right plays clips from Twitch and X without leaving the page. They're listed in `series/configs/clips.mjs`.
+
 ## Tests
 
 ```sh
@@ -93,5 +97,5 @@ The tests check the counting, the saved files, the refresh and the built pages, 
 | `series/data/` | what was saved |
 | `series/stats/` | the counting |
 | `series/page/` | cards, charts, styles and browser code |
-| `series/configs/` | each series' name, links and which tournaments are its own |
+| `series/configs/` | each series' name, links, clips and which tournaments are its own |
 | `src/` | the start.gg queue and the odds model, copied from the [Sama-tracker](https://github.com/SameerJain/Sama-tracker) Discord bot |

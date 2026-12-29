@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { readJSON } from '../shared/files.mjs';
 import { numbersCard } from './cards/numbers.mjs';
 import { inSeason, SCHOOL_YEAR, thisYearCard, YEAR } from './cards/wrapped.mjs';
+import { clipsBox } from './clips.mjs';
 import { nextEventCard } from './next-event.mjs';
 import { esc, seriesSwitcher, socialLinks } from './page.mjs';
 import { ANALYTICS_TAGS, listsScript, PAGE_SCRIPTS } from './scripts.mjs';
@@ -65,6 +66,7 @@ export function pageHtml(page) {
 <html lang="en"><head>${head(page)}
 </head><body${view ? ` data-view="${view.events}"` : ''}>
 <header class="pagehead"><h1>${esc([cfg.formalTitle, ...narrowedTo(page)].join(' - '))}</h1>${lede}${seriesSwitcher(slug, registry)}${socialLinks(cfg.social)}</header>
+${clipsBox(page.clips)}
 ${thisYearCard(page, YEAR)}${thisYearCard(page, SCHOOL_YEAR)}${next}${numbers?.html ?? ''}${viewBox(page)}
 <div id="toolbar"><button id="navtoggle" aria-label="toggle menu">Menu</button> <button id="darkbtn">Dark</button></div>
 ${menu(menuSections, optionsOf(page).map((option) => option.chosen).join(' · '))}

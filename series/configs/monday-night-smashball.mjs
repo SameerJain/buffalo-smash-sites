@@ -1,4 +1,4 @@
-
+// what the Monday Night SmashBall site says: its title, links, notes and pages. HANDOVER.md says how to change each
 const listOf = (what) => `Every ${what}, with a link to its start.gg page. Click any header to sort.`;
 const onlyGame = (game) => `Only the ${game} brackets at Monday Night SmashBall that have sets on start.gg. `
   + `Every card counts ${game} only.`;
@@ -19,6 +19,7 @@ export default {
   },
   // vercel web analytics, which also has to be enabled on the monday-night-smashball project
   analytics: true,
+  // the red joke link at the end of the players chart. false takes it off
   suppressLuci: true,
   extras: ['melee', 'sides'],
   sinceNote: 'The first Monday Night SmashBall on start.gg.',
