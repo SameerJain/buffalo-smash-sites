@@ -30,7 +30,7 @@ body.dark .pagehead {
   margin: 6px 0 0;
 }
 
-body[data-view] .series-switch a {
+body[data-view] .series-switch :is(a, button) {
   color: #fff;
 }
 

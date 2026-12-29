@@ -1,0 +1,31 @@
+/* the small popup of a platform's channels. it opens under its button, or mid-screen in a browser that can't place it there */
+button.series-link {
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+#channels {
+  color: var(--fg);
+  background: var(--card);
+  border: 1px solid var(--muted, #888);
+  padding: 4px 0;
+}
+
+#channels a {
+  display: block;
+  color: inherit;
+  padding: 10px 16px;
+}
+
+@supports (position-area: bottom) {
+  #channels {
+    position-area: bottom span-right;
+    position-try-fallbacks: flip-inline;
+    margin: 6px 0;
+  }
+}

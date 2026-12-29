@@ -12,7 +12,9 @@ export default {
   social: {
     label: 'Follow',
     links: {
-      '716 Smash Discord': 'https://discord.gg/CSP5mPHGKH', X: 'https://x.com/716Smash', Twitch: 'https://www.twitch.tv/716esports',
+      '716 Smash Discord': 'https://discord.gg/CSP5mPHGKH',
+      X: 'https://x.com/716Smash',
+      Twitch: { '716esports': 'https://www.twitch.tv/716esports', winters_HQ: 'https://www.twitch.tv/winters_hq' },
     },
   },
   // vercel web analytics, which also has to be enabled on the monday-night-smashball project
