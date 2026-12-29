@@ -76,6 +76,12 @@ table {
   white-space: nowrap;
 }
 
+/* a tournament's name and its marks can run long, and the winner after them has to stay on screen */
+.wrap2 td:nth-child(2) {
+  min-width: 240px;
+  white-space: normal;
+}
+
 th,
 td {
   border-bottom: 1px solid var(--line);
@@ -164,6 +170,7 @@ nav a {
   border-radius: 2px;
   font-size: 11px;
   color: #fff;
+  background: #475569;
   white-space: nowrap;
 }
 
@@ -185,6 +192,27 @@ nav a {
 
 .pill.d {
   background: #2ca02a;
+}
+
+.pill.md {
+  background: #be185d;
+}
+
+/* the other games, by start.gg's id: Street Fighter 6, Rivals of Aether, Rivals of Aether II and Smash 4 */
+.pill.g43868 {
+  background: #b45309;
+}
+
+.pill.g24 {
+  background: #b91c1c;
+}
+
+.pill.g53945 {
+  background: #4d7c0f;
+}
+
+.pill.g3 {
+  background: #1e3a8a;
 }
 
 .pill.onw {

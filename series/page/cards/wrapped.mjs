@@ -25,13 +25,13 @@ const MONTH_DAY = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York
 const hour = (year, month, day, utcHour) => Date.UTC(year, month, day, utcHour) / 1000;
 // december 16 through january 10, so a page built in early january still wraps the year before
 export const YEAR = {
-  id: 'wrapped', title: 'Wrapped', every: 'Every year wrapped', period: CALENDAR, rowsOf: (page) => page.calendarYears,
+  id: 'wrapped', title: 'Wrapped', period: CALENDAR, rowsOf: (page) => page.calendarYears,
   current: () => CALENDAR.of(secondsNow() - 10 * DAY),
   shown: (year) => [hour(year, 11, 16, 5), hour(year + 1, 0, 11, 5)],
 };
 // may 16 through may 31
 export const SCHOOL_YEAR = {
-  id: 'school-wrapped', title: 'Academic Year Wrapped', every: 'Every academic year wrapped', period: ACADEMIC, rowsOf: (page) => page.years,
+  id: 'school-wrapped', title: 'Academic Year Wrapped', period: ACADEMIC, rowsOf: (page) => page.years,
   current: () => ACADEMIC.of(secondsNow()),
   shown: (year) => [hour(year + 1, 4, 16, 4), hour(year + 1, 5, 1, 4)],
 };
@@ -184,7 +184,8 @@ export function thisYearCard(page, recap) {
     + `<p class="wraponly">${esc(`Only ${year} · ${viewing}`)}</p>${topHtml}`)), recap);
 }
 
-export const archiveCard = ({ id, title, every }) => ({ wrapped }) => wrapped[id]?.length > 0 && {
-  id, label: every,
-  html: card(id, every, wrapped[id].map(({ n, year, html }) => yearBox(n, `<h3><b>${year}</b> ${title}</h3>${html}`)).join('')),
+// the section's own heading is right above it, so it has none
+export const archiveCard = ({ id, title }) => ({ wrapped }) => wrapped[id]?.length > 0 && {
+  id, label: title,
+  html: card(id, '', wrapped[id].map(({ n, year, html }) => yearBox(n, `<h3><b>${year}</b> ${title}</h3>${html}`)).join('')),
 };

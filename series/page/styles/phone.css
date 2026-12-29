@@ -172,7 +172,6 @@
   }
 
   .wrap2 td:nth-child(2) {
-    white-space: normal;
     min-width: 100px;
     overflow-wrap: anywhere;
   }

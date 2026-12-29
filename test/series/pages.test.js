@@ -296,11 +296,23 @@ test('each game\'s page lists only its own doubles', () => {
   }
 });
 
+test('the numbered series chart says what each side is', () => {
+  const card = cardOf(readPage(`${MNSB}/index.html`), 'runs');
+  for (const label of ['Date', 'Event number']) assert.equal(card.split(`>${label}</text>`).length, 3, `${label}, wide and narrow`);
+});
+
 test('About says what a page covers and links the TOs behind it, most events first', (t) => {
   const dir = tempFolder(t, {
     'organizers.json': { 1: 'A', 2: '<b>B</b>', 3: '<b>B</b>', 4: null }, 'organizer-profiles.json': { A: 'user/a' },
   });
   assert.deepEqual(organizersOf([1, 1, 1, 2, 3, 4, 5], dir), ['&lt;b&gt;B&lt;/b&gt;', '<a href="https://www.start.gg/user/a">A</a>']);
+  // a TO who changed their tag is still one TO, under the new one, even where they only ran events under the old one
+  const renamed = tempFolder(t, {
+    'organizers.json': { 1: 'Old', 2: 'B', 3: 'B', 4: 'Old', 5: 'New' },
+    'organizer-profiles.json': { Old: 'user/a', New: 'user/a', B: 'user/b' },
+  });
+  const [now, b] = ['<a href="https://www.start.gg/user/a">New</a>', '<a href="https://www.start.gg/user/b">B</a>'];
+  assert.deepEqual([organizersOf([1, 2, 3, 4, 5], renamed), organizersOf([1], renamed)], [[now, b], [now]]);
   for (const file of BUILT) {
     const about = cardOf(readPage(file), 'about');
     assert.match(textOf(about), /start\.gg.* The TOs? who ran these events on start\.gg (is|are) /, file);

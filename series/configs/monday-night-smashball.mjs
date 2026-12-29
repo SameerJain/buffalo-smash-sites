@@ -34,9 +34,9 @@ export default {
   ],
   sideGroups: [
     { label: 'Randoms & Squad Strike', cls: 's', re: 'random' },
-    { label: 'Rivals of Aether II', cls: 'r', re: 'rival' },
+    { label: 'Rivals of Aether II', cls: 'g53945', re: 'rival' },
     { label: 'Amateur bracket', cls: 'u', re: 'amature|amateur' },
-    { label: 'Smash 4', cls: 's', re: 'smash 4' },
+    { label: 'Smash 4', cls: 'g3', re: 'smash 4' },
   ],
   allWinners: ['ultimate'],
   allNote: listOf('tournament'),

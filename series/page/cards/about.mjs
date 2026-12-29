@@ -5,11 +5,14 @@ import { card, esc } from '../page.mjs';
 import { profileLink } from '../people.mjs';
 
 // who ran these nights on start.gg, most events first. it only knows who made the tournament there, so a co-TO without
-// one doesn't show up
+// one doesn't show up. each event keeps the tag its TO had then, so they're counted by account under their newest tag
 export function organizersOf(nightIds, dir) {
   const owners = readJSON(path.join(dir, 'organizers.json'), {});
   const profiles = readJSON(path.join(dir, 'organizer-profiles.json'), {});
-  const nights = Object.groupBy([...new Set(nightIds)].map((id) => owners[id]).filter(Boolean), (tag) => tag);
+  const accountOf = (tag) => profiles[tag] ?? tag;
+  // ids go up over time, and an object lists them in order, so the newest tag is the one left
+  const newest = Object.fromEntries(Object.values(owners).filter(Boolean).map((tag) => [accountOf(tag), tag]));
+  const nights = Object.groupBy([...new Set(nightIds)].map((id) => owners[id]).filter(Boolean), (tag) => newest[accountOf(tag)]);
   return Object.entries(nights).sort(([a, x], [b, y]) => y.length - x.length || a.localeCompare(b))
     .map(([tag]) => profileLink(profiles[tag], tag));
 }

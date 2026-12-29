@@ -10,13 +10,20 @@ const WINNERS = {
   melee: { headClass: 'lo', kind: 'm', label: 'Melee', nameRe: /melee/i },
 };
 
+// ultimate and melee have marks of their own
+const MARKED = [1386, 1];
+// a bracket only one person signed up for never ran
+const otherGames = ({ events = [] }) => [...new Map(events
+  .filter(({ videogame, numEntrants }) => videogame && !MARKED.includes(videogame.id) && numEntrants > 1)
+  .map(({ videogame: { id, displayName } }) => [id, displayName.replace('Super Smash Bros. for Wii U', 'Smash 4')]))];
+
 // the banners after a tournament's name: its week, the games it ran and where it was
-function marksOf({ view, place, everyEvent, folder, asideFrom, offweekIds, shownDoubles, standings }) {
+function marksOf({ view, place, everyEvent, folder, asideFrom, offweekIds, doubles, standings }) {
   const nightsOf = (rows) => new Set(rows.map((row) => row.tournamentId));
-  const doubles = nightsOf(shownDoubles);
+  const [ultimateDoubles, meleeDoubles] = ['Ultimate', 'Melee'].map((game) => nightsOf(doubles.filter((row) => row.game === game)));
   const melee = nightsOf(standings.filter((row) => row.game === 'Melee'));
   const isMain = ({ eventName }) => MAIN_BRACKET_RE.test(eventName) || (folder && !REDEMPTION_RE.test(eventName));
-  const ultimate = nightsOf(standings.filter(isMain));
+  const ultimate = nightsOf(standings.filter((row) => row.game === 'Ultimate' && isMain(row)));
   // on and off weeks only mean something where a page has them: Misc, Melee and MNSB don't
   const hasWeeks = view?.nights !== undefined || place === 'online';
   const weekOf = (id) => {
@@ -26,9 +33,11 @@ function marksOf({ view, place, everyEvent, folder, asideFrom, offweekIds, shown
   };
   return (t) => [
     hasWeeks && weekOf(t.id),
-    doubles.has(t.id) && pill('d', 'Doubles'),
+    ultimateDoubles.has(t.id) && pill('d', 'Ultimate Doubles'),
+    meleeDoubles.has(t.id) && pill('md', 'Melee Doubles'),
     melee.has(t.id) && pill('m', 'Melee'),
     ultimate.has(t.id) && pill('u', 'Ultimate'),
+    ...otherGames(t).map(([id, name]) => pill(`g${id}`, name)),
     everyEvent && place === 'both' && (isOnline(t) ? pill('r', 'online') : pill('off', 'Offline')),
   ].filter(Boolean).map((mark) => ` ${mark}`).join('');
 }

@@ -118,8 +118,11 @@ function numberGrid({ width, height, margin, x, y, from, to, highest }) {
     + `<text x="${margin.left - 6}" y="${y(number) + 4}" font-size="11" text-anchor="end" fill="#666">${number || ''}</text>`);
   const years = newYears(from, to).map(({ year, startAt }) =>
     `<line x1="${x(startAt)}" x2="${x(startAt)}" y1="${margin.top}" y2="${height - margin.bottom}" stroke="#eee"/>`
-    + `<text x="${x(startAt)}" y="${height - 10}" font-size="11" text-anchor="middle" fill="#666">${year}</text>`);
-  return `<rect width="${width}" height="${height}" fill="var(--card,#fff)"/>${levels.join('')}${years.join('')}`;
+    + `<text x="${x(startAt)}" y="${height - margin.bottom + 18}" font-size="11" text-anchor="middle" fill="#666">${year}</text>`);
+  const [midX, midY] = [(margin.left + width - margin.right) / 2, (margin.top + height - margin.bottom) / 2];
+  const labels = `<text x="${midX}" y="${height - 6}" font-size="12" text-anchor="middle" fill="#666">Date</text>`
+    + `<text transform="translate(14 ${midY}) rotate(-90)" font-size="12" text-anchor="middle" fill="#666">Event number</text>`;
+  return `<rect width="${width}" height="${height}" fill="var(--card,#fff)"/>${levels.join('')}${years.join('')}${labels}`;
 }
 
 // every numbered night by date and the number on it, so each series climbs and the next one drops back down. every
@@ -129,7 +132,7 @@ export function numberChart(runs, { width = 900, height = 320, dot = 3.5 } = {})
     .flatMap((run, s) => run.nights.map((night) => ({ ...night, s, series: run.name, color: runColor(s, run.name) })))
     .sort(byStart)
     .map((night, i) => ({ ...night, i }));
-  const margin = { left: 40, right: 14, top: 14, bottom: 28 };
+  const margin = { left: 50, right: 14, top: 14, bottom: 46 };
   const [from, to] = [nights[0].startAt, nights.at(-1).startAt];
   const highest = Math.max(...nights.map((night) => night.number));
   const x = (at) => margin.left + ((at - from) / (to - from || 1)) * (width - margin.left - margin.right);
