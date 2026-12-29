@@ -305,3 +305,13 @@ test('About says what a page covers and links the TOs behind it, most events fir
     assert.match(about, /start\.gg (?:is|are) .*<a href="https:\/\/www\.start\.gg\/user\//, file);
   }
 });
+
+test('a page\'s heading ends with the game or weeks it narrows to, and its top Wrapped has a color of its own', () => {
+  const headingOf = (file) => textOf(readPage(file).match(/<h1>.*?<\/h1>/)[0]);
+  for (const [file, end] of [
+    [`${MNSB}/index.html`, 'on Start.gg'], [`${MNSB}/sf6.html`, 'on Start.gg - Street Fighter 6'], [`${UB}/index.html`, 'on Start.gg'],
+    [`${UB}/melee.html`, 'on Start.gg - Melee'], [`${UB}/royale-off-weeks.html`, 'on Start.gg - Smash Royale Series - Off weeks only'],
+  ]) assert.ok(headingOf(file).endsWith(end), `${file}: ${headingOf(file)}`);
+  const colors = ['index', 'on-weeks', 'offline', 'royale', 'melee'].map((name) => readPage(`${UB}/${name}.html`).match(/class="wrapyear (y\d)/)[1]);
+  assert.equal(new Set(colors).size, colors.length, colors.join(' '));
+});

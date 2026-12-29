@@ -17,6 +17,9 @@ export function optionsOf({ cfg, view }) {
   }));
 }
 
+// what this view narrows the series to, like Melee or Off weeks only. the main page has none
+export const narrowedTo = (page) => optionsOf(page).filter((option) => !option.isDefault).map((option) => option.chosen);
+
 // a press changes one option and keeps the others
 function optionRow({ key, label, options }, { cfg, view }) {
   const keepsOthers = (other) => Object.keys(cfg.viewAxes)

@@ -4,7 +4,7 @@ import { count } from '../../src/format.js';
 import { aboutCount } from './page.mjs';
 import { dstr } from '../stats/dates.mjs';
 import { LINK_PREVIEWS, previewPage, previewTags, savePreview } from './preview.mjs';
-import { optionsOf, tintOf } from './view-box.mjs';
+import { narrowedTo, tintOf } from './view-box.mjs';
 
 const capitalized = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -33,7 +33,7 @@ function headlines({ nasb, shown, biggest, biggestInPerson }) {
 export function shareTags(page, icon) {
   const { cfg, series, slug, root, htmlFile, view, nasb, countedNights } = page;
   const { amount, rest, tiles } = headlines(page);
-  const narrowed = optionsOf(page).filter((option) => !option.isDefault).map((option) => option.chosen);
+  const narrowed = narrowedTo(page);
   const since = `since ${dstr((nasb?.played ?? countedNights)[0].startAt).slice(0, 4)}`;
   const title = `${[cfg.title, ...narrowed].join(' · ')}: ${amount} ${since}`;
   if (!LINK_PREVIEWS) return { title, tags: '' };

@@ -11,7 +11,7 @@ import { ANALYTICS_TAGS, listsScript, PAGE_SCRIPTS } from './scripts.mjs';
 import { sectionsOf } from './sections.mjs';
 import { shareTags } from './share.mjs';
 import { PAGE_CSS } from './styles.mjs';
-import { optionsOf, tintOf, viewBox } from './view-box.mjs';
+import { narrowedTo, optionsOf, tintOf, viewBox } from './view-box.mjs';
 
 const POPUP = '<div id="winmodal" role="dialog" aria-modal="true" aria-labelledby="winmodal-title" '
   + 'style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:90">'
@@ -64,7 +64,7 @@ export function pageHtml(page) {
   return `<!DOCTYPE html>
 <html lang="en"><head>${head(page)}
 </head><body${view ? ` data-view="${view.events}"` : ''}>
-<header class="pagehead"><h1>${esc(cfg.formalTitle)}</h1>${lede}${seriesSwitcher(slug, registry)}${socialLinks(cfg.social)}</header>
+<header class="pagehead"><h1>${esc([cfg.formalTitle, ...narrowedTo(page)].join(' - '))}</h1>${lede}${seriesSwitcher(slug, registry)}${socialLinks(cfg.social)}</header>
 ${thisYearCard(page, YEAR)}${thisYearCard(page, SCHOOL_YEAR)}${next}${numbers?.html ?? ''}${viewBox(page)}
 <div id="toolbar"><button id="navtoggle" aria-label="toggle menu">Menu</button> <button id="darkbtn">Dark</button></div>
 ${menu(menuSections, optionsOf(page).map((option) => option.chosen).join(' · '))}

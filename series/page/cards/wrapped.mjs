@@ -154,7 +154,9 @@ export function thisYearCard(page, recap) {
   if (!wrapped) return '';
   const { n, year, topHtml } = wrapped;
   const viewing = optionsOf(page).map(({ chosen }) => chosen).join(' · ');
-  return inSeason(card(null, '', yearBox(n, `<h2>${esc(page.cfg.short)} <b>${year}</b> ${recap.title}</h2>`
+  // the main page has the year's own color, and each page after it the next one
+  const color = n + Math.max(0, page.cfg.views?.indexOf(page.view) ?? 0);
+  return inSeason(card(null, '', yearBox(color, `<h2>${esc(page.cfg.short)} <b>${year}</b> ${recap.title}</h2>`
     + `<p class="wraponly">${esc(`Only ${year} · ${viewing}`)}</p>${topHtml}`)), recap);
 }
 
