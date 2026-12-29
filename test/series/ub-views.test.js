@@ -1,8 +1,12 @@
 // UB's page comes in a view for each set of options, so these check which nights each one counts
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { VIEWER } from '../../series/configs.mjs';
+import { loadPage } from '../../series/page/load.mjs';
+import { attendanceRanking } from '../../series/stats/attendance.mjs';
+import { dstr } from '../../series/stats/dates.mjs';
+import { wholeSeries } from '../../series/stats/totals.mjs';
 import { cardIdsOf, cardOf, numberIn, readPage, readSaved, rowsOf, sectionsOf, textOf, tilesOf, UB, UB_PAGES } from '../helpers/built-pages.js';
 
 const { views, viewAxes } = VIEWER['ub-smash-royale'];
@@ -52,12 +56,12 @@ test('on weeks and off weeks add up to both', () => {
         largest: count('Largest Attendance'), wins: Number(tiles['Most wins'].value.match(/\((\d+)\)/)[1]),
       };
     });
-    // the home page's numbers have Melee-only events and Misc. Events on top of these
-    const more = both === 'index' ? 1 : 0;
+    // all of UB Smash has Melee-only events and Misc. Events on top of these
+    const more = both === 'royale' ? 0 : 1;
     assert.ok(all.sets - on.sets - off.sets >= more && (more || all.sets === on.sets + off.sets), `${both} sets`);
     assert.ok(more || all.events <= on.events + off.events, `${both} events`);
     assert.ok(all.players > Math.max(on.players, off.players) && (more || all.players <= on.players + off.players), `${both} players`);
-    assert.equal(all.largest, Math.max(on.largest, off.largest), both);
+    assert.ok(more ? all.largest >= Math.max(on.largest, off.largest) : all.largest === Math.max(on.largest, off.largest), both);
     // sets and most wins once stood still when off weeks came in
     for (const key of ['events', 'players', 'sets', 'wins']) assert.ok(all[key] > on[key], `${both} ${key}`);
   }
@@ -89,9 +93,11 @@ test('all of UB Smash has the nights from both sides of the rename, off weeks ma
   for (const rows of [every, onWeeks]) {
     assert.ok(nightIn(rows, 'UB Smash Ultimate Singles Spring 2020 #1'));
     assert.ok(nightIn(rows, 'Smash Royale #1 - UB Smash Club'));
-    // nights of nothing but melee have their own page
-    assert.equal(nightIn(rows, 'UB Playing Melee #0'), undefined);
   }
+  // neither an on week nor an off week, so only the view with both has them
+  assert.match(nightIn(every, 'UB Playing Melee #0'), />Melee</);
+  assert.doesNotMatch(nightIn(every, 'UB Playing Melee #0'), />(on|off) week</);
+  assert.equal(nightIn(onWeeks, 'UB Playing Melee #0'), undefined);
   for (const name of ['UB Smash Club #22 - Anything Goes', 'UB Smash Club Off Week #1 - Fall 2023']) {
     assert.match(nightIn(every, name), /off week/);
     assert.equal(nightIn(onWeeks, name), undefined);
@@ -108,9 +114,9 @@ test('online has every online night, going by start.gg\'s flag and not the name,
   for (const name of casual) {
     assert.match(nightIn(online, name), />one-off</);
     assert.doesNotMatch(nightIn(online, name), />(on|off) week</);
-    assert.equal(nightIn(every, name), undefined);
+    assert.match(nightIn(every, name), />one-off</);
   }
-  assert.equal(online.length + offline.length, every.length + casual.length);
+  assert.equal(online.length + offline.length, every.length);
   // its page calls it an online tournament, whatever its name says
   for (const name of ['UB Smash Offline #1', 'UB Smash Ultimate Singles ONLINE #1']) {
     assert.ok(nightIn(online, name), name);
@@ -129,16 +135,35 @@ test('melee has the numbered royales and the melee-only nights together, and no 
   for (const id of ['cross', 'redemption']) assert.equal(wordsOf('melee', id), null, id);
 });
 
-test('the one-offs stay out of every other view but online, and are neither an on week nor an off week', () => {
+test('only the views with every event have the one-offs, and they are neither an on week nor an off week', () => {
   const oneOffs = readSaved('ub-smash-royale/one-offs/nights.json');
   const nights = nightsOf('one-offs');
   for (const { name, week } of oneOffs) {
     assert.equal(week, 'oneoff', name);
     assert.doesNotMatch(nightIn(nights, name), />(on|off) week</, name);
-    for (const { file } of views.filter((view) => view.listNote && !/^(one-offs|online)/.test(view.file))) {
+    for (const { file } of views.filter((view) => view.listNote && view.events === 'royale' || view.events === 'melee' || ['on', 'off'].includes(view.nights))) {
       assert.equal(nightIn(nightsOf(file.replace('.html', '')), name), undefined, `${name} on ${file}`);
     }
   }
+});
+
+test('all of UB Smash counts every game in its cards, with each game\'s records apart and the Melee ones marked', () => {
+  const page = loadPage('ub-smash-royale', { everyEvent: true, everyGame: true });
+  const whole = wholeSeries(page.dir, { ...page.people, dayOf: dstr });
+  const eventsOf = (people) => people.map(({ id, events }) => `${id} ${events}`).sort();
+  assert.deepEqual(eventsOf(attendanceRanking(page.attendanceRows)), eventsOf(whole.everyone));
+  assert.equal(page.crowds.length, whole.totals.nights);
+  assert.equal(page.playerSums.total, whole.totals.uniqueEntrants);
+
+  // the melee page's own records are all here, marked, and no other page marks any
+  const winnersIn = (folder) => JSON.parse(readFileSync(`${UB}/data/${folder}/winners.json`, 'utf8'));
+  const isMarked = ({ tag }) => tag.endsWith(' (Melee)');
+  const records = (winners) => winners.map(({ id, wins, top8 }) => `${id} ${wins} ${top8}`).sort();
+  const melee = winnersIn('melee');
+  assert.ok(melee.length > 10);
+  assert.deepEqual(records(winnersIn('all').filter(isMarked)), records(melee));
+  assert.ok(![...melee, ...winnersIn('')].some(isMarked));
+  assert.match(wordsOf('index', 'upsets'), /\(Melee\)/);
 });
 
 test('the one-offs and NASB pages keep to their few numbers and lists', () => {

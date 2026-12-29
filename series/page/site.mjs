@@ -21,10 +21,10 @@ import { pageHtml } from './shell.mjs';
 const KEEP = { '/fonts/(.*)': 365 * DAY, '/images/chars/(.*)': 7 * DAY };
 
 // says what looks wrong in the saved data, and what got built
-export function report({ out, standings, bracketLists, tournaments, entrantsOf, sums, shown, mainStandings, coverage, winners, characters }) {
+export function report({ out, standings, bracketLists, tournaments, entrantsOf, playerSums, shown, mainStandings, coverage, winners, characters }) {
   const checks = validateSeries({ standings, attendanceRows: bracketLists, tournaments, entrantsOf, mainEventRe: MAIN_BRACKET_RE });
-  if (sums.total !== shown.uniqueEntrants) {
-    checks.push(`the player sums add to ${sums.total} but the page shows ${shown.uniqueEntrants}`);
+  if (playerSums.total !== shown.uniqueEntrants) {
+    checks.push(`the player sums add to ${playerSums.total} but the page shows ${shown.uniqueEntrants}`);
   }
   console.log(checks.length ? `DATA CHECKS (${checks.length}):` : 'data checks clean');
   for (const check of checks.slice(0, 30)) console.log(' -', check);

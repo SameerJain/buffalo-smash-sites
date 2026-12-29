@@ -12,10 +12,10 @@ import { characterCoverage, charStats, charUsers, matchupMatrix, mostUsedChars }
 import { byPeriod, byStart, dstr } from '../stats/dates.mjs';
 import { isDoubles, standingTag, winnerOf } from '../stats/entrants.mjs';
 import { rankGlobalUpsets } from '../stats/global-upsets.mjs';
-import { headToHead } from '../stats/head-to-head.mjs';
 import { loadSeriesPlayers } from '../stats/player-data.mjs';
 import { playedBrackets, totalsOf, wholeSeries } from '../stats/totals.mjs';
-import { favourites, streaksFromStandings, top8Rates, top8Trend, winnersFromStandings, winSpread } from '../stats/winners.mjs';
+import { favourites, top8Rates, top8Trend, winnersFromStandings, winSpread } from '../stats/winners.mjs';
+import { byGame, markOf, rivalriesOf, streaksOf, winnersOf } from './games.mjs';
 import { isMeleeRun, numberedRuns, overTime } from './history.mjs';
 import { isMeleeSingles, isOnline, REDEMPTION_RE } from './load.mjs';
 import { miscBrackets, nasbStats } from '../stats/nasb.mjs';
@@ -36,19 +36,25 @@ function crowdNumbers({ crowds }) {
   };
 }
 
-function winnerNumbers({ mainStandings, offweekMainIds, standings, charRows }) {
-  const mostUsed = mostUsedChars(charRows.flatMap((row) => row.games));
-  const winners = winnersFromStandings(mainStandings).map((winner) => {
-    const character = mostUsed[winner.id];
+function winnerNumbers(page) {
+  const { mainStandings, offweekMainIds, standings, playedRows } = page;
+  const mostUsed = new Map([...Map.groupBy(playedRows, (row) => row.game)]
+    .map(([game, rows]) => [game, mostUsedChars(rows.flatMap((row) => row.games))]));
+  const winners = winnersOf(page, mainStandings).map((winner) => {
+    const character = mostUsed.get(winner.game)?.[winner.id];
     return { ...winner, sig: character ? [character.name, character.games] : null };
   });
-  const winnerOfNight = new Map(mainStandings.map((row) => {
-    const winner = winnerOf(row);
+  // one for each game a night ran, the page's own game first
+  const wonAt = new Map(mainStandings.map((row) => {
+    const [winner, mark] = [winnerOf(row), markOf(page, row.game)];
     // an off week's bracket says which format it was
     const bracket = offweekMainIds.has(row.eventId) && !MAIN_BRACKET_RE.test(row.eventName) ? row.eventName : null;
-    return [row.tournamentId, winner
-      ? { name: winner.name, id: winner.players[0].id, tag: standingTag(winner), startAt: row.startAt, bracket } : null];
+    return [`${row.tournamentId}${mark}`, winner
+      ? { mark, name: winner.name, id: winner.players[0].id, tag: standingTag(winner), startAt: row.startAt, bracket } : null];
   }));
+  const marks = [...new Set(mainStandings.map((row) => markOf(page, row.game)))].sort();
+  const winnersAt = (tournamentId) => marks.map((mark) => wonAt.get(`${tournamentId}${mark}`)).filter(Boolean);
+  const winnerOfNight = new Map(mainStandings.map((row) => [row.tournamentId, winnersAt(row.tournamentId)[0]]));
   // who won a night's bracket with this name
   const bracketWinner = (tournamentId, nameRe) => {
     const row = standings.find((each) => each.tournamentId === tournamentId && !isDoubles(each) && nameRe.test(each.eventName));
@@ -56,28 +62,27 @@ function winnerNumbers({ mainStandings, offweekMainIds, standings, charRows }) {
     return { tag: winner ? standingTag(winner) : '', entrants: row?.numEntrants ?? '' };
   };
   return {
-    winners, winnerOfNight, bracketWinner,
-    winsOf: Object.fromEntries(winners.map((winner) => [winner.id, winner.wins])),
+    winners, winnersAt, winnerOfNight, bracketWinner,
+    winsOf: Object.fromEntries(winners.filter((winner) => !winner.mark).map((winner) => [winner.id, winner.wins])),
     topWinners: topOf(winners.filter((winner) => winner.wins), (winner) => winner.wins),
-    streaks: streaksFromStandings(mainStandings),
+    streaks: streaksOf(page, mainStandings),
   };
 }
 
-function championsOf(tournaments, winnerOfNight) {
+function championsOf(tournaments, winnersAt) {
   const champions = new Map();
-  for (const t of tournaments.filter((each) => winnerOfNight.get(each.id))) {
-    const { id, tag } = winnerOfNight.get(t.id);
-    const won = champions.get(String(id))?.won ?? [];
-    champions.set(String(id), { id, tag, won: [...won, t] });
+  for (const t of tournaments) for (const { id, tag, mark } of winnersAt(t.id)) {
+    const won = champions.get(`${id}${mark}`)?.won ?? [];
+    champions.set(`${id}${mark}`, { id, tag: `${tag}${mark}`, won: [...won, t] });
   }
   return [...champions.values()].sort((a, b) => b.won.length - a.won.length);
 }
 
 // each year's events, average crowd and champions. two tournaments on one date count once, and so does someone at both
-function yearRows({ crowds, tournaments, winnerOfNight }, period) {
+function yearRows({ crowds, tournaments, winnersAt }, period) {
   return byPeriod(crowds, (t) => period.of(t.startAt)).map(([year, nights]) => {
     const played = tournaments.filter((t) => period.of(t.startAt) === year);
-    const champions = championsOf(played, winnerOfNight);
+    const champions = championsOf(played, winnersAt);
     const best = topOf(champions, (champion) => champion.won.length);
     const names = tiedNames(best.toSorted((a, b) => a.id - b.id).map((champion) => champion.tag));
     return {
@@ -132,16 +137,17 @@ function characterNumbers({ charRows, crowds, period, cfg }) {
 }
 
 // head-to-heads go by every finished set's winner and score, and the night's date rides along for first and last met
-function competitionNumbers({ root, slim, charRows, mainStandings, playedLists, period, people }) {
+function competitionNumbers(page) {
+  const { root, slim, playedRows, mainStandings, playedLists, period, people } = page;
   const history = readJSON(path.join(root, 'series/data/global-player-history.json'));
-  const favouriteResults = favourites(mainStandings, playedLists);
+  const favouriteResults = byGame(page, mainStandings, (rows) => favourites(rows, playedLists)).sort(byStart);
   return {
-    rivalries: headToHead(charRows.flatMap((row) => row.sets.map((set) => ({ ...set, startAt: row.startAt })))),
-    top8Players: top8Rates(mainStandings, playedLists),
-    top8Years: top8Trend(mainStandings, playedLists, period.of),
+    rivalries: rivalriesOf(page, playedRows),
+    top8Players: byGame(page, mainStandings, (rows) => top8Rates(rows, playedLists)).sort((a, b) => b.top8Rate - a.top8Rate || b.entered - a.entered),
+    top8Years: byGame(page, mainStandings, (rows) => top8Trend(rows, playedLists, period.of).players),
     favouriteResults, winSpread: winSpread(favouriteResults, period.of),
     globalUpsets: history && !slim
-      ? rankGlobalUpsets(charRows, { ...history, aliases: Object.fromEntries(people.folded), guessed: [...people.guessed.keys()] }) : null,
+      ? rankGlobalUpsets(playedRows, { ...history, aliases: Object.fromEntries(people.folded), guessed: [...people.guessed.keys()] }) : null,
   };
 }
 
@@ -150,7 +156,8 @@ function competitionNumbers({ root, slim, charRows, mainStandings, playedLists, 
 function otherSeriesNumbers({ slug, registry, root, folder, people, entered, winners }) {
   const otherSeries = folder ? [] : Object.entries(registry).filter(([other]) => other !== slug)
     .map(([other, { researchDir }]) => ({ slug: other, ...loadSeriesPlayers(path.join(root, researchDir), people) }));
-  const everySeries = [{ slug, entered, winners }, ...otherSeries.map((other) => ({
+  // the other series' winners are ultimate ones
+  const everySeries = [{ slug, entered, winners: winners.filter((winner) => !winner.mark) }, ...otherSeries.map((other) => ({
     slug: other.slug,
     entered: other.attendance.map(({ id, tag, eventsEntered }) => ({ id, tag, events: eventsEntered })),
     winners: other.winners.map((winner) => ({ ...winner, names: winner.aliases })),
@@ -161,13 +168,12 @@ function otherSeriesNumbers({ slug, registry, root, folder, people, entered, win
   };
 }
 
-// what a page's numbers count: its own nights, everyone at them, and every bracket and set there in any game. the view with
-// all of UB Smash in it counts every saved folder, Melee-only events and Misc. Events too. the numbers at the top and the
-// running totals both read this, so they finish on the same numbers
+// what a page's numbers count: its own nights, everyone at them, and every bracket and set there in any game. the numbers at
+// the top and the running totals both read this, so they finish on the same numbers. the view with all of UB Smash in it
+// also says how much came from each saved folder
 function totals(page) {
   const { view, dir, people, tournaments, attendanceRows, mainNights, standings, doubles, setRows } = page;
-  const whole = view?.numbers ? wholeSeries(dir, { ...people, dayOf: dstr }) : null;
-  const counted = whole?.sources ?? {
+  const counted = {
     tournaments, rows: attendanceRows, charRows: setRows, dayOf: dstr,
     brackets: [
       ...mainNights.flatMap(playedBrackets),
@@ -176,8 +182,8 @@ function totals(page) {
     ],
   };
   return {
-    whole, counted, shown: totalsOf(counted), countedNights: counted.tournaments.toSorted(byStart),
-    sums: whole?.sums ?? page.playerSums, everyone: whole?.everyone ?? page.entered,
+    counted, shown: totalsOf(counted), countedNights: tournaments.toSorted(byStart),
+    whole: view?.numbers ? wholeSeries(dir, { ...people, dayOf: dstr }) : null,
   };
 }
 
@@ -201,10 +207,10 @@ function sideNumbers({ cfg, standings, winsOf }) {
 
 // each numbered series the students have run, all ult first and then all melee, so the two games read as two blocks. a
 // series with one long run shows it only on the view that has the numbers card
-function runNumbers({ cfg, view, dir, tournaments, everyEvent, offweeksOnly, countOffweeks, place }) {
+function runNumbers({ cfg, view, dir, tournaments, offweeksOnly, place }) {
   if (!cfg.numberedSeries || !(cfg.academic || view?.totals)) return { runs: [], meleeSeriesNights: [] };
-  // melee's own series stay on this chart as part of the history, and nowhere else on an ultimate page
-  const withMelee = (everyEvent || offweeksOnly) && countOffweeks && place !== 'online';
+  // melee's own series stay on an off-week page's chart as part of the history, and nowhere else on it
+  const withMelee = offweeksOnly && place !== 'online';
   const meleeSeriesNights = withMelee ? readRows(path.join(dir, 'melee/tournaments-events.json')) : [];
   const runs = numberedRuns([...tournaments, ...meleeSeriesNights], cfg.numberedSeries)
     .sort((a, b) => isMeleeRun(a.name) - isMeleeRun(b.name) || a.from - b.from);

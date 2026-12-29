@@ -9,8 +9,7 @@ import { loadSeriesDoubles } from './doubles.mjs';
 import { isDoubles } from './entrants.mjs';
 import { winnersFromStandings } from './winners.mjs';
 
-// melee-only nights and casual one-offs are pages of their own
-const FOLDERS = ['', 'pre-rebrand'];
+const FOLDERS = ['', 'pre-rebrand', 'melee', 'one-offs'];
 const isMainGame = (row) => (row.game ?? 'Ultimate') === 'Ultimate' && !/redemption/i.test(row.eventName);
 
 // the first of each wins, so a series' own files go ahead of its older ones

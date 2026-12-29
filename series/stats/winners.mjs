@@ -29,19 +29,20 @@ export function winnersFromStandings(rows) {
     .sort((a, b) => b.wins - a.wins || b.top8 - a.top8);
 }
 
-// longest runs of consecutive-edition wins. a winner nobody can name breaks a run
+// longest runs of consecutive-edition wins in one game. a winner nobody can name breaks a run
 export function streaksFromStandings(rows) {
   const runs = [];
-  let run = null;
+  const latest = new Map();
   for (const row of rows.filter((each) => !isDoubles(each)).sort(byStart)) {
     const winner = winnerOf(row)?.players[0];
-    if (winner?.id == null) run = null;
+    const run = latest.get(row.game);
+    if (winner?.id == null) latest.delete(row.game);
     else if (run?.pid === String(winner.id)) {
       run.n++;
       run.to = row.startAt;
     } else {
-      run = { pid: String(winner.id), tag: standingTag(winnerOf(row)), n: 1, from: row.startAt, to: row.startAt };
-      runs.push(run);
+      runs.push({ pid: String(winner.id), tag: standingTag(winnerOf(row)), game: row.game, n: 1, from: row.startAt, to: row.startAt });
+      latest.set(row.game, runs.at(-1));
     }
   }
   const ranked = runs.filter((each) => each.n >= 2).sort((a, b) => b.n - a.n);

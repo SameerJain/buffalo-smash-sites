@@ -11,7 +11,7 @@ const WINNERS = {
 };
 
 // the banners after a tournament's name: its week, the games it ran and where it was
-function marksOf({ view, place, everyEvent, folder, casualIds, offweekIds, shownDoubles, standings }) {
+function marksOf({ view, place, everyEvent, folder, asideFrom, offweekIds, shownDoubles, standings }) {
   const nightsOf = (rows) => new Set(rows.map((row) => row.tournamentId));
   const doubles = nightsOf(shownDoubles);
   const melee = nightsOf(standings.filter((row) => row.game === 'Melee'));
@@ -20,7 +20,8 @@ function marksOf({ view, place, everyEvent, folder, casualIds, offweekIds, shown
   // on and off weeks only mean something where a page has them: Misc, Melee and MNSB don't
   const hasWeeks = view?.nights !== undefined || place === 'online';
   const weekOf = (id) => {
-    if (casualIds.has(id)) return pill('s', 'one-off');
+    // a melee-only night's own banner already says what it is
+    if (asideFrom.has(id)) return asideFrom.get(id) === 'one-offs' && pill('s', 'one-off');
     return offweekIds.has(id) ? pill('s', 'off week') : pill('onw', 'on week');
   };
   return (t) => [
@@ -33,19 +34,19 @@ function marksOf({ view, place, everyEvent, folder, casualIds, offweekIds, shown
 }
 
 export function allEventsCard(page) {
-  const { cfg, view, game, otherGame, tournaments, crowds, meleeLists, standings, redemptionBrackets } = page;
+  const { cfg, view, game, otherGame, everyGame, tournaments, crowds, meleeLists, standings, redemptionBrackets } = page;
   const { entrantsOf, winnerOfNight, bracketWinner, opensAttendees } = page;
   // on a phone the table keeps the main winner only: melee and redemption have their own views and card
   const ran = { ultimate: true, redemption: redemptionBrackets.length, melee: standings.some((row) => row.game === 'Melee') };
-  const columns = (otherGame ? ['ultimate'] : cfg.allWinners).filter((column) => ran[column]);
+  const columns = (otherGame ? ['ultimate'] : [...cfg.allWinners, ...(everyGame ? ['melee'] : [])]).filter((column) => ran[column]);
   // melee entrants per tournament, when more than one entered. a series with a melee page of its own keeps them there
-  const hasMelee = !otherGame && !cfg.meleePage;
+  const hasMelee = !otherGame && (everyGame || !cfg.meleePage);
   const meleePeople = peopleByNight(meleeLists);
   const marks = marksOf(page);
 
   const winnerCell = (t, column) => {
     const night = winnerOfNight.get(t.id);
-    const tag = column === 'ultimate' ? night?.tag : bracketWinner(t.id, WINNERS[column].nameRe).tag;
+    const tag = column === 'ultimate' ? !night?.mark && night?.tag : bracketWinner(t.id, WINNERS[column].nameRe).tag;
     const bracket = column === 'ultimate' && night?.bracket ? ` <small>${esc(night.bracket)}</small>` : '';
     return `<td>${tag ? startggLink(t.slug, tag) : ''}${bracket}</td>`;
   };

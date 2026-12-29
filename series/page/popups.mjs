@@ -3,6 +3,7 @@ import { count, ordinal } from '../../src/format.js';
 import { wilson } from '../stats/characters.mjs';
 import { dstr } from '../stats/dates.mjs';
 import { entrantIds, inTop8, standingId } from '../stats/entrants.mjs';
+import { byGame } from './games.mjs';
 import { esc } from './page.mjs';
 import { nightLink } from './links.mjs';
 
@@ -16,16 +17,19 @@ function resultsBy(rows, resultLink) {
   return results;
 }
 
-function placementPopups({ mainStandings, resultLink, tagOf }) {
+function placementPopups(page) {
+  const { mainStandings, resultLink, tagOf } = page;
   const popups = {};
-  for (const [id, results] of resultsBy(mainStandings, resultLink)) {
+  const players = byGame(page, mainStandings, (rows) => [...resultsBy(rows, resultLink)].map(([id, results]) => ({ id, results })));
+  for (const { id, results, mark } of players) {
+    const name = `${tagOf(id)}${mark}`;
     const places = Map.groupBy(results.toSorted((a, b) => a.placement - b.placement), (result) => result.placement);
     for (const [place, placed] of places) {
       const links = placed.map((result) => result.link);
-      popups[`p${place}:${id}`] = { title: `${tagOf(id)} · ${ordinal(place)} · ${count(links.length, 'result')}`, links };
+      popups[`p${place}:${id}${mark}`] = { title: `${name} · ${ordinal(place)} · ${count(links.length, 'result')}`, links };
     }
     const links = [...places.values()].flat().map((result) => result.link);
-    popups[`top8:${id}`] = { title: `${tagOf(id)} · ${count(links.length, 'top 8')}`, links };
+    popups[`top8:${id}${mark}`] = { title: `${name} · ${count(links.length, 'top 8')}`, links };
   }
   return popups;
 }
@@ -67,12 +71,10 @@ function characterPopups({ characters, charRows, playersOf, people, tagOf, resul
 }
 
 export function popupsFor(page) {
-  const { whole, counted, everyone, entered, attendanceRows, nightOf, resultLink, tagOf, people } = page;
+  const { entered, attendanceRows, nightOf, resultLink, tagOf, people } = page;
   const popups = {
     ...placementPopups(page),
     ...enteredPopups('e', entered, attendanceRows, nightOf),
-    // the view counting all of it has people its cards don't, so it keeps its own list of each one's events
-    ...(whole && enteredPopups('all-e', everyone, counted.rows, nightOf)),
     ...characterPopups(page),
   };
   // a value that opens its popup, or just the value when there's nothing behind it

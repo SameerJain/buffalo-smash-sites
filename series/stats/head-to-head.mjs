@@ -34,6 +34,9 @@ function addSet(pairs, set, { winner, loser, tags }) {
   pair.last = Math.max(pair.last ?? startAt, startAt);
 }
 
+export const mostPlayed = (x, y) =>
+  y.sets - x.sets || (y.aGames + y.bGames) - (x.aGames + x.bGames) || (y.last ?? 0) - (x.last ?? 0);
+
 // the pairs who've met most first, and in each the player ahead: more sets, then more games, then by tag
 function ranked(pairs) {
   return [...pairs.values()].map((pair) => {
@@ -45,7 +48,7 @@ function ranked(pairs) {
       sets: pair.sets, aSets: wins[a], bSets: wins[b], aGames: games[a], bGames: games[b],
       scoredSets: pair.scored, first: pair.first, last: pair.last,
     };
-  }).sort((x, y) => y.sets - x.sets || (y.aGames + y.bGames) - (x.aGames + x.bGames) || (y.last ?? 0) - (x.last ?? 0));
+  }).sort(mostPlayed);
 }
 
 // complete singles records from one winner and loser per set: [{ wPlayers, lPlayers, wScore?, lScore?, dq?, startAt? }]. DQs

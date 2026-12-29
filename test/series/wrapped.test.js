@@ -39,7 +39,7 @@ function seriesOf(years) {
     return `<a data-k="${key}">${value}</a>`;
   };
   const page = {
-    game: 'Ultimate', cfg: { short: 'S & T' }, nights, mainStandings, attendanceRows, charRows, tournaments: nights, popups, addPopup, opensNew,
+    game: 'Ultimate', cfg: { short: 'S & T' }, nights, mainStandings, attendanceRows, charRows, playedRows: charRows, tournaments: nights, popups, addPopup, opensNew,
     calendarYears: yearRows(nights, YEAR), years: yearRows(nights, SCHOOL_YEAR),
     startAtOf: (row) => row.startAt, tagOf: (id, tag) => tag, personLink: (id, tag) => esc(tag), resultLink: (row) => ({ n: row.name }),
     opensPeople: (key, value, title, ids) => opensNew(key, value, { title, items: ids }),

@@ -4,8 +4,7 @@ import { count, tiedNames, topOf, topWithTies } from '../../../src/format.js';
 import { DAY, secondsNow } from '../../../src/time.js';
 import { attendanceRanking, retentionLists } from '../../stats/attendance.mjs';
 import { charStats, NOT_CHARACTERS } from '../../stats/characters.mjs';
-import { headToHead } from '../../stats/head-to-head.mjs';
-import { streaksFromStandings, winnersFromStandings } from '../../stats/winners.mjs';
+import { rivalriesOf, streaksOf, winnersOf } from '../games.mjs';
 import { eventLinks } from '../links.mjs';
 import { aboutCount, card, charHead, dateHtml, esc, startggLink, tile } from '../page.mjs';
 import { ACADEMIC, CALENDAR } from '../periods.mjs';
@@ -52,8 +51,8 @@ function setsPlayed(pairs) {
 
 function awardsOf(page, { brackets, games, pairs, regulars, nights, newcomers }) {
   const { game, tagOf, personLink } = page;
-  const person = { name: ({ id, tag }) => tagOf(id, tag), link: ({ id, tag }) => personLink(id, tag) };
-  const results = winnersFromStandings(brackets);
+  const person = { name: ({ id, tag, mark = '' }) => tagOf(id, tag) + mark, link: ({ id, tag, mark = '' }) => personLink(id, tag) + mark };
+  const results = winnersOf(page, brackets);
   const characters = charStats(games).filter(({ name }) => !NOT_CHARACTERS.has(name));
   const reported = characters.reduce((sum, character) => sum + character.games, 0) / 2;
   return [
@@ -65,8 +64,8 @@ function awardsOf(page, { brackets, games, pairs, regulars, nights, newcomers })
     },
     {
       label: 'Most Played H2H', rows: pairs, by: 'sets', unit: ['set'],
-      name: ({ a, b }) => `${tagOf(a.id, a.tag)} vs. ${tagOf(b.id, b.tag)}`,
-      link: ({ a, b, aSets, bSets }) => `${personLink(a.id, a.tag)} ${aSets}–${bSets} ${personLink(b.id, b.tag)}`,
+      name: ({ a, b, mark }) => `${tagOf(a.id, a.tag)} vs. ${tagOf(b.id, b.tag)}${mark}`,
+      link: ({ a, b, aSets, bSets, mark }) => `${personLink(a.id, a.tag)} ${aSets}–${bSets} ${personLink(b.id, b.tag)}${mark}`,
     },
     {
       label: 'Most reported character', rows: reported >= MIN_CHARACTER_GAMES ? characters : [], by: 'games', unit: ['game'],
@@ -74,7 +73,7 @@ function awardsOf(page, { brackets, games, pairs, regulars, nights, newcomers })
     },
     { label: 'Most sets played', rows: setsPlayed(pairs), by: 'sets', unit: ['set'], ...person },
     {
-      label: 'Longest win streak', rows: streaksFromStandings(brackets).map((run) => ({ ...run, id: run.pid })), by: 'n',
+      label: 'Longest win streak', rows: streaksOf(page, brackets).map((run) => ({ ...run, id: run.pid })), by: 'n',
       unit: ['win'], ...person,
     },
     {
@@ -102,7 +101,7 @@ function awardTile({ label, rows, by, unit, name, link }, year, addPopup) {
 }
 
 function yearInNumbers(page, { year, before, avgAtt, played }, { nights, regulars, newcomers, sets }) {
-  const { game, resultLink, personLink, opensNew, opensPeople } = page;
+  const { game, everyGame, resultLink, personLink, opensNew, opensPeople } = page;
   const opens = (what, value, popup) => opensNew(`wr:${year}:${what}`, value, { title: `${value} · ${year}`, ...popup });
   const change = avgAtt - before?.avgAtt;
   const compared = change ? `${Math.abs(change)} ${change > 0 ? 'more' : 'fewer'} than` : 'the same as';
@@ -114,7 +113,7 @@ function yearInNumbers(page, { year, before, avgAtt, played }, { nights, regular
     }),
     // everyone was new the first year
     ...(newcomers.size ? [opensPeople(`wr:${year}:new`, firstTimers, `${firstTimers} · ${year}`, [...newcomers])] : []),
-    opens('sets', `${sets.count.toLocaleString('en-US')} ${game} sets`, { links: sets.rows.map((row) => resultLink(row)) }),
+    opens('sets', `${sets.count.toLocaleString('en-US')} ${everyGame ? '' : `${game} `}sets`, { links: sets.rows.map((row) => resultLink(row)) }),
   ];
   const line = (more) => `<p>${facts.join(' · ')} · ${avgAtt} ${AVERAGE} entrants${more ? `, ${compared} ${before.year}` : ''}</p>`;
   // the top of a page only brings up the year before when more people came this year
@@ -123,18 +122,18 @@ function yearInNumbers(page, { year, before, avgAtt, played }, { nights, regular
 
 // each year with enough to say, newest first. the one-offs and NASB pages have too little for any
 export function wrapUp(page, { period, rowsOf }) {
-  const { slim, nights, attendanceRows, startAtOf, mainStandings, charRows, addPopup } = page;
+  const { slim, nights, attendanceRows, startAtOf, mainStandings, playedRows, charRows, addPopup } = page;
   if (slim) return [];
   const [, ...later] = retentionLists(attendanceRows, startAtOf, period.of);
   const years = rowsOf(page);
   return years.map(({ key, year, avgAtt, played }) => {
     const n = Number(key);
     const during = (rows) => rows.filter(({ startAt }) => period.of(startAt) === n);
-    const setRows = during(charRows).filter(({ sets }) => sets.length);
-    const pairs = headToHead(setRows.flatMap(({ sets }) => sets));
+    const setRows = during(playedRows).filter(({ sets }) => sets.length);
+    const pairs = rivalriesOf(page, setRows);
     const sets = { rows: setRows, count: pairs.reduce((sum, pair) => sum + pair.sets, 0) };
     const own = {
-      sets, pairs, nights: during(nights), brackets: during(mainStandings), games: setRows.flatMap(({ games }) => games),
+      sets, pairs, nights: during(nights), brackets: during(mainStandings), games: during(charRows).flatMap(({ games }) => games),
       regulars: attendanceRanking(attendanceRows.filter((each) => period.of(startAtOf(each)) === n)),
       newcomers: new Set(later.find((each) => each.period === n)?.new),
     };

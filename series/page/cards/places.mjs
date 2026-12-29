@@ -36,8 +36,8 @@ export function venuesCard({ cfg, crowds, over, period, yearWord, opens, opensNe
 }
 
 // the people a page's options count, each view its own. the map's minimum holds on every one of them
-export function mapCard({ dir, root, people, nasb, everyone, addPopup }) {
-  const places = seriesPlaces(dir, { root, people, only: (nasb?.board ?? everyone).map(({ id }) => id) });
+export function mapCard({ dir, root, people, nasb, entered, addPopup }) {
+  const places = seriesPlaces(dir, { root, people, only: (nasb?.board ?? entered).map(({ id }) => id) });
   if (!places) return null;
   const { html, info } = playerMap(places);
   for (const [key, popup] of Object.entries(info)) addPopup(key, popup);

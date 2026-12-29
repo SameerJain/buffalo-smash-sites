@@ -30,15 +30,18 @@ const tournamentFiles = ({ tournaments, entrantsOf, winnerOfNight, bracketWinner
   ],
 });
 
+// a download has no room for a mark beside a tag, so the tag carries it
+const marked = ({ mark, ...record }) => ({ ...record, tag: record.tag + mark });
+
 const winnerFiles = ({ winners }) => ({
-  'winners.json': winners.map((w) => ({
+  'winners.json': winners.map(marked).map((w) => ({
     id: w.id, tag: w.tag, aliases: w.names,
     wins: w.wins, seconds: w.seconds, thirds: w.thirds, fourths: w.fourths, fifths: w.fifths, sevenths: w.sevenths, top8: w.top8,
     mostUsedCharacter: w.sig ? { name: w.sig[0], games: w.sig[1] } : null, first: dstr(w.firstDate), last: dstr(w.lastDate),
   })),
   'winners.csv': [
     ['player_id', 'tag', 'wins', '2nd', '3rd', '4th', '5th', '7th', 'top8', 'most_used_character', 'aliases'],
-    ...winners.map((w) => [
+    ...winners.map(marked).map((w) => [
       w.id, w.tag, w.wins, w.seconds, w.thirds, w.fourths, w.fifths, w.sevenths, w.top8,
       w.sig ? `${w.sig[0]} (${w.sig[1]})` : '', w.names.join(' | '),
     ]),
@@ -55,11 +58,11 @@ const matchupRows = ({ matchups: { chars, cells } }) => chars.flatMap((character
 const chartFiles = (page) => ({
   'charts-data.json': {
     attendance: page.nights,
-    winners: page.winners.filter((w) => w.wins),
+    winners: page.winners.filter((w) => w.wins).map(marked),
     characters: page.characters,
     editionsPerYear: page.calendarYears.map(({ played, champions, best, ...year }) => year),
     largest: { ...page.biggest[0], url: urlOf(page.biggest[0].slug) },
-    streaks: page.streaks,
+    streaks: page.streaks.map(marked),
     meleeTop: page.meleeWinners,
     entered: page.entered.map((player) => ({ ...player, ultWins: player.wins })),
     attendanceHistogram: page.histogram,
@@ -153,34 +156,35 @@ function headToHeadFiles({ rivalries, tagOf }) {
   const person = ({ id, tag }) => ({ id, tag: tagOf(id, tag) });
   const total = (key) => rivalries.reduce((sum, pair) => sum + pair[key], 0);
   const pairs = rivalries.map((r) => ({
+    game: r.game,
     a: person(r.a), b: person(r.b), sets: r.sets, aSets: r.aSets, bSets: r.bSets, aGames: r.aGames, bGames: r.bGames,
     scoredSets: r.scoredSets, first: dstr(r.first), last: dstr(r.last),
   }));
   return {
     'head-to-head.json': {
-      note: 'all completed Ultimate Singles sets, excluding DQs and doubles. '
+      note: 'all completed singles sets, each game on its own, excluding DQs and doubles. '
         + 'games come from set scores, so only scoredSets of them add games',
       sets: total('sets'), scoredSets: total('scoredSets'), pairs,
     },
     'head-to-head.csv': [
       ['player_a_id', 'player_a', 'player_b_id', 'player_b', 'sets', 'a_sets', 'b_sets', 'a_games', 'b_games', 'scored_sets',
-        'first_met', 'last_met'],
-      ...pairs.map(({ a, b, ...pair }) => [a.id, a.tag, b.id, b.tag, ...Object.values(pair)]),
+        'first_met', 'last_met', 'game'],
+      ...pairs.map(({ game, a, b, ...pair }) => [a.id, a.tag, b.id, b.tag, ...Object.values(pair), game]),
     ],
   };
 }
 
 function top8Files({ top8Players, top8Years, period, tagOf }) {
   // each player's events, top 8s and wins per year, for the trend
-  const yearsOf = new Map(top8Years.players.map(({ id, per }) => [id, Object.fromEntries(Object.entries(per)
+  const yearsOf = new Map(top8Years.map(({ id, mark, per }) => [`${id}${mark}`, Object.fromEntries(Object.entries(per)
     .map(([year, { entered, top8, wins }]) => [period.label(Number(year)), { entered, top8, wins }]))]));
-  const players = top8Players.map((p) => ({ ...p, tag: tagOf(p.id, p.tag) }));
+  const players = top8Players.map((p) => ({ ...p, tag: `${tagOf(p.id, p.tag)}${p.mark}` }));
   return {
     'top8-rates.json': {
-      note: 'Ultimate Singles events with an entrant list. top8Rate is top 8s over events entered',
+      note: 'singles events with an entrant list. top8Rate is top 8s over events entered',
       players: players.map((p) => ({
         id: p.id, tag: p.tag, entered: p.entered, top8: p.top8, wins: p.wins,
-        top8Rate: tenths(p.top8Rate), winRate: tenths(p.winRate), byPeriod: yearsOf.get(p.id) ?? {},
+        top8Rate: tenths(p.top8Rate), winRate: tenths(p.winRate), byPeriod: yearsOf.get(`${p.id}${p.mark}`) ?? {},
       })),
     },
     'top8-rates.csv': [

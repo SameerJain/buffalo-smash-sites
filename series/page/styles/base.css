@@ -127,10 +127,6 @@ body[data-view].dark svg line:not([class]) {
   contain-intrinsic-size: auto 700px;
 }
 
-p {
-  max-width: 80ch;
-}
-
 small {
   color: var(--muted);
 }

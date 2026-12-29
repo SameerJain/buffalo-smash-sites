@@ -134,7 +134,7 @@ export function recentCard({ game, tournaments, winnerOfNight, entrantsOf, offwe
     const nobody = offweekIds.has(t.id) ? '<i>off week</i>' : '<i>unknown</i>';
     return `<tr><td>${dateHtml(t.startAt)}</td><td>${startggLink(t.slug, trunc(t.name, 45))}</td>`
       + `<td>${opensAttendees(t, t.numAttendees)}</td><td>${entrantsOf.get(t.id) ?? ''}</td>`
-      + `<td>${winner ? people.personLink(winner.id, winner.tag) : nobody}</td></tr>`;
+      + `<td>${winner ? people.personLink(winner.id, winner.tag) + winner.mark : nobody}</td></tr>`;
   });
   const headers = '<th>Date</th><th class="tx">Tournament</th><th>Att.</th>'
     + `<th class="lo">${game} entrants</th><th class="tx">Winner</th>`;

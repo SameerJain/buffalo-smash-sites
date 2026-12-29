@@ -11,7 +11,7 @@ import { aboutCount, card, esc, filterInput, fold, scrollTable } from '../page.m
 const tenths = (share) => `${(Math.round(share * 1000) / 10).toFixed(1)}%`;
 
 export function attendedCard(page) {
-  const { game, otherGame, folder, offweekIds, entered, attendanceRows, people, opens } = page;
+  const { game, otherGame, everyGame, folder, offweekIds, entered, attendanceRows, people, opens } = page;
   // up to three aliases, and an ellipsis when there are more
   const aliases = ({ id, names }) => {
     const shown = people.shownAliases.get(id) ?? names;
@@ -22,7 +22,7 @@ export function attendedCard(page) {
     + `<td>${aliases(player)}</td></tr>`);
   const bars = attendedBars(page);
   const chart = (shown) => foldedBars(shown, { labelW: 170 });
-  const both = `Ultimate and Melee events${offweekIds.size ? ' + off-week brackets' : ''}`;
+  const both = everyGame ? 'every game' : `Ultimate and Melee events${offweekIds.size ? ' + off-week brackets' : ''}`;
   const from = otherGame || folder ? `${game} events` : both;
   return {
     id: 'attended', label: 'Most events',

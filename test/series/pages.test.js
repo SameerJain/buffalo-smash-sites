@@ -132,7 +132,7 @@ test('nobody\'s singles events pass their total events, now that a DQ-only night
     const events = new Map(rowsOf(page, 'attended-tbl').map((cells) => [plain(cells[1]), numberIn(plain(cells[2]))]));
     const form = rowsOf(page, 'form-tbl');
     assert.ok(form.length, file);
-    for (const cells of form) assert.ok(numberIn(plain(cells[2])) <= events.get(plain(cells[1])), `${file}: ${plain(cells[1])}`);
+    for (const cells of form) assert.ok(numberIn(plain(cells[2])) <= events.get(plain(cells[1]).replace(/ \(Melee\)$/, '')), `${file}: ${plain(cells[1])}`);
   }
 });
 

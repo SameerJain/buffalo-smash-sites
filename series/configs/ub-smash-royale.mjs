@@ -1,6 +1,7 @@
 
 const BOTH_ERAS = 'from before and after the club became the Smash Royale Series';
 const JUST_THESE = 'Every card counts just these.';
+const MARKED = 'Records are Ultimate unless they say (Melee), and characters are Ultimate only.';
 const APART = 'Singles and doubles wins stay separate.';
 const MAIN_BRACKET = 'winner is from its main bracket, with the format next to it.';
 
@@ -90,14 +91,14 @@ export default {
   views: [
     {
       file: 'index.html', events: 'all', nights: 'both', where: 'both', numbers: true,
-      note: 'The numbers up top count every UB tournament once, including Melee-only events and Misc. Events. The cards below count on '
-        + `and off weeks, ${BOTH_ERAS}. Melee and Misc. Events have their own pages.`,
-      listNote: 'Every on-week and off-week event, with a link to its start.gg page and its own attendance. Click any header to sort. '
+      note: `Every UB tournament in every game, ${BOTH_ERAS}: on weeks, off weeks, Melee-only events and Misc. Events. ${MARKED} `
+        + 'The Smash Royale Series pages are Ultimate only.',
+      listNote: 'Every UB event, with a link to its start.gg page and its own attendance. Click any header to sort. '
         + `For an off week, the ${MAIN_BRACKET}`,
     },
     {
       file: 'on-weeks.html', events: 'all', nights: 'on', where: 'both',
-      note: `Only the regular numbered events, ${BOTH_ERAS}. ${JUST_THESE}`,
+      note: `Only the regular numbered events, ${BOTH_ERAS}, with the Melee brackets at them. ${JUST_THESE} ${MARKED}`,
       listNote: listOf('Every on week'),
     },
     {
@@ -107,12 +108,12 @@ export default {
     },
     {
       file: 'offline.html', events: 'all', nights: 'both', where: 'offline',
-      note: `Every tournament played in person, on and off weeks, ${BOTH_ERAS}. ${JUST_THESE}`,
+      note: `Every tournament played in person in every game, ${BOTH_ERAS}. ${JUST_THESE} ${MARKED}`,
       listNote: `${listOf('Every in-person tournament')} For an off week, the ${MAIN_BRACKET}`,
     },
     {
       file: 'offline-on-weeks.html', events: 'all', nights: 'on', where: 'offline',
-      note: `Only the regular numbered events played in person, ${BOTH_ERAS}. ${JUST_THESE}`,
+      note: `Only the regular numbered events played in person, ${BOTH_ERAS}, with the Melee brackets at them. ${JUST_THESE} ${MARKED}`,
       listNote: listOf('Every in-person on week'),
     },
     {
@@ -127,7 +128,8 @@ export default {
     },
     {
       file: 'royale.html', events: 'royale', nights: 'both',
-      note: 'Since the club became the Smash Royale Series, on and off weeks together. Every card counts all of them.',
+      note: 'Since the club became the Smash Royale Series, on and off weeks together. Every card counts all of them, and every record '
+        + 'is Ultimate.',
       listNote: `${listOf('Every tournament since the Smash Royale Series started')} For an off week, the ${MAIN_BRACKET}`,
     },
     {

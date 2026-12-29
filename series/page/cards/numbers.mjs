@@ -22,7 +22,7 @@ const sumTable = (heading, rows) => {
 };
 
 // the sums behind the player count, so anyone can see how it gets there
-function playerSums({ sums, whole }) {
+function playerSums({ playerSums: sums, whole }) {
   const total = ['Unique lifetime players', aboutCount(sums.total)];
   const games = sums.byGame.map(({ game, people, adds }, i) => [
     i ? `+ ${game}, ${people - adds} of its ${people} already counted` : game, number(adds),
@@ -47,7 +47,7 @@ function playerSums({ sums, whole }) {
 
 // the popups behind the three numbers every page has
 function addTotalPopups(page) {
-  const { whole, counted, shown, countedNights, everyone, people, resultLink, opens, addPopup } = page;
+  const { whole, counted, shown, countedNights, entered, people, resultLink, opens, addPopup } = page;
   const wholeNote = (text, key) => whole && { items: [small(`${text}${addsUp(page, key)}`)] };
   addPopup('metric:events', {
     title: count(shown.nights, 'event'), links: eventLinks(countedNights),
@@ -56,10 +56,9 @@ function addTotalPopups(page) {
   addPopup('metric:players', {
     title: `Unique lifetime players · ${aboutCount(shown.uniqueEntrants)}`,
     items: [
-      small(`${esc(PLAYER_COUNT_NOTE)}${whole ? " A person counts once, whichever pages they're on." : ''}`),
+      small(`${esc(PLAYER_COUNT_NOTE)}${whole ? ' A person counts once, whatever they played.' : ''}`),
       ...playerSums(page), '<b>Everyone</b>',
-      ...everyone.map(({ id, tag, events }) =>
-        `${people.personLink(id, tag)} · ${opens(`${whole ? 'all-e' : 'e'}:${id}`, count(events, 'event'))}`),
+      ...entered.map(({ id, tag, events }) => `${people.personLink(id, tag)} · ${opens(`e:${id}`, count(events, 'event'))}`),
     ],
   });
   // every set saved at these nights in any game, singles and doubles alike, so a doubles night moves the number too. a
@@ -88,7 +87,7 @@ export function numbersCard(page) {
   const [first] = countedNights;
   const started = dstr(first.startAt).slice(0, 4);
   const years = Map.groupBy(countedNights, (t) => period.label(period.of(t.startAt)));
-  const bracketLinks = new Map((whole ? countedNights : mainNights).flatMap((t) => (t.events ?? []).map((event) => [
+  const bracketLinks = new Map(mainNights.flatMap((t) => (t.events ?? []).map((event) => [
     event.id, nightLink({ name: `${t.name} · ${event.name}`, startAt: event.startAt ?? t.startAt, slug: event.slug ?? t.slug }),
   ])));
   const ran = [...new Map(counted.brackets.map((bracket) => [bracket.eventId, bracket])).values()].sort(byStart);
@@ -127,7 +126,7 @@ export function numbersCard(page) {
 }
 
 const span = (nights) => `${dstr(nights[0].startAt).slice(0, 7)} to ${dstr(nights.at(-1).startAt).slice(0, 7)}`;
-const tiedWins = (leaders) => (leaders.length ? `${tiedNames(leaders.map((player) => player.tag))} (${leaders[0].wins})` : '—');
+const tiedWins = (leaders) => (leaders.length ? `${tiedNames(leaders.map(({ tag, mark = '' }) => tag + mark))} (${leaders[0].wins})` : '—');
 
 // the tiles in the box at the top of a page
 export function topTiles(page) {
@@ -137,9 +136,9 @@ export function topTiles(page) {
   // tied, the tile's popup has all of them, each over their own wins
   if (topWinners.length > 1) addPopup('metric:wins', {
     title: `${count(topWinners.length, 'player')} tied · ${count(topWinners[0].wins, 'win')} each`,
-    links: topWinners.flatMap(({ id, tag }) => popups[`p1:${id}`].links.map(underHeader(tag))),
+    links: topWinners.flatMap(({ id, tag, mark }) => popups[`p1:${id}${mark}`].links.map(underHeader(tag + mark))),
   });
-  const wins = topWinners.length === 1 ? `p1:${topWinners[0].id}` : 'metric:wins';
+  const wins = topWinners.length === 1 ? `p1:${topWinners[0].id}${topWinners[0].mark}` : 'metric:wins';
   const played = (nights) => tournaments.filter((t) => nights.some((night) => night.date === dstr(t.startAt))).map(nightLink);
   addPopup('metric:attendance', { title: `Largest Attendance · ${biggest[0].attendees}`, links: played(biggest) });
   if (biggestInPerson.length) {

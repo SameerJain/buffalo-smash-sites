@@ -7,7 +7,7 @@ export const seasonBars = ({ season }) => season.map(({ month, short, tournament
 }));
 
 const winBars = (color, prefix) => (winners) => winners.filter((winner) => winner.wins)
-  .map(({ id, tag, wins }) => ({ label: tag, value: wins, color, key: `${prefix}:${id}` }));
+  .map(({ id, tag, wins, mark = '' }) => ({ label: tag + mark, value: wins, color, key: `${prefix}:${id}${mark}` }));
 export const winnerBars = winBars('#54a24b', 'p1');
 export const redemptionBars = winBars('#8c564b', 'r');
 
