@@ -9,7 +9,7 @@ import { streaksFromStandings, winnersFromStandings } from '../../stats/winners.
 import { eventLinks } from '../links.mjs';
 import { aboutCount, card, charHead, dateHtml, esc, startggLink, tile } from '../page.mjs';
 import { ACADEMIC, CALENDAR } from '../periods.mjs';
-import { optionsOf } from '../view-box.mjs';
+import { narrowedTo, optionsOf } from '../view-box.mjs';
 
 // a year with less than this gets no recap, since a couple of events would decide all of it
 const MIN_EVENTS = 8;
@@ -154,9 +154,10 @@ export function thisYearCard(page, recap) {
   if (!wrapped) return '';
   const { n, year, topHtml } = wrapped;
   const viewing = optionsOf(page).map(({ chosen }) => chosen).join(' · ');
+  const title = [recap.title, ...narrowedTo(page)].join(' - ');
   // the main page has the year's own color, and each page after it the next one
   const color = n + Math.max(0, page.cfg.views?.indexOf(page.view) ?? 0);
-  return inSeason(card(null, '', yearBox(color, `<h2>${esc(page.cfg.short)} <b>${year}</b> ${recap.title}</h2>`
+  return inSeason(card(null, '', yearBox(color, `<h2>${esc(page.cfg.short)} <b>${year}</b> ${esc(title)}</h2>`
     + `<p class="wraponly">${esc(`Only ${year} · ${viewing}`)}</p>${topHtml}`)), recap);
 }
 

@@ -312,6 +312,12 @@ test('a page\'s heading ends with the game or weeks it narrows to, and its top W
     [`${MNSB}/index.html`, 'on Start.gg'], [`${MNSB}/sf6.html`, 'on Start.gg - Street Fighter 6'], [`${UB}/index.html`, 'on Start.gg'],
     [`${UB}/melee.html`, 'on Start.gg - Melee'], [`${UB}/royale-off-weeks.html`, 'on Start.gg - Smash Royale Series - Off weeks only'],
   ]) assert.ok(headingOf(file).endsWith(end), `${file}: ${headingOf(file)}`);
-  const colors = ['index', 'on-weeks', 'offline', 'royale', 'melee'].map((name) => readPage(`${UB}/${name}.html`).match(/class="wrapyear (y\d)/)[1]);
-  assert.equal(new Set(colors).size, colors.length, colors.join(' '));
+  // the top one only. early in a year no page has one yet
+  const tops = ['index', 'on-weeks', 'offline', 'royale', 'melee'].flatMap((name) => {
+    const top = readPage(`${UB}/${name}.html`).match(/class="wrapyear (y\d)"><h2>(.*?)<\/h2>/);
+    return top ? [{ name, color: top[1], heading: textOf(top[2]) }] : [];
+  });
+  assert.equal(new Set(tops.map(({ color }) => color)).size, tops.length);
+  const melee = tops.find(({ name }) => name === 'melee');
+  if (melee) assert.match(melee.heading, /^UB Smash .* Wrapped - Melee$/);
 });
