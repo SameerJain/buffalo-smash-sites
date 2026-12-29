@@ -1,22 +1,55 @@
-/* the Clips button in the page's top right corner, and the window it opens over the grayed out page */
+/* the Clips button, in the colored band at the top. it sits under the links until there's room for it on the right */
 #clips-open {
-  position: absolute;
-  top: 14px;
-  right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
   font: inherit;
-  font-size: 13px;
-  padding: 4px 10px;
-  border: 1px solid rgb(255 255 255 / 55%);
+  font-size: 19px;
+  font-weight: 700;
+  padding: 10px 20px;
+  border: 0;
   border-radius: 2px;
-  background: none;
-  color: #fff;
+  background: #fff;
+  color: #16181d;
   cursor: pointer;
 }
 
-/* as big as the screen fits, since X picks its resolution by the size of its player. 124px is the rows above and below it */
+#clips-open:hover {
+  background: rgb(255 255 255 / 85%);
+}
+
+#clips-open svg {
+  width: 26px;
+  height: 26px;
+  fill: var(--brand);
+}
+
+@media (min-width: 1024px) {
+  .pagehead {
+    position: relative;
+  }
+
+  #clips-open {
+    position: absolute;
+    top: 50%;
+    right: 24px;
+    transform: translateY(-50%);
+    margin: 0;
+    font-size: 24px;
+    padding: 14px 28px;
+  }
+
+  #clips-open svg {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+/* as big as the screen fits, since X picks its resolution by the size of its player. 138px is the rows above and below it */
 #clips {
   box-sizing: border-box;
-  width: min(100vw - 24px, (100dvh - 124px) * 16 / 9);
+  width: min(100vw - 24px, (100dvh - 138px) * 16 / 9);
   max-width: none;
   max-height: none;
   overflow: hidden;
@@ -47,6 +80,10 @@
   white-space: nowrap;
 }
 
+#clip-count {
+  white-space: nowrap;
+}
+
 /* off to the side, so the arrows stay in the middle */
 #clip-link {
   position: absolute;
@@ -65,7 +102,24 @@
   cursor: pointer;
 }
 
+/* big arrows that fill their buttons */
+#clip-back,
+#clip-next {
+  min-width: 60px;
+  padding: 3px;
+}
+
+#clip-back svg,
+#clip-next svg {
+  display: block;
+  width: 38px;
+  height: 38px;
+  margin: auto;
+  fill: currentColor;
+}
+
 #clip-player {
+  position: relative;
   aspect-ratio: 16 / 9;
   background: #000;
 }
@@ -77,22 +131,17 @@
   border: 0;
 }
 
+/* the next clip, loading out of sight at its real size, since X picks a resolution by it */
+#clip-player .ahead {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
 /* no room for the link beside centered arrows on a phone */
 @media (max-width: 479.98px) {
   #clip-link {
     position: static;
     margin-left: auto;
-  }
-}
-
-/* next to the dark button on screens where that's up here too, with the title running around both */
-@media (max-width: 1023.98px) {
-  #clips-open {
-    right: calc(var(--edge) + 52px);
-    min-height: 40px;
-  }
-
-  .pagehead::before {
-    width: 130px;
   }
 }

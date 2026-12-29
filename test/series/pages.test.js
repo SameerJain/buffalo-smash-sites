@@ -50,7 +50,7 @@ test('every page has the font it needs and keeps the lists behind its popups in 
 });
 
 const SOCIAL = {
-  ub: /Follow: Instagram · X · Twitch · YouTube · UB Esports Discord$/, mnsb: /Follow: 716 Smash Discord · X · Twitch ?716esports ?winters_HQ$/,
+  ub: /Follow: Instagram · X · Twitch · YouTube · UB Esports Discord ?Clips$/, mnsb: /Follow: 716 Smash Discord · X · Twitch ?716esports ?winters_HQ ?Clips$/,
 };
 test('every page links where to find people, with each platform\'s logo', () => {
   for (const file of BUILT) {
@@ -58,8 +58,8 @@ test('every page links where to find people, with each platform\'s logo', () => 
     assert.equal(header.split('<svg class="logo"').length - 1, file.startsWith(UB) ? 5 : 3, file);
     assert.match(textOf(header), file.startsWith(UB) ? SOCIAL.ub : SOCIAL.mnsb, file);
     // twitch is a button when there's more than one channel, and what it opens goes by the same id
-    if (file.startsWith(UB)) assert.match(header, /<a [^>]*twitch\.tv\/megachadssb/, file);
-    else assert.match(header, /popovertarget="channels">.*Twitch<\/button><span popover id="channels"><a /, file);
+    if (file.startsWith(UB)) assert.match(header, /<a [^>]*data-channel="megachadssb"[^>]*twitch\.tv\/megachadssb/, file);
+    else assert.match(header, /id="channels-open"[^>]* popovertarget="channels">.*Twitch<\/button><span popover id="channels"><a /, file);
   }
   assert.equal(socialLinks(undefined), '');
   assert.match(socialLinks({ label: 'A & B', links: { '<b>': 'https://x.com/?a&b' } }), /A &amp; B: <a [^>]*\?a&amp;b"><svg .*<\/svg>&lt;b&gt;</);

@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { OUTSIDE } from './player-map.mjs';
-import { ANALYTICS_PATH, TRUSTED } from './scripts.mjs';
+import { ANALYTICS_PATH, LIVE_PICTURES, TRUSTED } from './scripts.mjs';
 
 // browsers turn every line ending into \n before hashing a script, and Function.toString() keeps a checkout's \r\n
 const hashOf = (script) => `'sha256-${createHash('sha256').update(script.replace(/\r\n?/g, '\n')).digest('base64')}'`;
@@ -20,7 +20,7 @@ const inlineScriptCount = (html) => [...html.matchAll(/<script\b(?![^>]*\bsrc\s*
 
 // the exact Leaflet files rather than all of unpkg, which serves every package on npm. analytics is the site's own
 // address when it has vercel analytics on. that comes from the config and not the page, since a tag could say anything
-export function pagePolicy(html, { analytics = null, frames = [] } = {}) {
+export function pagePolicy(html, { analytics = null, frames = [], live = false } = {}) {
   const map = html.includes(OUTSIDE.js);
   const scripts = [
     ...inlineScriptHashes(html),
@@ -30,8 +30,8 @@ export function pagePolicy(html, { analytics = null, frames = [] } = {}) {
   return [
     "default-src 'none'",
     `script-src ${scripts.join(' ') || "'none'"}`,
-    // 'self' is the file of lists behind the popups
-    `connect-src ${analytics ? `${analytics}${ANALYTICS_PATH} ` : ''}'self'`,
+    // 'self' is the file of lists behind the popups, and live is asking Twitch whether a channel's on
+    `connect-src ${analytics ? `${analytics}${ANALYTICS_PATH} ` : ''}${live ? `${LIVE_PICTURES} ` : ''}'self'`,
     // thousands of style="" attributes, and a style can't run anything
     `style-src 'unsafe-inline'${map ? ` ${OUTSIDE.css}` : ''}`,
     // data: is the favicon

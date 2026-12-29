@@ -4,7 +4,7 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { DAY } from '../../src/time.js';
 import { MAIN_BRACKET_RE } from '../shared/brackets.mjs';
-import { writeAtomic } from '../shared/files.mjs';
+import { CLIPS_FILE, readJSON, writeAtomic } from '../shared/files.mjs';
 import { validateSeries } from '../stats/checks.mjs';
 import { SCHOOL_YEAR, wrapUp, YEAR } from './cards/wrapped.mjs';
 import { clipsFor, framesFor } from './clips.mjs';
@@ -47,11 +47,12 @@ export function buildSite(slug, options) {
   writeDataFiles(page);
   page.listsFile = `lists/${page.htmlFile.replace('.html', '.json')}`;
   mkdirSync(path.join(page.out, 'lists'), { recursive: true });
-  page.clips = clipsFor(slug, page.series.url);
+  page.clips = clipsFor(slug, page.series.url, readJSON(path.join(page.dir, CLIPS_FILE), []));
   // before the lists are saved, since a card can still add to them while the page is put together
   const html = withPolicy(pageHtml(page), {
     analytics: page.cfg.analytics ? page.series.url : null,
     frames: framesFor(page.clips),
+    live: Boolean(page.cfg.social?.links.Twitch),
   });
   writeAtomic(path.join(page.out, page.listsFile), JSON.stringify(popupLists(page.popups)));
   writeAtomic(path.join(page.out, page.htmlFile), html);

@@ -20,7 +20,9 @@ import { backfillLocations } from './backfill/locations.mjs';
 import { backfillNoShows } from './backfill/no-shows.mjs';
 import { backfillOrganizers } from './backfill/organizers.mjs';
 import { backfillSlugs } from './backfill/slugs.mjs';
+import { VIEWER } from './configs.mjs';
 import { LINK_PREVIEWS, renderPreviews } from './page/preview.mjs';
+import { saveClips } from './scrape/clips.mjs';
 import { findNextEvent } from './scrape/discover.mjs';
 import { scrapeExtraGame } from './scrape/extra-games.mjs';
 import { getEntrants, getEvents, getSetResults, getTop8 } from './scrape/scrape.mjs';
@@ -71,6 +73,9 @@ async function scrapeExtras(slug, dir, cfg, recentIds) {
       const { checked, brackets } = await scrapeExtraGame(dir, game, { recheckDays: EXTRA_GAME_RECHECK_DAYS });
       console.log(`[${slug}] ${game.name}: ${checked} checked, ${brackets} saved`);
     });
+  }
+  if (VIEWER[slug]?.social?.links.Twitch) {
+    await tryTo(slug, 'clips', async () => console.log(`[${slug}] clips: ${await saveClips(dir, VIEWER[slug])}`));
   }
   // what's saved stands if this fails, and an event that's started never shows anyway
   await tryTo(slug, 'next event', async () => {

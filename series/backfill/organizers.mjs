@@ -8,7 +8,7 @@ import { EVENT_FOLDERS, everySeries, readJSON, ROOT, writeJSON } from '../shared
 import { asScript } from '../shared/script.mjs';
 
 const BATCH_SIZE = 20;
-const EVENT_LISTS = ['tournaments.json', NIGHT_FILES.nights, NIGHT_FILES.offNights, 'misc-tournaments.json'];
+export const EVENT_LISTS = ['tournaments.json', NIGHT_FILES.nights, NIGHT_FILES.offNights, 'misc-tournaments.json'];
 
 function savedNightIds(dir) {
   const nights = EVENT_FOLDERS.flatMap((folder) => EVENT_LISTS.flatMap((file) => readJSON(path.join(dir, folder, file), [])));

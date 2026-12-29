@@ -1,0 +1,61 @@
+// the Smash clips from a series' own events on its Twitch channels, most viewed first, for the Clips window
+import path from 'node:path';
+import { EVENT_LISTS } from '../backfill/organizers.mjs';
+import { CLIPS_FILE, readFolders, writeJSON } from '../shared/files.mjs';
+import { dstr } from '../stats/dates.mjs';
+
+const DAY = 86_400;
+// twitch's ids for Ultimate and Melee, since the channels stream other games too
+const SMASH = new Set(['504461', '16282']);
+const PAGES = 10; // of 100, which is as far back as twitch goes
+
+// the channels under Follow. a link there is one address, or several by name
+const twitchChannels = (cfg) => [cfg.social?.links.Twitch ?? []].flatMap((to) => (typeof to === 'string' ? to : Object.values(to)))
+  .map((url) => new URL(url).pathname.slice(1).toLowerCase());
+
+// a clip's from an event if someone made it that day or the day after, off the recording. nights is every saved event
+export function eventClips(clips, nights) {
+  const days = new Set(nights.map((night) => dstr(night.startAt)));
+  return clips
+    .filter(({ game, at }) => SMASH.has(game) && (days.has(dstr(at)) || days.has(dstr(at - DAY))))
+    .sort((a, b) => b.views - a.views)
+    .map(({ title, url, views }) => ({ title, url, views }));
+}
+
+async function findClips(channels, nights, { id, secret, ask = fetch }) {
+  const get = async (url, options) => {
+    const response = await ask(url, { signal: AbortSignal.timeout(30_000), ...options });
+    // never the address, since the one for a token has the secret in it
+    if (!response.ok) throw new Error(`Twitch answered ${response.status}`);
+    return response.json();
+  };
+  const login = new URLSearchParams({ client_id: id, client_secret: secret, grant_type: 'client_credentials' });
+  const { access_token: token } = await get('https://id.twitch.tv/oauth2/token', { method: 'POST', body: login });
+  const helix = (path) => get(`https://api.twitch.tv/helix/${path}`, { headers: { Authorization: `Bearer ${token}`, 'Client-Id': id } });
+
+  const { data: users } = await helix(`users?${channels.map((channel) => `login=${channel}`).join('&')}`);
+  const found = [];
+  for (const user of users) {
+    let after = '';
+    for (let page = 0; page < PAGES; page++) {
+      const { data, pagination } = await helix(`clips?broadcaster_id=${user.id}&first=100${after && `&after=${after}`}`);
+      found.push(...data.map((clip) => ({
+        title: clip.title, views: clip.view_count, game: clip.game_id, at: Date.parse(clip.created_at) / 1000,
+        url: `https://www.twitch.tv/${user.login}/clip/${clip.id}`,
+      })));
+      after = pagination?.cursor;
+      if (!after) break;
+    }
+  }
+  return eventClips(found, nights);
+}
+
+// what's saved stays when there's no key, or when Twitch comes back with nothing. gives back what happened, for the log
+export async function saveClips(dir, cfg, { env = process.env, ask } = {}) {
+  const { TWITCH_CLIENT_ID: id, TWITCH_CLIENT_SECRET: secret } = env;
+  if (!id || !secret) return 'kept the saved ones, since .env has no Twitch key';
+  const clips = await findClips(twitchChannels(cfg), readFolders(dir, EVENT_LISTS), { id, secret, ask });
+  if (!clips.length) return 'kept the saved ones, since Twitch had none';
+  writeJSON(path.join(dir, CLIPS_FILE), clips);
+  return `${clips.length} from its events on Twitch`;
+}

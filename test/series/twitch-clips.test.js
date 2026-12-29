@@ -1,0 +1,53 @@
+// finding a series' clips on Twitch, with a fake Twitch
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import test from 'node:test';
+import { saveClips } from '../../series/scrape/clips.mjs';
+import { CLIPS_FILE, readJSON } from '../../series/shared/files.mjs';
+import { tempFolder } from '../helpers/temp-folder.js';
+
+const CFG = { social: { links: { Twitch: { One: 'https://www.twitch.tv/One', two: 'https://www.twitch.tv/two' } } } };
+const env = { TWITCH_CLIENT_ID: 'id', TWITCH_CLIENT_SECRET: 'hush' };
+// 7pm in Buffalo on November 3
+const night = { id: 1, startAt: Date.parse('2026-11-03T19:00:00-05:00') / 1000 };
+const clip = (id, views, at, game = '504461') => ({ id, title: id, view_count: views, created_at: at, game_id: game });
+
+// pages is each channel's clips, a page at a time
+const fakeTwitch = (pages, asked = []) => async (url, { headers } = {}) => {
+  const { pathname, searchParams } = new URL(url);
+  asked.push(pathname);
+  const answer = (body) => ({ ok: true, json: async () => body });
+  if (pathname === '/oauth2/token') return answer({ access_token: 'token' });
+  assert.deepEqual(headers, { Authorization: 'Bearer token', 'Client-Id': 'id' });
+  if (pathname === '/helix/users') return answer({ data: searchParams.getAll('login').map((login) => ({ id: login, login })) });
+  const page = Number(searchParams.get('after') ?? 0), list = pages[searchParams.get('broadcaster_id')] ?? [];
+  return answer({ data: list[page] ?? [], pagination: list[page + 1] ? { cursor: String(page + 1) } : {} });
+};
+
+test('it saves the Smash clips from event days and the day after, most viewed first, from every page and channel', async (t) => {
+  const dir = tempFolder(t, { 'tournaments.json': [night] });
+  const ask = fakeTwitch({
+    one: [
+      [clip('late', 5, '2026-11-04T04:30:00Z'), clip('other-game', 90, '2026-11-04T01:00:00Z', '1')],
+      [clip('next-day', 8, '2026-11-04T18:00:00Z'), clip('days-later', 70, '2026-11-06T18:00:00Z')],
+    ],
+    two: [[clip('melee', 6, '2026-11-04T01:00:00Z', '16282'), clip('before', 60, '2026-11-03T02:00:00Z')]],
+  });
+  assert.match(await saveClips(dir, CFG, { env, ask }), /^3 /);
+  assert.deepEqual(readJSON(path.join(dir, CLIPS_FILE)), [
+    { title: 'next-day', url: 'https://www.twitch.tv/one/clip/next-day', views: 8 },
+    { title: 'melee', url: 'https://www.twitch.tv/two/clip/melee', views: 6 },
+    { title: 'late', url: 'https://www.twitch.tv/one/clip/late', views: 5 },
+  ]);
+});
+
+test('no key, an empty answer or an error leaves what was saved, and an error never says the secret', async (t) => {
+  const old = [{ title: 'old', url: 'https://www.twitch.tv/one/clip/old', views: 1 }];
+  const dir = tempFolder(t, { 'tournaments.json': [night], [CLIPS_FILE]: old });
+  const asked = [];
+  assert.match(await saveClips(dir, CFG, { env: {}, ask: fakeTwitch({}, asked) }), /no Twitch key/);
+  assert.deepEqual(asked, []);
+  assert.match(await saveClips(dir, CFG, { env, ask: fakeTwitch({}) }), /had none/);
+  await assert.rejects(saveClips(dir, CFG, { env, ask: async () => ({ ok: false, status: 403 }) }), (err) => /403/.test(err.message) && !/hush/.test(err.message));
+  assert.deepEqual(readJSON(path.join(dir, CLIPS_FILE)), old);
+});

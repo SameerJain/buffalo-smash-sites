@@ -23,6 +23,20 @@ export function wireControls(document, window) {
   rememberedButton({ id: 'darkbtn', bodyClass: 'dark', key: 'dark' }); // its moon and sun swap in the css
   rememberedButton({ id: 'navtoggle', bodyClass: 'nav-hidden', key: 'navhidden', onText: 'Menu', offText: 'Hide menu' });
 
+  // another page of the site starts loading once someone points at its link
+  for (const link of document.querySelectorAll('.viewseg a')) {
+    link.addEventListener(
+      'pointerenter',
+      () => {
+        const ahead = document.createElement('link');
+        ahead.setAttribute('rel', 'prefetch');
+        ahead.setAttribute('href', link.getAttribute('href'));
+        document.head.append(ahead);
+      },
+      { once: true },
+    );
+  }
+
   for (const box of document.querySelectorAll('.toggles input')) {
     box.onchange = () => {
       for (const layer of document.querySelectorAll(`.attchart .${box.dataset.t}`)) layer.style.display = box.checked ? '' : 'none';

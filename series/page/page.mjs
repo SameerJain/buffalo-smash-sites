@@ -110,12 +110,16 @@ export function seriesSwitcher(current, registry) {
 const logoOf = (url) => `<svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="${LOGOS[new URL(url).hostname]}"/></svg>`;
 export function socialLinks(social) {
   if (!social) return '';
-  const link = (name, url, logo = '') => `<a class="series-link" href="${esc(url)}">${logo}${esc(name)}</a>`;
+  // a channel's name in its address is what says whether it's live
+  const link = (name, url, logo = '') => {
+    const channel = /^https:\/\/www\.twitch\.tv\/(\w+)$/.exec(url)?.[1].toLowerCase();
+    return `<a class="series-link"${channel ? ` data-channel="${channel}"` : ''} href="${esc(url)}">${logo}${esc(name)}</a>`;
+  };
   const links = Object.entries(social.links).map(([name, to]) => {
     const channels = typeof to === 'string' ? null : Object.entries(to);
     const logo = logoOf(channels ? channels[0][1] : to);
     if (!channels) return link(name, to, logo);
-    return `<button class="series-link" popovertarget="channels">${logo}${esc(name)}</button>`
+    return `<button id="channels-open" class="series-link" popovertarget="channels">${logo}${esc(name)}</button>`
       + `<span popover id="channels">${channels.map((channel) => link(...channel)).join('')}</span>`;
   });
   return `<p class="series-switch">${esc(social.label)}: ${links.join(' · ')}</p>`;

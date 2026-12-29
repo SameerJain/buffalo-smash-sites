@@ -18,7 +18,7 @@ If a build stops with an error, the live sites stay as they were.
 
 | To change | Edit |
 |---|---|
-| Clips behind the Clips button | `series/configs/clips.mjs`, one line per clip |
+| Clips behind the Clips button | `series/configs/clips.mjs`, see Clips below |
 | Page title and the line under it | `formalTitle` and `lede` in `series/configs/<site>.mjs` |
 | Discord, X, Twitch and other links at the top | `social` in `series/configs/<site>.mjs` |
 | The About text | `about` in `series/configs/<site>.mjs` |
@@ -33,15 +33,26 @@ If a build stops with an error, the live sites stay as they were.
 
 Text goes between quotes. If it has an apostrophe in it, use double quotes around it: `"Hero's menu"`.
 
-## Add a clip
+## Clips
 
-Open `series/configs/clips.mjs`, copy a line, and change its title and link:
+The Clips window holds 32 clips. Most pick themselves: every refresh looks at the Twitch channels in `social`, keeps the Smash clips made on an event's day or the day after, and puts the most viewed first. When a new clip passes an old one, the least viewed one drops off.
 
-```js
-{ title: 'KO punch denied', url: 'https://www.twitch.tv/716esports/clip/TenuousDeadAirGuitarNinjaGrumpy-Vl5vYiuBetRs4Rvb' },
+You control the rest in `series/configs/clips.mjs`:
+
+- `picked` is clips chosen by hand, like the ones from X. They go after the Twitch ones. To add one, copy a line and paste the link of a Twitch clip or an X post with a video. Add a `title` if you want one above the clip.
+- `last` moves a Twitch clip to the end of the Twitch ones.
+- `hide` keeps a Twitch clip off the site. Nobody checks new clips before they show up, so look through them now and then.
+
+If someone deletes a picked clip from Twitch or X, its player shows an error, so take that line out. A link the player can't use stops the build and says which one it is.
+
+Finding new clips needs a free Twitch key. Register an app at <https://dev.twitch.tv/console/apps> (name: anything, OAuth redirect: `http://localhost`, category: Website Integration), then add its two values to `.env`:
+
+```
+TWITCH_CLIENT_ID=your client id
+TWITCH_CLIENT_SECRET=your client secret
 ```
 
-A link to a Twitch clip or to an X post with a video works. The title shows above the clip, and a line with no title leaves that blank, like the X ones. They play in the order they're listed. If someone deletes a clip from Twitch or X, its player shows an error, so take that line out. A link the player can't use stops the build and says which one it is.
+Without a key, the clips already saved stay up.
 
 ## Taking the sites over
 
@@ -50,6 +61,7 @@ The new person needs:
 - **GitHub:** access to this repo, or ownership of it.
 - **Vercel:** access to both projects, `ub-smash` and `monday-night-smashball`. Log in with `npx vercel login`, then run `npx vercel link` inside each folder in `series/sites/` and pick the matching project. Without that link the deploy stops, so it can't make a new site by mistake.
 - **start.gg:** a token of their own, in `.env`. The README says how.
+- **Twitch:** a key of their own, also in `.env`, for finding new clips.
 - **A computer that's on every day or so,** running `series/refresh.mjs` every 6 hours. The README has the command. Turn the old computer's task off first, since two would save over each other.
 - **Push to deploy:** run `git config core.hooksPath .githooks` once on that computer.
 

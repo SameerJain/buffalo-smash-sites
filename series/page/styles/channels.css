@@ -29,3 +29,39 @@ button.series-link {
     margin: 6px 0;
   }
 }
+
+/* a channel that's live: its name and logo in Twitch's purple with a soft glow, and a small note that breathes */
+body[data-view] .series-switch .live {
+  color: #e3d1ff;
+  text-shadow:
+    0 0 5px #a970ff,
+    0 0 14px #a970ff;
+}
+
+.live .logo {
+  filter: drop-shadow(0 0 3px #a970ff) drop-shadow(0 0 8px #a970ff);
+}
+
+body[data-view]:not(.dark) .series-switch #channels .live {
+  color: #7a2ff0;
+  text-shadow: none;
+}
+
+.livenow {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 0.8em;
+  font-weight: 650;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .livenow {
+    animation: breathe 3s ease-in-out infinite;
+  }
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.65;
+  }
+}

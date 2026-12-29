@@ -1,10 +1,11 @@
 // the Clips window: which links it takes, what a page is allowed to load for it, and going between clips
 import assert from 'node:assert/strict';
+import path from 'node:path';
 import test from 'node:test';
-import CLIPS from '../../series/configs/clips.mjs';
+import PICKS from '../../series/configs/clips.mjs';
 import { playClips } from '../../series/page/browser/clips.mjs';
-import { clipsBox, clipsFor, playable } from '../../series/page/clips.mjs';
-import { readRegistry } from '../../series/shared/files.mjs';
+import { clipsBox, clipsButton, clipsFor, playable } from '../../series/page/clips.mjs';
+import { CLIPS_FILE, readJSON, readRegistry, ROOT } from '../../series/shared/files.mjs';
 import { BUILT, readPage } from '../helpers/built-pages.js';
 import { fakePage } from '../helpers/fake-page.js';
 
@@ -22,11 +23,25 @@ test('a clip link plays from its own site, and anything else stops the build', (
   for (const url of bad) assert.throws(() => play(url), /can't play/, url);
 });
 
-test('every clip saved for a site can be played, and none is there twice', () => {
-  for (const [slug, clips] of Object.entries(CLIPS)) {
-    assert.equal(clipsFor(slug, readRegistry()[slug].url).length, clips.length);
-    assert.equal(new Set(clips.map(({ url }) => url)).size, clips.length, slug);
+const saved = (count) => Array.from({ length: count }, (_, i) => ({ title: `Clip ${i}`, url: `https://www.twitch.tv/x/clip/${i}`, views: count - i }));
+
+test('a site has at most 32 clips: the most viewed on Twitch, then the ones picked by hand, with none there twice', () => {
+  for (const [slug, { picked }] of Object.entries(PICKS)) {
+    const clips = clipsFor(slug, 'https://x.test', saved(40));
+    assert.equal(clips.length, 32, slug);
+    assert.deepEqual(clips.map(({ url }) => url), [...saved(32 - picked.length), ...picked].map(({ url }) => url), slug);
+    const { researchDir, url } = readRegistry()[slug];
+    const own = clipsFor(slug, url, readJSON(path.join(ROOT, researchDir, CLIPS_FILE), []));
+    assert.equal(new Set(own.map((clip) => clip.url)).size, own.length, slug);
   }
+  assert.deepEqual(clipsFor('a-new-site', undefined), []);
+});
+
+test('a clip on the last list goes after the other Twitch ones, and a hidden one never shows', () => {
+  const [late] = PICKS['ub-smash-royale'].last, [hidden] = PICKS['monday-night-smashball'].hide;
+  const urlsOf = (slug, url) => clipsFor(slug, undefined, [{ title: 'Top', url, views: 99 }, ...saved(2)]).map((clip) => clip.url);
+  assert.equal(urlsOf('ub-smash-royale', late).indexOf(late), 2);
+  assert.ok(!urlsOf('monday-night-smashball', hidden).includes(hidden));
 });
 
 test('every built page can load the clip players and no other frame', () => {
@@ -39,7 +54,7 @@ test('every built page can load the clip players and no other frame', () => {
 
 test('nothing loads until the window opens, the arrows go around, and closing stops the clip', () => {
   const clips = ['a', 'b', 'c'].map((id) => playable({ title: `Clip ${id}`, url: `https://www.twitch.tv/x/clip/${id}` }, 'x.test'));
-  const { document, window } = fakePage(clipsBox(clips));
+  const { document, window } = fakePage(clipsButton(clips) + clipsBox(clips));
   const byId = (id) => document.getElementById(id);
   const playing = () => byId('clip-player').children.map((frame) => new URL(frame.getAttribute('src')).searchParams.get('clip')).join();
   playClips(document, window, clips);
@@ -57,5 +72,23 @@ test('nothing loads until the window opens, the arrows go around, and closing st
   byId('clips').dispatch('close');
   assert.equal(playing(), '');
   // a site with no clips has no button
-  assert.equal(clipsBox([]), '');
+  assert.equal(clipsButton([]) + clipsBox([]), '');
+});
+
+test('the player loads once someone goes for the button, and the next X clip is ready before it is asked for', () => {
+  const clips = ['https://www.twitch.tv/x/clip/a', 'https://x.com/a/status/1', 'https://x.com/a/status/2'].map((url) => playable({ url }, 'x.test'));
+  const { document, window } = fakePage(clipsButton(clips) + clipsBox(clips));
+  const byId = (id) => document.getElementById(id);
+  const frames = () => byId('clip-player').children.map((frame) => [frame.getAttribute('src').match(/clip=a.*(autoplay=\w+)|\d$/)?.at(1) ?? frame.getAttribute('src').at(-1), frame.getAttribute('class') ?? '']);
+  playClips(document, window, clips);
+  byId('clips-open').dispatch('pointerenter');
+  byId('clips-open').dispatch('focus');
+  // it can't start talking before the window's open
+  assert.deepEqual(frames(), [['autoplay=false', 'ahead']]);
+  byId('clips-open').click();
+  assert.deepEqual(frames(), [['autoplay=true', ''], ['1', 'ahead']]);
+  const [, next] = byId('clip-player').children;
+  byId('clip-next').click();
+  assert.equal(byId('clip-player').children[0], next);
+  assert.deepEqual(frames(), [['1', ''], ['2', 'ahead']]);
 });

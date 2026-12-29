@@ -157,6 +157,6 @@ test('every built page carries a policy that fits it, with analytics reporting o
     assert.doesNotMatch(inline.join('\n'), /location\.(search|hash|href)|document\.(URL|referrer)/, file);
     assert.ok(html.includes('<script defer src="/_vercel/insights/script.js"></script>'), file);
     assert.ok(scripts.includes(`${url}/_vercel/insights/script.js`), file);
-    assert.deepEqual(allowed(policy, 'connect-src'), [`${url}/_vercel/insights/`, "'self'"], file);
+    assert.deepEqual(allowed(policy, 'connect-src'), [`${url}/_vercel/insights/`, 'https://static-cdn.jtvnw.net/previews-ttv/', "'self'"], file);
   }
 });
