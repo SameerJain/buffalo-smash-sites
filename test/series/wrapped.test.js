@@ -7,7 +7,7 @@ import { byPeriod } from '../../series/stats/dates.mjs';
 import { BUILT, cardOf, numberIn, popupsOf, readPage, sectionsOf, textOf, tilesOf } from '../helpers/built-pages.js';
 
 const WEEK = 7 * 86400;
-const TAGS = { 1: 'Ana', 2: 'Bo', 3: '<b>Cy</b>', 4: 'Di' };
+const TAGS = { 1: 'Ana', 2: 'Bo', 3: '<b>Cy</b>', 4: 'Di', 5: 'Eli' };
 const person = (id) => ({ id: String(id), tag: TAGS[id] });
 const entrant = (id, placement) => ({ name: TAGS[id], placement, players: [person(id)] });
 
@@ -63,7 +63,7 @@ test('each year gets its own numbers and winners, newest first', () => {
   assert.match(textOf(bodyOf(page, 2026)), /3 average avg\. entrants, the same as 2025/);
   const values = Object.entries(tilesOf(bodyOf(page, 2025))).map(([label, { value }]) => [label, value]);
   assert.deepEqual(Object.fromEntries(values), {
-    'Most Wins': 'Bo (6 wins)', 'Most events': 'Ana, Bo (9 events)', 'Best newcomer': '&lt;b&gt;Cy&lt;/b&gt; (6 top 8s)',
+    'Most Wins': 'Bo (6 wins)', 'Most events': 'Ana, Bo (9 events)', 'Best newcomer': '&lt;b&gt;Cy&lt;/b&gt; (6 top 8s, best 3rd)',
     'Most Played H2H': 'Bo vs. Ana (90 sets)', 'Most sets played': 'Bo, Ana (150 sets)', 'Longest win streak': 'Bo (6 wins)',
     'Biggest event': '6 tied (3 people)',
   });
@@ -71,6 +71,19 @@ test('each year gets its own numbers and winners, newest first', () => {
     'Bo 60–30 Ana · 90 sets', 'Bo 60–0 &lt;b&gt;Cy&lt;/b&gt; · 60 sets', 'Ana 60–0 &lt;b&gt;Cy&lt;/b&gt; · 60 sets',
   ]);
   assert.equal(page.popups.get('wr:2025:events').links.length, 9);
+});
+
+test('newcomers level on top 8s are split by their placements, then by sets won', () => {
+  const awardOf = (orders) => {
+    const page = seriesOf({ 2025: { orders: weeks(8, [1, 2]), rounds: 20 }, 2026: { orders } });
+    return [tilesOf(bodyOf(page, 2026))['Best newcomer'].value, page.popups.get('wr:2026:Best newcomer').items];
+  };
+  // 4 and 5 both have 8 top 8s, and 5 won one of them
+  assert.deepEqual(awardOf([...weeks(7, [1, 4, 5]), [5, 1, 4]]), ['Eli (8 top 8s, best 1st)', [
+    'Eli · 8 top 8s · 1st, 3rd ×7 · 20–140 in sets · 8 events', 'Di · 8 top 8s · 2nd ×7, 3rd · 70–90 in sets · 8 events',
+  ]]);
+  // the same placements, and 4 had someone to beat the time each came 2nd without the other
+  assert.equal(awardOf([...weeks(3, [1, 4, 5]), ...weeks(3, [1, 5, 4]), [1, 4, 2], [1, 5]])[0], 'Di (7 top 8s, best 2nd)');
 });
 
 test('a year without much in it gets nothing, and neither do the short pages', () => {

@@ -23,7 +23,7 @@ const savedNights = (dir) => uniqueBy(FOLDERS.map((folder) => path.join(dir, fol
   ...readJSON(path.join(folder, 'offweek-tournaments.json'), []),
 ]), 'id').sort(byDate);
 
-export function loadSeriesPlayers(dir, { folded = new Map(), dqNights = new Map() } = {}) {
+export function loadSeriesPlayers(dir, { folded = new Map(), dqNights = new Map(), mainNames = new Map() } = {}) {
   const read = (...files) => readFolders(dir, files, FOLDERS);
   const tournaments = savedNights(dir);
   const startOf = new Map(tournaments.map((t) => [String(t.id), t.startAt]));
@@ -39,7 +39,7 @@ export function loadSeriesPlayers(dir, { folded = new Map(), dqNights = new Map(
       const id = folded.get(String(player.id)) ?? String(player.id);
       if (!aliases.has(id)) aliases.set(id, new Set());
       for (const name of [player.tag, entry.players.length === 1 && entry.name]) if (name) aliases.get(id).add(name);
-      return { ...player, id };
+      return { ...player, id, tag: mainNames.get(id) ?? player.tag };
     }),
   });
   const foldEntrants = (rows) => atNights(rows).map((row) => ({ ...row, entrants: row.entrants.map(foldPlayers) }));

@@ -10,7 +10,7 @@ export const profileLink = (account, tag) => (account ? startggLink(account, tag
 
 export function loadPeople(root) {
   const identities = root === ROOT ? (repoIdentities ??= loadPlayerIdentities()) : loadPlayerIdentities(root);
-  const { folded, ghostsOf, profiles, mainProfiles } = identities;
+  const { folded, ghostsOf, profiles, mainProfiles, mainNames } = identities;
   const foldId = (id) => folded.get(String(id)) ?? id;
   const accountsOf = (id) => ghostsOf.get(String(foldId(id))) ?? [];
   const ownProfile = (id) => [id, foldId(id), ...accountsOf(id)].map((each) => profiles[each]).find(Boolean);
@@ -18,6 +18,7 @@ export function loadPeople(root) {
     ...identities,
     foldId,
     accountsOf,
+    nameOf: (id, fallback) => mainNames.get(String(foldId(id))) ?? fallback,
     // a person's name goes to the account they use most. the popup choosing between accounts links each one's own
     personLink: (id, tag) => profileLink(mainProfiles.get(String(foldId(id))) ?? ownProfile(id), tag),
     accountLink: (id, tag) => profileLink(ownProfile(id), tag),

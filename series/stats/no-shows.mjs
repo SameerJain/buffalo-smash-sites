@@ -10,7 +10,7 @@ import { inTop8, isDq, listedPlayers, personFinder } from './entrants.mjs';
 
 export const ENTRANT_FILES = [NIGHT_FILES.attendance, NIGHT_FILES.melee, NIGHT_FILES.offAttendance, NIGHT_FILES.side];
 export const STANDINGS_FILES = [NIGHT_FILES.standings, NIGHT_FILES.offStandings];
-const EVENT_LISTS = [NIGHT_FILES.nights, NIGHT_FILES.offNights];
+export const EVENT_LISTS = [NIGHT_FILES.nights, NIGHT_FILES.offNights];
 const SET_FILES = [NIGHT_FILES.chars, NIGHT_FILES.offChars];
 // the sets of brackets nobody saved them for, asked about once by series/backfill/no-shows.mjs
 export const NO_SHOW_CHECKS = 'series/data/no-show-checks.json';

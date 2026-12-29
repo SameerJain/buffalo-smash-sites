@@ -218,7 +218,18 @@ export function loadPage(slug, given) {
   ], { ...people, dayOf: dstr });
   const everyRow = [...everyList, ...brackets.standings, ...sets.playedRows];
   const entriesOf = (row) => row.entrants ?? row.standings ?? sidesOf([...row.games, ...row.sets]);
-  for (const { player } of listedPlayers(everyRow, entriesOf)) player.id = people.foldId(player.id);
+  // every name someone went by here, for their aliases
+  const namesOf = new Map();
+  const mergePeople = (rows, entries) => {
+    for (const { entry, player } of listedPlayers(rows, entries)) {
+      const name = player.tag ?? entry.name;
+      player.id = people.foldId(player.id);
+      player.tag = people.nameOf(player.id, name);
+      const id = String(player.id);
+      namesOf.set(id, (namesOf.get(id) ?? new Set([player.tag])).add(name));
+    }
+  };
+  mergePeople(everyRow, entriesOf);
 
   // a melee page counts melee people only: each night's crowd is its melee brackets' entrants, not the whole tournament, so
   // ult players next door never inflate it. nights with no saved list keep start.gg's number
@@ -226,6 +237,7 @@ export function loadPage(slug, given) {
   const tournaments = nights.tournaments
     .map((t) => ({ ...t, numAttendees: ownCrowds.get(t.id)?.size ?? t.numAttendees }));
   const doubles = loadSeriesDoubles(dir, { folded: people.folded }).filter(isShown);
+  mergePeople(doubles);
 
   // an off week's list is one for the whole night, so it says nothing about any one bracket
   const bracketLists = [...mainLists, ...(settings.everyGame ? meleeLists : [])].filter((row) => row.eventId != null && !isDoubles(row));
@@ -239,7 +251,7 @@ export function loadPage(slug, given) {
   }));
 
   return {
-    ...settings, ...nights, ...brackets, ...lists, ...sets, people, accounts, playerSums, startOf,
+    ...settings, ...nights, ...brackets, ...lists, ...sets, people, namesOf, accounts, playerSums, startOf,
     tournaments, bracketLists, playedLists, doubles,
     // attendance keeps both games, since someone there for melee doubles was still there. what a page shows is its own game
     shownDoubles: doubles.filter((row) => row.game === game),

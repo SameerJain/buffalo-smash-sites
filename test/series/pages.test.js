@@ -129,10 +129,12 @@ test('only someone whose one trace is a DQ leaves the player count', () => {
 test('nobody\'s singles events pass their total events, now that a DQ-only night counts for neither', () => {
   for (const file of [...HOMES, `${UB}/royale.html`]) {
     const page = readPage(file);
-    const events = new Map(rowsOf(page, 'attended-tbl').map((cells) => [plain(cells[1]), numberIn(plain(cells[2]))]));
+    // two people can go by one name
+    const idIn = (cell) => cell.match(/data-k="[^:"]+:(\d+)/)?.[1];
+    const events = new Map(rowsOf(page, 'attended-tbl').map((cells) => [idIn(cells[2]), numberIn(plain(cells[2]))]));
     const form = rowsOf(page, 'form-tbl');
     assert.ok(form.length, file);
-    for (const cells of form) assert.ok(numberIn(plain(cells[2])) <= events.get(plain(cells[1]).replace(/ \(Melee\)$/, '')), `${file}: ${plain(cells[1])}`);
+    for (const cells of form) assert.ok(numberIn(plain(cells[2])) <= events.get(idIn(cells[2])), `${file}: ${plain(cells[1])}`);
   }
 });
 

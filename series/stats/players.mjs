@@ -2,7 +2,7 @@
 import path from 'node:path';
 import { everySeries, readFolders, readJSON, ROOT } from '../shared/files.mjs';
 import { listedPlayers } from './entrants.mjs';
-import { ENTRANT_FILES, loadDqNights, STANDINGS_FILES } from './no-shows.mjs';
+import { ENTRANT_FILES, EVENT_LISTS, loadDqNights, STANDINGS_FILES } from './no-shows.mjs';
 
 export const isProfileSlug = (slug) => typeof slug === 'string' && /^user\/[^/\s]+$/.test(slug);
 const oldestFirst = (a, b) => Number(a) - Number(b);
@@ -117,18 +117,27 @@ export function loadPlayerIdentities(root = ROOT) {
   const lists = dirs.map(savedLists);
   const guessed = guessGuests(lists, aliases);
   const folded = new Map([...aliases.folded, ...guessed]);
-  return { ...aliases, guessed, mainProfiles: mainAccounts(lists, aliases), folded, dqNights: loadDqNights(root, dirs, folded) };
+  const startOf = new Map(dirs.flatMap((dir) => readFolders(dir, EVENT_LISTS)).map((t) => [String(t.id), t.startAt]));
+  return { ...aliases, guessed, folded, ...mainAccounts(lists, { folded, profiles: aliases.profiles, startOf }), dqNights: loadDqNights(root, dirs, folded) };
 }
 
-// a merge keeps the oldest id, which is often an account someone used once. their name links to the one they use most
-function mainAccounts(series, { ghostsOf, profiles }) {
-  const entries = new Map();
-  for (const { player } of listedPlayers(series.flat())) entries.set(String(player.id), (entries.get(String(player.id)) ?? 0) + 1);
-  const byUse = (a, b) => (entries.get(b) ?? 0) - (entries.get(a) ?? 0) || oldestFirst(a, b);
-  const main = new Map();
-  for (const [kept, ghosts] of ghostsOf) {
-    const [best] = [kept, ...ghosts].filter((id) => profiles[id]).sort(byUse);
-    if (best) main.set(kept, profiles[best]);
+// a merge keeps the oldest id, which is often an account someone used once. their link and name come from the account they
+// use most, by the tag it had at its newest event. a guest a TO typed in only names someone with no account
+function mainAccounts(series, { folded, profiles, startOf }) {
+  const accounts = new Map();
+  for (const { row, entry, player } of listedPlayers(series.flat())) {
+    const id = String(player.id);
+    const account = accounts.get(id) ?? { id, entries: 0, newest: -1 };
+    const at = row.startAt ?? startOf.get(String(row.tournamentId)) ?? 0;
+    account.entries++;
+    if (at > account.newest) Object.assign(account, { newest: at, name: player.tag ?? entry.name });
+    accounts.set(id, account);
   }
-  return main;
+  const mainProfiles = new Map(), mainNames = new Map();
+  for (const [person, own] of Map.groupBy(accounts.values(), ({ id }) => folded.get(id) ?? id)) {
+    const [main] = own.sort((a, b) => Boolean(profiles[b.id]) - Boolean(profiles[a.id]) || b.entries - a.entries || oldestFirst(a.id, b.id));
+    mainNames.set(person, main.name);
+    if (profiles[main.id]) mainProfiles.set(person, profiles[main.id]);
+  }
+  return { mainProfiles, mainNames };
 }

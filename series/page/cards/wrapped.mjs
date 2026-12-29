@@ -1,6 +1,6 @@
 // Wrapped: a small recap of one year, at the top of a page for the year ending and in an archive at the bottom for all of them.
 // both only show around the end of that year. UB gets one for the calendar year and one for the school year
-import { count, tiedNames, topOf, topWithTies } from '../../../src/format.js';
+import { count, ordinal, tiedNames, topOf, topWithTies } from '../../../src/format.js';
 import { DAY, secondsNow } from '../../../src/time.js';
 import { attendanceRanking, retentionLists } from '../../stats/attendance.mjs';
 import { charStats, NOT_CHARACTERS } from '../../stats/characters.mjs';
@@ -49,7 +49,32 @@ function setsPlayed(pairs) {
     .sort((a, b) => b.sets - a.sets);
 }
 
-function awardsOf(page, { brackets, games, pairs, regulars, nights, newcomers }) {
+const PLACES = { wins: 1, seconds: 2, thirds: 3, fourths: 4, fifths: 5, sevenths: 7 };
+const NEWCOMER_ORDER = ['top8', ...Object.keys(PLACES), 'setsWon'];
+
+// most top 8s first. a tie goes to the better placements, then to more sets won
+function rankNewcomers(results, { newcomers, pairs, regulars }) {
+  const eventsOf = new Map(regulars.map(({ id, events }) => [id, events]));
+  const setsWon = (row, own, other) => pairs.filter((pair) => pair.mark === row.mark && pair[own].id === row.id)
+    .reduce((sum, pair) => sum + pair[other], 0);
+  const compare = (a, b) => NEWCOMER_ORDER.map((key) => b[key] - a[key]).find(Boolean) ?? 0;
+  const rows = results.filter(({ id, top8 }) => newcomers.has(id) && top8).map((row) => ({
+    ...row, events: eventsOf.get(row.id),
+    setsWon: setsWon(row, 'a', 'aSets') + setsWon(row, 'b', 'bSets'), setsLost: setsWon(row, 'a', 'bSets') + setsWon(row, 'b', 'aSets'),
+  })).sort(compare);
+  // level only with someone the same in all of it
+  return rows.map((row) => ({ ...row, score: rows.filter((each) => compare(row, each) <= 0).length }));
+}
+
+const placesOf = (row) => Object.entries(PLACES).filter(([key]) => row[key]);
+const newcomerDetails = (row) => [
+  count(row.top8, 'top 8'),
+  placesOf(row).map(([key, place]) => `${ordinal(place)}${row[key] > 1 ? ` ×${row[key]}` : ''}`).join(', '),
+  `${row.setsWon}–${row.setsLost} in sets`, count(row.events, 'event'),
+].join(' · ');
+
+function awardsOf(page, own) {
+  const { brackets, games, pairs, regulars, nights } = own;
   const { game, tagOf, personLink } = page;
   const person = { name: ({ id, tag, mark = '' }) => tagOf(id, tag) + mark, link: ({ id, tag, mark = '' }) => personLink(id, tag) + mark };
   const results = winnersOf(page, brackets);
@@ -59,8 +84,8 @@ function awardsOf(page, { brackets, games, pairs, regulars, nights, newcomers })
     { label: 'Most Wins', rows: results, by: 'wins', unit: ['win'], ...person },
     { label: 'Most events', rows: regulars, by: 'events', unit: ['event'], ...person },
     {
-      label: 'Best newcomer', by: 'top8', unit: ['top 8'], ...person,
-      rows: results.filter(({ id }) => newcomers.has(id)).sort((a, b) => b.top8 - a.top8),
+      label: 'Best newcomer', by: 'score', ...person, rows: rankNewcomers(results, own), details: newcomerDetails,
+      amount: (row) => `${count(row.top8, 'top 8')}, best ${ordinal(placesOf(row)[0][1])}`,
     },
     {
       label: 'Most Played H2H', rows: pairs, by: 'sets', unit: ['set'],
@@ -85,16 +110,15 @@ function awardsOf(page, { brackets, games, pairs, regulars, nights, newcomers })
 }
 
 // who came out on top, over a list of the ten that came closest
-function awardTile({ label, rows, by, unit, name, link }, year, addPopup) {
+function awardTile({ label, rows, by, unit, name, link, amount = (row) => count(row[by], ...unit), details = amount }, year, addPopup) {
   const valueOf = (row) => row[by];
-  const amount = (row) => count(valueOf(row), ...unit);
   const counted = rows.filter(valueOf);
   if (!counted.length) return '';
   const leaders = topOf(counted, valueOf);
   const key = `wr:${year}:${label}`;
   addPopup(key, {
     title: `${label} · ${year}`,
-    items: topWithTies(counted, 10, valueOf).map((row) => `${link(row)} · ${amount(row)}`),
+    items: topWithTies(counted, 10, valueOf).map((row) => `${link(row)} · ${details(row)}`),
   });
   // one player can have the longest streak twice
   return tile(label, `${tiedNames([...new Set(leaders.map(name))])} (${amount(leaders[0])})`, key);

@@ -102,8 +102,9 @@ function yearNumbers(page) {
 }
 
 // who came, how often and whether they came back
-function attendanceNumbers({ attendanceRows, startOf, tournaments, period, winsOf }) {
-  const entered = attendanceRanking(attendanceRows, winsOf);
+function attendanceNumbers({ attendanceRows, namesOf, startOf, tournaments, period, winsOf }) {
+  const entered = attendanceRanking(attendanceRows, winsOf)
+    .map((player) => ({ ...player, names: [...namesOf.get(player.id) ?? player.names] }));
   const startAtOf = (row) => startOf.get(row.tournamentId);
   const flow = attendanceFlow(attendanceRows, startAtOf);
   const newcomers = byPeriod(flow.perEvent, (event) => period.of(event.startAt)).map(([year, events]) => {
@@ -112,7 +113,6 @@ function attendanceNumbers({ attendanceRows, startOf, tournaments, period, winsO
     return { year: period.label(year), entrants, first, second, returning };
   });
   const names = new Map(tournaments.map((t) => [t.id, t.name]));
-  // one tag per player id everywhere on the page: the attendance list's longest alias, or whatever the row itself has
   const tags = new Map(entered.map((player) => [player.id, player.tag]));
   return {
     entered, flow, newcomers, startAtOf,

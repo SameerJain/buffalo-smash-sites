@@ -147,8 +147,6 @@ test('accounts checked as one person merge and keep their name, and ones that fa
     const table = html.slice(start, html.indexOf('</table>', start));
     // a merged account's longer tag must not rename the person
     assert.doesNotMatch(table, />(Liakk at home|Welcome2TheYungle|Wormy|Tommy D)</, page);
-    // the saved current tag changed again; the historical aliases below stay intact
-    assert.match(table, />super sonic4420</, page);
     assert.match(table, /<td>lucipawz \/ Liakk \/ Liakk at home<\/td>/, page);
     assert.match(table, /<td>Jacy \/ Wormy<\/td>/, page);
   }
@@ -213,6 +211,17 @@ test('a merged person links to the account they use most, not the oldest id the 
   assert.equal(mainProfiles.get('234080'), 'user/main');
   // each account still knows its own page, for the popup that chooses between them
   assert.equal(profiles['234080'], 'user/rare');
+});
+
+test('a merged person goes by the current tag of the account they use most', (t) => {
+  const { root, write } = fixture(t);
+  write('research/first/player-slugs.json', { 234080: 'user/rare', 2649169: 'user/main' });
+  write('research/first/attendance-ultimate.json', [
+    // the lists aren't in date order, and the other account was the last one they used
+    { ...entered(12, [2649169, 'C now']), startAt: 3 }, { ...entered(10, [2649169, 'C before']), startAt: 1 },
+    { ...entered(11, [2649169, 'C before']), startAt: 2 }, { ...entered(13, [234080, 'Long alt name']), startAt: 4 },
+  ]);
+  assert.equal(loadPlayerIdentities(root).mainNames.get('234080'), 'C now');
 });
 
 test('an owner-confirmed group takes guests in and never moves, and ghostsOf stays the certain merges', (t) => {
