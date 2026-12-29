@@ -1,5 +1,5 @@
 // waits for tonight's event to finish on start.gg, then refreshes that series' pages and pops up a message
-// usage: node --env-file=../Sama-tracker/.env series/watch.mjs monday-night-smashball
+// usage: node --env-file=.env series/watch.mjs monday-night-smashball
 // finished means the TO has ended every bracket and nothing has changed for 10 minutes, so late fixes and characters get in
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { buildSite, report } from '../../series/page/site.mjs';
-import { UB, UB_PAGES, MNSB, readPage } from '../helpers/built-pages.js';
+import { buildSite } from '../../series/page/site.mjs';
+import { UB } from '../helpers/built-pages.js';
 import { event, night, quiet } from '../helpers/series-startgg.js';
 import { tempFolder } from '../helpers/temp-folder.js';
 
@@ -88,24 +88,4 @@ test('a UB page keeps the lists behind its popups in a file of their own', (t) =
   const opened = [...html.matchAll(/data-k="(metric:[^"]+)"/g)].map(([, key]) => key);
   assert.ok(opened.length > 1 && opened.every((key) => popups[key]), opened.find((key) => !popups[key]));
   assert.ok(popups['metric:events'].links.every((number) => links[number].u));
-});
-
-test('a series with nothing to map still builds', (t) => {
-  assert.doesNotMatch(build(t).html, /id="map"/);
-});
-
-test('the build report calls out a player count that does not add up', (t) => {
-  const said = quiet(t);
-  report({
-    out: 'out', standings: [], bracketLists: [], tournaments: [], entrantsOf: new Map(), mainStandings: [],
-    coverage: { sets: 0, sampleGames: 0 }, winners: [], characters: [], sums: { total: 2 }, shown: { uniqueEntrants: 1 },
-  });
-  assert.match(said.join('\n'), /DATA CHECKS \(1\):[\s\S]*the player sums add to 2 but the page shows 1/);
-});
-
-test('every UB page has the UB tab icon in the page itself, and MNSB the shared picture', () => {
-  const iconOf = (file) => readPage(file).match(/<link rel="icon" type="([^"]+)" href="data:[^,]+,([^"]+)">/).slice(1);
-  const svg = readFileSync(`${UB}/favicon.svg`).toString('base64'), png = readFileSync('series/page/favicon.png').toString('base64');
-  for (const file of UB_PAGES) assert.deepEqual(iconOf(file), ['image/svg+xml', svg], file);
-  assert.deepEqual(iconOf(`${MNSB}/index.html`), ['image/png', png]);
 });

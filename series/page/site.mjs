@@ -6,7 +6,7 @@ import { DAY } from '../../src/time.js';
 import { MAIN_BRACKET_RE } from '../shared/brackets.mjs';
 import { writeAtomic } from '../shared/files.mjs';
 import { validateSeries } from '../stats/checks.mjs';
-import { wrapUp } from './cards/wrapped.mjs';
+import { SCHOOL_YEAR, wrapUp, YEAR } from './cards/wrapped.mjs';
 import { writeDataFiles } from './data-files.mjs';
 import { copyIcons } from './images.mjs';
 import { linksFor } from './links.mjs';
@@ -39,7 +39,8 @@ export function buildSite(slug, options) {
   const page = workOut(loadPage(slug, options));
   Object.assign(page, linksFor(page));
   Object.assign(page, popupsFor(page));
-  page.wrapped = wrapUp(page);
+  const recaps = page.cfg.academic ? [YEAR, SCHOOL_YEAR] : [YEAR];
+  page.wrapped = Object.fromEntries(recaps.map((recap) => [recap.id, wrapUp(page, recap)]));
 
   copyIcons(page);
   writeDataFiles(page);

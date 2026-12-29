@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readJSON } from '../shared/files.mjs';
 import { numbersCard } from './cards/numbers.mjs';
-import { inSeason, thisYearCard } from './cards/wrapped.mjs';
+import { inSeason, SCHOOL_YEAR, thisYearCard, YEAR } from './cards/wrapped.mjs';
 import { nextEventCard } from './next-event.mjs';
 import { esc, seriesSwitcher, socialLinks } from './page.mjs';
 import { ANALYTICS_TAGS, listsScript, PAGE_SCRIPTS, popupScript } from './scripts.mjs';
@@ -43,7 +43,7 @@ function head(page) {
 <style>${pageCss(cfg)}</style>`;
 }
 
-const placed = ({ seasonal }, html) => (seasonal ? inSeason(html) : html);
+const placed = ({ seasonal }, html) => (seasonal ? inSeason(html, seasonal) : html);
 
 function menu(sections, viewing) {
   const top = viewing ? `<a class="navnow" href="#viewswitch"><small>Viewing</small>${esc(viewing)}</a>\n`
@@ -65,7 +65,7 @@ export function pageHtml(page) {
 <html lang="en"><head>${head(page)}
 </head><body${view ? ` data-view="${view.events}"` : ''}>
 <header class="pagehead"><h1>${esc(cfg.formalTitle)}</h1>${lede}${seriesSwitcher(slug, registry)}${socialLinks(cfg.social)}</header>
-${thisYearCard(page)}${next}${numbers?.html ?? ''}${viewBox(page)}
+${thisYearCard(page, YEAR)}${thisYearCard(page, SCHOOL_YEAR)}${next}${numbers?.html ?? ''}${viewBox(page)}
 <div id="toolbar"><button id="navtoggle" aria-label="toggle menu">Menu</button> <button id="darkbtn">Dark</button></div>
 ${menu(menuSections, optionsOf(page).map((option) => option.chosen).join(' · '))}
 ${sections.map((section) => placed(section,

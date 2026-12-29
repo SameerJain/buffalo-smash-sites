@@ -100,7 +100,7 @@ export function returnsCard(page) {
       + 'It only goes up, since each event adds its first-timers.</small></p>'
       + `<div class="scroll">${wideAndNarrow(growthLine(growth), growthLine(growth, { width: 380, compact: true }))}</div>`
       + '<h3>Newcomers per year</h3><p><small>Click a bar to see who played their first event that year.</small></p>'
-      + `<div class="scroll">${barList(newcomerBars(newcomers), { labelW: 50 })}</div>`
+      + `<div class="scroll">${barList(newcomerBars(newcomers), { labelW: 70 })}</div>`
       + '<h3>Events attended</h3><p><small>How many people came to each number of events. Click a bar to see who.</small></p>'
       + `<div class="scroll">${barList(histogramBars(page), { labelW: 90 })}</div>`
       + fold('Show the return rate tables', returnTables(page)), '#9467bd'),

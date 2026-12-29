@@ -1,4 +1,4 @@
-// the bars a page and its images/ files both draw, as the items hbars and barList take
+// the bars on a page, as the items barList takes
 import { charHead } from './page.mjs';
 
 export const seasonBars = ({ season }) => season.map(({ month, short, tournaments, avgAttendees }) => ({

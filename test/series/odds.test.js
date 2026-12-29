@@ -40,20 +40,6 @@ test('a lopsided head-to-head goes well past 75%, an even one stays near 50%, an
   assert.ok(chance(10, 1500) < chance(10));
 });
 
-test('doing better against the same people helps, and so does the higher seed', () => {
-  const against = (me, won) => [7, 8, 9].flatMap((them) => [set(me, them, won), set(me, them, won)]);
-  const common = odds(against(1, true), against(2, false));
-  assert.ok(common.chance > 0.7);
-  assert.deepEqual([common.common.better, common.common.worse, common.common.total], [3, 0, 3]);
-  const shared = ['x', 'y', 'z'];
-  const seeded = odds(
-    shared.map((event) => set(1, 7, true, { event, mySeed: 1, theirSeed: 16 })), shared.map((event) => set(2, 8, true, { event, mySeed: 8, theirSeed: 9 })),
-  );
-  assert.ok(seeded.chance > 0.6);
-  assert.equal(seeded.seeding.total, 3);
-  assert.ok(Math.abs(seeded.seeding.ratio - 8) < 1e-9);
-});
-
 test('nobody gets odds without a set in that game, and someone with no account isn\'t a common opponent', () => {
   assert.equal(odds([set(1, 2, true)], [set(2, 1, false, { game: 'Melee' })]), null);
   const guest = (me) => { const each = set(me, 5, true); each.sides[1].playerIds = []; return each; };

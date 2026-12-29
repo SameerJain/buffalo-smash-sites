@@ -57,7 +57,7 @@ export function withPolicy(html, options) {
 // frame-ancestors only works as a header, and the rest of a series page's policy is in the page, next to what it hashes
 export const SERIES_HEADER_POLICY = "frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
 
-// the chart SVGs have player names in them, and an SVG opened by its link can run script on the site
+// an SVG opened by its link can run script on the site
 export const IMAGES_POLICY = "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'";
 
 // Referrer-Policy stays at the default on purpose: OpenStreetMap turns away tile requests with no referrer.

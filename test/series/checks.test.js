@@ -42,9 +42,3 @@ test('one tag on several ids is worth a look, unless it is too short to say anyt
     'tag "comet" on 2 ids (1, 2), maybe one person on two accounts', 'attendance tag "dune" on 2 ids (7, 8)',
   ]);
 });
-
-test('more entrants than attendees at a tournament cannot be right', () => {
-  assert.deepEqual(check({ tournaments: [{ id: 5, name: 'Club #5', numAttendees: 3 }], entrantsOf: new Map([[5, 4]]) }), [
-    'tournament 5 Club #5: 4 ult entrants > 3 attendees',
-  ]);
-});

@@ -3,9 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import {
-  everySeries, readFolders, readJSON, readJSONL, readRegistry, retrying, stillRunning, takeLock, writeAtomic, writeJSON, writeJSONL,
-} from '../../series/shared/files.mjs';
+import { everySeries, readFolders, readJSON, readJSONL, readRegistry, retrying, takeLock, writeAtomic } from '../../series/shared/files.mjs';
 import { loadSeriesPlayers } from '../../series/stats/player-data.mjs';
 import { readDoublesSources } from '../../series/stats/doubles.mjs';
 import { wholeSeries } from '../../series/stats/totals.mjs';
@@ -44,17 +42,6 @@ test('the same files in several folders read as one list, a folder at a time', (
   const dir = tempFolder(t, { 'standings.json': [1], 'sets.jsonl': [2, 3], 'melee/standings.json': [4] });
   assert.deepEqual(readFolders(dir, ['standings.json', 'sets.jsonl']), [1, 2, 3, 4]);
   assert.deepEqual(readFolders(dir, ['standings.json'], ['melee', '']), [4, 1]);
-});
-
-test('a saved file has a line break at the end only where it always had one', (t) => {
-  const file = path.join(tempFolder(t), 'saved.json');
-  const saved = () => readFileSync(file, 'utf8');
-  writeJSON(file, { a: [1] });
-  assert.equal(saved(), JSON.stringify({ a: [1] }, null, 2));
-  writeJSON(file, { a: [1] }, '\n');
-  assert.ok(saved().endsWith('}\n'));
-  writeJSONL(file, [{ a: 1 }, { a: 2 }]);
-  assert.equal(saved(), '{"a":1}\n{"a":2}\n');
 });
 
 test('a write that fails leaves what was there and no temp file behind', (t) => {
@@ -102,9 +89,4 @@ test('only one run holds the lock, and a dead or stuck run gives it up', (t) => 
   assert.ok(take(8, 1));
   // a folder where the lock goes isn't something waiting would fix
   assert.throws(() => takeLock(path.join(path.dirname(file), 'nope/lock')), /ENOENT/);
-});
-
-test('a process counts as running when it\'s there, someone else\'s included', () => {
-  const failing = (code) => () => { throw Object.assign(new Error(code), { code }); };
-  assert.deepEqual([stillRunning(process.pid), stillRunning(1, failing('EPERM')), stillRunning(1, failing('ESRCH'))], [true, true, false]);
 });

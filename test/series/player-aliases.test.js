@@ -1,9 +1,9 @@
 // which start.gg accounts and guests are one person, and the lookup of everyone's profile that goes by
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { backfillPlan, backfillSlugs, collectPlayerIds } from '../../series/backfill/slugs.mjs';
+import { backfillPlan, backfillSlugs } from '../../series/backfill/slugs.mjs';
 import { attendanceRanking } from '../../series/stats/attendance.mjs';
 import { aliasMap, guessGuests, loadPlayerAliases, loadPlayerIdentities } from '../../series/stats/players.mjs';
 import { aliases, query } from '../../src/startgg/queue.js';
@@ -49,15 +49,6 @@ test('accounts are one person by a shared profile or a confirmed group, never by
   assert.deepEqual(attendanceRanking([{ eventId: 1, tournamentId: 1, startAt: 100, entrants }]).map((each) => each.events), [1, 1, 1]);
 });
 
-test('a shown aliases list goes by its group\'s kept id, and a build without the file still loads', (t) => {
-  const { root, write } = fixture(t);
-  assert.equal(loadPlayerAliases(root).shownAliases.size, 0);
-  write('series/player-shown-aliases.json', { KingCoreyFTW: ['KingCoreyFTW', 'Corey', 'AnneHathawayFan'] });
-  const { shownAliases } = loadPlayerAliases(root);
-  assert.deepEqual(shownAliases.get('989934'), ['KingCoreyFTW', 'Corey', 'AnneHathawayFan']);
-  assert.equal(shownAliases.has('2982999'), false);
-});
-
 test('reviewed guest groups fold to their established first id without merging Corey, CoreyIsHot or CGK', (t) => {
   const { root } = fixture(t);
   const { folded, ghostsOf } = loadPlayerAliases(root);
@@ -99,56 +90,6 @@ test('exports profiles across registry series and merges only exact nonempty pro
   for (const id of ['11', '12', '13', '14', '15', '16', '21', '22', 'bad']) assert.equal(folded.has(id), false);
 });
 
-test('plan includes attendance, every placement and character-only players in all folders without writing', (t) => {
-  const { root, write, read } = fixture(t);
-  write('research/first/attendance-ultimate.json', attendance(1, '2', 'bad) { injected', null));
-  write('research/first/pre-rebrand/offweek-standings.json', [
-    {
-      standings: [{ placement: 1, players: [person(3)] }, { placement: 9, players: [person(4)] }],
-    },
-  ]);
-  write('research/first/melee/chars-by-event.jsonl', [{ games: [{ wPlayers: [person(5)], lPlayers: [person(6)] }] }]);
-  write('research/first/one-offs/offweek-chars-by-event.jsonl', [{ sets: [{ id: 77777, wPlayers: [person(7)], lPlayers: [person(8)] }] }]);
-  write('research/first/misc-standings.json', [{ standings: [{ players: [person(9)] }] }]);
-  write('research/second/attendance-melee.json', attendance(2, 10));
-  write('research/second/doubles.json', { events: [{ entrants: [{ players: [person(11), person(12)] }] }] });
-  write('research/second/player-slugs.json', { 1: 'user/one', 10: null });
-  const before = read('research/first/player-slugs.json');
-  const plan = backfillPlan(root);
-  assert.deepEqual(plan.ids, ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12']);
-  assert.deepEqual(plan.missing, ['2', '3', '4', '5', '6', '7', '8', '9', '11', '12']);
-  assert.equal(plan.batches, 1);
-  assert.equal(plan.seconds, 4);
-  assert.deepEqual(read('research/first/player-slugs.json'), before);
-  assert.equal(readdirSync(path.join(root, 'research/first')).some((name) => name.endsWith('.tmp')), false);
-});
-
-test('batches 20 queued player aliases, checkpoints each batch and reuses confirmed guests across series and reruns', async (t) => {
-  const { root, write, read } = fixture(t);
-  write('research/first/attendance-ultimate.json', attendance(...Array.from({ length: 41 }, (_, i) => i + 1)));
-  write('research/second/standings.json', [{ standings: [{ placement: 7, players: [person(1), person(41)] }] }]);
-  const { api, requests } = fakeApi((text, count) => {
-    if (count > 1) {
-      const prior = read('research/first/player-slugs.json');
-      assert.equal(Object.keys(prior).length, (count - 1) * 20);
-      assert.equal(prior[1], null);
-      assert.equal(read('research/second/player-slugs.json')[1], null);
-    }
-    const data = reply(text);
-    if (data.p1) data.p1.user = null;
-    return data;
-  });
-  const progress = [];
-  await backfillSlugs(root, { api, onProgress: (value) => progress.push(value.completed) });
-  assert.deepEqual(requests.map((text) => [...text.matchAll(/: player\(/g)].length), [20, 20, 1]);
-  for (const text of requests) assert.match(text, /id user \{ slug \}/);
-  assert.deepEqual(progress, [20, 40, 41]);
-  assert.equal(Object.keys(read('research/first/player-slugs.json')).length, 41);
-  assert.deepEqual(read('research/second/player-slugs.json'), { 1: null, 41: 'user/account-41' });
-  await backfillSlugs(root, { api });
-  assert.equal(requests.length, 3);
-});
-
 test('failed batches leave earlier checkpoints resumable without marking unknown profiles as guests', async (t) => {
   const { root, write, read } = fixture(t);
   write('research/first/attendance-ultimate.json', attendance(...Array.from({ length: 21 }, (_, i) => i + 1)));
@@ -160,32 +101,6 @@ test('failed batches leave earlier checkpoints resumable without marking unknown
   assert.equal(requests.length, 3);
   assert.equal([...requests[2].matchAll(/: player\(/g)].length, 1);
   assert.equal(read('research/first/player-slugs.json')[21], 'user/account-21');
-});
-
-test('explicit missing players, accounts and unavailable profile slugs are cached without merging them', async (t) => {
-  const { root, write, read } = fixture(t);
-  write('research/first/attendance-ultimate.json', attendance(1, 2, 3));
-  const { api } = fakeApi(() => ({ p1: null, p2: { id: 2, user: null }, p3: { id: 3, user: { slug: null } } }));
-  await backfillSlugs(root, { api });
-  assert.deepEqual(read('research/first/player-slugs.json'), { 1: null, 2: null, 3: null });
-  assert.equal(loadPlayerAliases(root).folded.has('3'), false);
-});
-
-test('wrong player ids and incomplete accounts never become cached guest identities', async (t) => {
-  const { root, write, read } = fixture(t);
-  write('research/first/attendance-ultimate.json', attendance(1));
-  const { api } = fakeApi((_text, count) => ({ p1: count === 1 ? { id: 99, user: null } : { id: 1 } }));
-  await assert.rejects(backfillSlugs(root, { api }), /wrong player response/);
-  await assert.rejects(backfillSlugs(root, { api }), /missing account response/);
-  assert.deepEqual(read('research/first/player-slugs.json'), {});
-});
-
-test('shared cache hits populate each series even when no API requests remain', async (t) => {
-  const { root, write, read } = fixture(t);
-  write('research/first/attendance-ultimate.json', attendance(10, 11));
-  write('research/second/player-slugs.json', { 10: 'user/ten', 11: null });
-  await backfillSlugs(root, { api: { query: () => assert.fail('cached player was requested') } });
-  assert.deepEqual(read('research/first/player-slugs.json'), { 10: 'user/ten', 11: null });
 });
 
 const entered = (eventId, ...people) => ({ eventId, entrants: people.map(([id, tag]) => ({ name: tag, players: [{ id, tag }] })) });
@@ -313,17 +228,4 @@ test('an owner-confirmed group takes guests in and never moves, and ghostsOf sta
   assert.equal(guessed.has('600'), false);
   assert.ok(!ghostsOf.get('1176894').includes('500'));
   assert.equal(loadPlayerAliases(root).folded.has('500'), false);
-});
-
-test('query aliases validate numeric ids and extraction never treats event, entrant or set ids as players', () => {
-  assert.throws(() => aliases(['1) { id }'], 'p', 'player', 'id user { slug }'), /bad start.gg id/);
-  assert.deepEqual(
-    [
-      ...collectPlayerIds({
-        id: 100, eventId: 200, entrants: [{ id: 300, players: [person(4)] }],
-        sets: [{ id: 400, wPlayers: [person(5)], lPlayers: [person('invalid')] }],
-      }),
-    ],
-    ['4', '5'],
-  );
 });

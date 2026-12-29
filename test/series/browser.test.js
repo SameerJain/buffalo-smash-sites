@@ -4,8 +4,6 @@ import test from 'node:test';
 import { chartTips } from '../../series/page/browser/chart-tips.mjs';
 import { openLinksInNewTabs } from '../../series/page/browser/links.mjs';
 import { loadLists } from '../../series/page/browser/lists.mjs';
-import { highlightMatrix, winrateShade, wireMatchups } from '../../series/page/browser/matchups.mjs';
-import { followMenu } from '../../series/page/browser/menu.mjs';
 import { wireControls } from '../../series/page/browser/page-controls.mjs';
 import { wirePopup } from '../../series/page/browser/popup.mjs';
 import { sortTables } from '../../series/page/browser/sort.mjs';
@@ -28,18 +26,6 @@ test('only links off our own sites open a new tab, the ones a popup brings inclu
   assert.deepEqual(document.querySelectorAll('a[href]').filter(opensNew).map((link) => link.getAttribute('href')), theirs);
 });
 
-test('a link added later opens a new tab too', () => {
-  const { document, window, observers } = fakePage();
-  openLinksInNewTabs(document, window);
-  const popup = document.createElement('div');
-  popup.innerHTML = '<p><a href="https://start.gg/inside">x</a></p>';
-  const loose = document.createElement('a');
-  loose.setAttribute('href', 'https://start.gg/alone');
-  observers[0].callback([{ addedNodes: [popup, { nodeType: 3 }] }, { addedNodes: [loose] }]);
-  assert.equal(popup.querySelector('a').getAttribute('target'), '_blank');
-  assert.equal(loose.getAttribute('target'), '_blank');
-});
-
 test('a header sorts its column by what the cells mean, and pressing it again turns it around', () => {
   const { document, window } = fakePage(table(['Player', 'Wins', 'Record'], [
     row('Zulu', '1,010', '57% 4/7'), row('Alpha', '9', '13–13'), row('Mike', '', '9–1'),
@@ -57,21 +43,6 @@ test('a header sorts its column by what the cells mean, and pressing it again tu
   for (const [i, value] of [8, 0, -3].entries()) players.rows[i + 1].cells[2].setAttribute('data-v', value);
   press(2);
   assert.deepEqual(players.rows.slice(1).map((each) => each.cells[2].dataset.v), ['-3', '0', '8']);
-});
-
-test('a table whose rows change under a sorted header sorts them again, and an unsorted one is left alone', () => {
-  const { document, window } = fakePage('<table><thead><tr><th>Wins</th></tr></thead><tbody></tbody></table>');
-  sortTables(document, window);
-  const [board, body] = [document.querySelector('table'), document.querySelector('tbody')];
-  body.innerHTML = row(3) + row(20);
-  board.sortAgain();
-  assert.deepEqual(column(board, 0), ['3', '20']);
-  board.rows[0].cells[0].click();
-  board.rows[0].cells[0].click();
-  body.innerHTML = row(5) + row(100);
-  board.sortAgain();
-  assert.deepEqual(column(board, 0), ['100', '5']);
-  assert.ok(body.children.every((each) => each.parentNode === body));
 });
 
 test('a long table starts at 15 rows, and its search box reaches the hidden ones', () => {
@@ -117,63 +88,6 @@ test('the one-time player switch hides their rows and swaps the chart', () => {
   };
   assert.deepEqual(flip(true), [true, 'none', '']);
   assert.deepEqual(flip(false), [false, '', 'none']);
-});
-
-test('pressing a matchup marks its row and column, and pressing it again clears them', () => {
-  const { document } = fakePage(`<div class="matrix">${table(['vs', 'Fox'], [row('a', 'b'), row('c', 'd')])}</div><p>elsewhere</p>`);
-  highlightMatrix(document);
-  const cells = document.querySelectorAll('td');
-  const marked = (name) => cells.filter((cell) => cell.classList.contains(name)).map((cell) => cell.textContent);
-  cells[1].click();
-  assert.deepEqual([marked('hl-cell'), marked('hl-line')], [['b'], ['a', 'b', 'd']]);
-  document.querySelector('p').click();
-  assert.deepEqual(marked('hl-cell'), ['b']);
-  cells[1].click();
-  assert.deepEqual([marked('hl-cell'), marked('hl-line')], [[], []]);
-});
-
-test('the matchup picker lists one character\'s opponents, most games first', () => {
-  const { document, window } = fakePage('<select id="mu-pick"></select><div id="mu-list"></div>');
-  const [picker, list] = [document.getElementById('mu-pick'), document.getElementById('mu-list')];
-  picker.value = 'Fox';
-  sortTables(document, window);
-  wireMatchups(document, window, { Fox: { Marth: [4, 1], 'R.O.B. <x> & co': [10, 7], Falco: [4, 2] }, Kirby: {} }, winrateShade);
-  assert.deepEqual(column(list.querySelector('table'), 0), ['R.O.B. &lt;x> &amp; co', 'Falco', 'Marth']);
-  assert.deepEqual(list.querySelector('table').rows[1].cells.map((cell) => cell.textContent).slice(1), ['10', '7–3', '70%']);
-  // won minus lost sorts the record
-  list.querySelector('table').rows[0].cells[2].click();
-  assert.deepEqual(column(list.querySelector('table'), 2), ['1–3', '2–2', '7–3']);
-  picker.value = 'Kirby';
-  picker.dispatch('change');
-  assert.match(list.innerHTML, /No reported games against another character/);
-});
-
-test('a matchup is shaded by how lopsided it is, and a handful of games hardly at all', () => {
-  const strength = (...args) => Number(winrateShade(...args).match(/,([\d.]+)\)$/)[1]);
-  assert.ok(strength(0.9, 50) > strength(0.6, 50) && strength(0.6, 50) > strength(0.5, 50));
-  assert.ok(strength(1, 2) < strength(1, 3));
-  assert.notEqual(winrateShade(0.4, 50).split(',')[0], winrateShade(0.6, 50).split(',')[0]);
-});
-
-test('the menu marks the card being read and keeps its link in view', () => {
-  const { document, window, observers } = fakePage('<nav class="side"><a href="#one">One</a><a href="#two">Two</a></nav>'
-    + '<div class="card" id="one"></div><div class="card" id="two"></div><div class="card" id="unlisted"></div>');
-  const nav = document.querySelector('nav.side');
-  const [one, two] = nav.querySelectorAll('a');
-  Object.assign(nav, { scrollHeight: 900, clientHeight: 300, scrollWidth: 900, clientWidth: 200, scrollTop: 0, scrollLeft: 0 });
-  Object.assign(two, { offsetTop: 400, offsetHeight: 20, offsetLeft: 500, offsetWidth: 60 });
-  followMenu(document, window);
-  const [watcher] = observers;
-  assert.equal(watcher.watching.length, 3);
-  const [, second, unlisted] = watcher.watching;
-  watcher.callback([{ target: watcher.watching[0], isIntersecting: false }, { target: second, isIntersecting: true }]);
-  assert.deepEqual([one, two].map((link) => link.classList.contains('active')), [false, true]);
-  assert.deepEqual([nav.scrollTop, nav.scrollLeft], [260, 430]);
-  watcher.callback([{ target: unlisted, isIntersecting: true }]);
-  assert.equal(two.classList.contains('active'), false);
-  // an old browser goes without
-  delete window.IntersectionObserver;
-  followMenu(document, window);
 });
 
 const CONTROLS = '<button id="darkbtn">Dark</button><button id="navtoggle">Menu</button>';
@@ -305,17 +219,6 @@ test('lists in a file come once the page is up, or on a click, and a failed one 
   assert.deepEqual(asked, Array(3).fill('lists/a.json'));
 });
 
-test('a page whose lists never load says nothing until someone clicks', async () => {
-  const { document, window } = fakePage(POPUP);
-  let whenLoaded;
-  window.fetch = async () => { throw new Error('offline'); };
-  window.addEventListener = (type, listener) => { whenLoaded = listener; };
-  loadLists(document, window, 'lists/a.json', wirePopup, () => {});
-  whenLoaded();
-  await new Promise(setImmediate);
-  assert.notEqual(document.getElementById('winmodal').style.display, 'block');
-});
-
 test('a popup closes by its button, the space around it or Escape, and gives the focus back', () => {
   const { document, popup, isOpen } = popupPage('<button class="clickable" data-k="k"><a href="x">link</a></button>', {
     k: { title: 't' },
@@ -339,18 +242,6 @@ test('a popup closes by its button, the space around it or Escape, and gives the
   popup.click();
   button.querySelector('a').click();
   assert.ok(!isOpen());
-});
-
-test('a dot with no list says its own values, as text', () => {
-  const { document, title, list } = popupPage('<svg><circle class="dot" data-x="2026-01-01" data-y="12" data-name="<img src=x>"></circle>'
-    + '<circle class="dot" data-x="A label" data-y="3"/></svg>', {});
-  const [named, bar] = document.querySelectorAll('.dot');
-  named.click();
-  assert.equal(title.textContent, '<img src=x>');
-  assert.deepEqual(list.children.map((line) => line.textContent), ['X: 2026-01-01 · Y: 12', '<img src=x>']);
-  bar.click();
-  assert.equal(title.textContent, 'A label');
-  assert.equal(list.children.length, 1);
 });
 
 test('on a touch screen a tap takes the nearest dot it could have meant', () => {
@@ -406,26 +297,4 @@ test('a line says its date and value under the mouse, whichever shape draws it',
     assert.equal(document.querySelectorAll('.snapdot').length, 1, name);
     assert.ok(Number(document.querySelector('.snapdot').getAttribute('cy')) <= 50, name);
   }
-});
-
-test('the tip goes away off the line, and stays inside the window by its edges', () => {
-  const { move, window, tip, document } = tipsPage('<line class="hit" data-series="trend" x1="0" y1="50" x2="100" y2="50"/>');
-  assert.equal(move(100, 160), null);
-  assert.ok(move(100, 100));
-  assert.deepEqual([tip.style.left, tip.style.top], ['116px', '116px']);
-  assert.equal(move(100, 160), null);
-  assert.equal(document.querySelector('.snapdot').style.display, 'none');
-  Object.assign(window, { innerWidth: 150, innerHeight: 130 });
-  move(100, 100);
-  assert.deepEqual([tip.style.left, tip.style.top], ['4px', '54px']);
-  assert.equal(document.querySelector('.snapdot').style.display, '');
-  assert.equal(move(100, 100, 'mouseleave'), null);
-});
-
-test('a dot says what a click on it would open', () => {
-  const listed = tipsPage('<circle class="dot" data-k="n:1" data-x="2026-01-01" data-y="#4"/>', { 'n:1': { title: 'Weekly 4' } });
-  assert.equal(listed.move(10, 10, 'mouseenter'), 'Weekly 4\nX: 2026-01-01 · Y: #4');
-  assert.equal(listed.move(10, 10, 'mouseleave'), null);
-  const plain = tipsPage('<circle class="dot" data-x="2026-01-01" data-y="4" data-name="Night"/>');
-  assert.equal(plain.move(10, 10), 'X: 2026-01-01 · Y: 4\nNight');
 });

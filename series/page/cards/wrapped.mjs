@@ -1,14 +1,14 @@
 // Wrapped: a small recap of one year, at the top of a page for the year ending and in an archive at the bottom for all of them.
-// both only show from december 16 through january 10
+// both only show around the end of that year. UB gets one for the calendar year and one for the school year
 import { count, tiedNames, topOf, topWithTies } from '../../../src/format.js';
 import { DAY, secondsNow } from '../../../src/time.js';
 import { attendanceRanking, retentionLists } from '../../stats/attendance.mjs';
 import { charStats, NOT_CHARACTERS } from '../../stats/characters.mjs';
-import { yearOf } from '../../stats/dates.mjs';
 import { headToHead } from '../../stats/head-to-head.mjs';
 import { streaksFromStandings, winnersFromStandings } from '../../stats/winners.mjs';
 import { eventLinks } from '../links.mjs';
 import { aboutCount, card, charHead, dateHtml, esc, startggLink, tile } from '../page.mjs';
+import { ACADEMIC, CALENDAR } from '../periods.mjs';
 import { optionsOf } from '../view-box.mjs';
 
 // a year with less than this gets no recap, since a couple of events would decide all of it
@@ -22,14 +22,25 @@ const AVERAGE = '<span class="full">average</span><span class="short">avg.</span
 
 const MONTH_DAY = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' });
 
-// a page built through january 10 still wraps the year before
-const wrappedYear = () => yearOf(secondsNow() - 10 * DAY);
+// midnight in Buffalo is 5 hours behind utc in winter and 4 in may
+const hour = (year, month, day, utcHour) => Date.UTC(year, month, day, utcHour) / 1000;
+// december 16 through january 10, so a page built in early january still wraps the year before
+export const YEAR = {
+  id: 'wrapped', title: 'Wrapped', every: 'Every year wrapped', period: CALENDAR, rowsOf: (page) => page.calendarYears,
+  current: () => CALENDAR.of(secondsNow() - 10 * DAY),
+  shown: (year) => [hour(year, 11, 16, 5), hour(year + 1, 0, 11, 5)],
+};
+// may 16 through may 31
+export const SCHOOL_YEAR = {
+  id: 'school-wrapped', title: 'Academic Year Wrapped', every: 'Every academic year wrapped', period: ACADEMIC, rowsOf: (page) => page.years,
+  current: () => ACADEMIC.of(secondsNow()),
+  shown: (year) => [hour(year + 1, 4, 16, 4), hour(year + 1, 5, 1, 4)],
+};
 
-// december 16 through january 10 in Buffalo, which is 5 hours behind utc all that time. the page goes by the reader's own
-// clock, since it can be days old
-export function inSeason(html, year = wrappedYear()) {
-  const midnight = (...date) => Date.UTC(...date, 5) / 1000;
-  return `<div class="seasonal" hidden data-from="${midnight(year, 11, 16)}" data-until="${midnight(year + 1, 0, 11)}">${html}</div>`;
+// the page goes by the reader's own clock, since it can be days old
+export function inSeason(html, recap) {
+  const [from, until] = recap.shown(recap.current());
+  return `<div class="seasonal" hidden data-from="${from}" data-until="${until}">${html}</div>`;
 }
 
 // how many sets each player played, from every pair's record
@@ -90,15 +101,14 @@ function awardTile({ label, rows, by, unit, name, link }, year, addPopup) {
   return tile(label, `${tiedNames([...new Set(leaders.map(name))])} (${amount(leaders[0])})`, key);
 }
 
-function yearInNumbers(page, { year, avgAtt }, { nights, regulars, newcomers, sets }) {
-  const { game, calendarYears, tournaments, resultLink, personLink, opensNew, opensPeople } = page;
+function yearInNumbers(page, { year, before, avgAtt, played }, { nights, regulars, newcomers, sets }) {
+  const { game, resultLink, personLink, opensNew, opensPeople } = page;
   const opens = (what, value, popup) => opensNew(`wr:${year}:${what}`, value, { title: `${value} · ${year}`, ...popup });
-  const before = calendarYears.find(({ key }) => key === String(year - 1))?.avgAtt;
-  const change = avgAtt - before;
+  const change = avgAtt - before?.avgAtt;
   const compared = change ? `${Math.abs(change)} ${change > 0 ? 'more' : 'fewer'} than` : 'the same as';
   const firstTimers = count(newcomers.size, 'first-timer');
   const facts = [
-    opens('events', count(nights.length, 'event'), { links: eventLinks(tournaments.filter((t) => yearOf(t.startAt) === year)) }),
+    opens('events', count(nights.length, 'event'), { links: eventLinks(played) }),
     opens('players', `${aboutCount(regulars.length)} players`, {
       items: regulars.map(({ id, tag, events }) => `${personLink(id, tag)} · ${count(events, 'event')}`),
     }),
@@ -106,52 +116,53 @@ function yearInNumbers(page, { year, avgAtt }, { nights, regulars, newcomers, se
     ...(newcomers.size ? [opensPeople(`wr:${year}:new`, firstTimers, `${firstTimers} · ${year}`, [...newcomers])] : []),
     opens('sets', `${sets.count.toLocaleString('en-US')} ${game} sets`, { links: sets.rows.map((row) => resultLink(row)) }),
   ];
-  const line = (more) => `<p>${facts.join(' · ')} · ${avgAtt} ${AVERAGE} entrants${more ? `, ${compared} ${year - 1}` : ''}</p>`;
+  const line = (more) => `<p>${facts.join(' · ')} · ${avgAtt} ${AVERAGE} entrants${more ? `, ${compared} ${before.year}` : ''}</p>`;
   // the top of a page only brings up the year before when more people came this year
   return { numbers: line(before), topNumbers: line(change > 0) };
 }
 
 // each year with enough to say, newest first. the one-offs and NASB pages have too little for any
-export function wrapUp(page) {
-  const { slim, calendarYears, nights, attendanceRows, startAtOf, mainStandings, charRows, addPopup } = page;
+export function wrapUp(page, { period, rowsOf }) {
+  const { slim, nights, attendanceRows, startAtOf, mainStandings, charRows, addPopup } = page;
   if (slim) return [];
-  const [, ...later] = retentionLists(attendanceRows, startAtOf, yearOf);
-  return calendarYears.map((row) => {
-    const year = Number(row.key);
-    const during = (rows) => rows.filter(({ startAt }) => yearOf(startAt) === year);
+  const [, ...later] = retentionLists(attendanceRows, startAtOf, period.of);
+  const years = rowsOf(page);
+  return years.map(({ key, year, avgAtt, played }) => {
+    const n = Number(key);
+    const during = (rows) => rows.filter(({ startAt }) => period.of(startAt) === n);
     const setRows = during(charRows).filter(({ sets }) => sets.length);
     const pairs = headToHead(setRows.flatMap(({ sets }) => sets));
     const sets = { rows: setRows, count: pairs.reduce((sum, pair) => sum + pair.sets, 0) };
     const own = {
       sets, pairs, nights: during(nights), brackets: during(mainStandings), games: setRows.flatMap(({ games }) => games),
-      regulars: attendanceRanking(attendanceRows.filter((each) => yearOf(startAtOf(each)) === year)),
-      newcomers: new Set(later.find(({ period }) => period === year)?.new),
+      regulars: attendanceRanking(attendanceRows.filter((each) => period.of(startAtOf(each)) === n)),
+      newcomers: new Set(later.find((each) => each.period === n)?.new),
     };
     if (own.nights.length < MIN_EVENTS || sets.count < MIN_SETS) return null;
     const tiles = awardsOf(page, own).map((award) => awardTile(award, year, addPopup)).join('');
-    const { numbers, topNumbers } = yearInNumbers(page, { year, avgAtt: row.avgAtt }, own);
+    const { numbers, topNumbers } = yearInNumbers(page, { year, avgAtt, played, before: years.find((each) => Number(each.key) === n - 1) }, own);
     const withTiles = (line) => `${line}<div class="viewtiles">${tiles}</div>`;
-    return { year, html: withTiles(numbers), topHtml: withTiles(topNumbers) };
+    return { n, year, html: withTiles(numbers), topHtml: withTiles(topNumbers) };
   }).filter(Boolean).reverse();
 }
 
 // UB's pages set each year in a box of its own that says which year it is, so it can't pass for all-time stats
 const yearBox = (html) => `<div class="wrapyear">${html}</div>`;
 
-export function thisYearCard(page) {
-  const year = wrappedYear();
-  const wrapped = page.wrapped.find((each) => each.year === year);
+export function thisYearCard(page, recap) {
+  const wrapped = page.wrapped[recap.id]?.find(({ n }) => n === recap.current());
   if (!wrapped) return '';
+  const { year, topHtml } = wrapped;
   const viewing = optionsOf(page).map(({ chosen }) => chosen).join(' · ');
   if (page.cfg.look === 'ub') {
-    return inSeason(card(null, '', yearBox(`<h2>${esc(page.cfg.short)} <b>${year}</b> Wrapped</h2>`
-      + `<p class="wraponly">${esc(`Only ${year} · ${viewing}`)}</p>${wrapped.topHtml}`)), year);
+    return inSeason(card(null, '', yearBox(`<h2>${esc(page.cfg.short)} <b>${year}</b> ${recap.title}</h2>`
+      + `<p class="wraponly">${esc(`Only ${year} · ${viewing}`)}</p>${topHtml}`)), recap);
   }
-  return inSeason(card(null, `${esc(page.cfg.short)} ${year} Wrapped <small>${esc(viewing)}</small>`, wrapped.topHtml), year);
+  return inSeason(card(null, `${esc(page.cfg.short)} ${year} ${recap.title} <small>${esc(viewing)}</small>`, topHtml), recap);
 }
 
-export const archiveCard = ({ cfg, wrapped }) => wrapped.length > 0 && {
-  id: 'wrapped', label: 'Every year wrapped',
-  html: card('wrapped', 'Every year wrapped', wrapped.map(({ year, html }) => (
-    cfg.look === 'ub' ? yearBox(`<h3><b>${year}</b> Wrapped</h3>${html}`) : `<h3>${year}</h3>${html}`)).join('')),
+export const archiveCard = ({ id, title, every }) => ({ cfg, wrapped }) => wrapped[id]?.length > 0 && {
+  id, label: every,
+  html: card(id, every, wrapped[id].map(({ year, html }) => (
+    cfg.look === 'ub' ? yearBox(`<h3><b>${year}</b> ${title}</h3>${html}`) : `<h3>${year}</h3>${html}`)).join('')),
 };

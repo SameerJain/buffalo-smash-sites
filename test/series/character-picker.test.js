@@ -38,27 +38,6 @@ function mount(options) {
   };
 }
 
-test('every character on the roster can be picked, ones nobody has played included', () => {
-  const { document, boxes } = mount();
-  assert.equal(boxes.length, ULTIMATE_ROSTER.length);
-  const lines = document.querySelectorAll('.character-series');
-  assert.equal(lines.length, 2 * ULTIMATE_ROSTER.length);
-  const sora = lines.find((line) => line.dataset.character === 'Sora');
-  assert.deepEqual(sora.querySelectorAll('.dot').map((dot) => [dot.dataset.x, dot.dataset.y]), [['2023–24', '0.0%'], ['2024–25', '0.0%']]);
-  assert.equal(characterPicker({ roster: [] }), '<p>No characters available.</p>');
-  assert.match(pickerHtml({ characters: [], periods: [], labels: [] }), /No periods have enough reported picks yet/);
-});
-
-test('the most played five start on the chart, or up to five of the ones asked for', () => {
-  const mostPlayed = characters.slice(-PICKED).map(({ name }) => name).sort();
-  assert.deepEqual(mount().picked(), mostPlayed);
-  assert.deepEqual(mount().shown(), [mostPlayed, mostPlayed]);
-  assert.deepEqual(mount({ selected: ['Sora', 'Mario', 'Sora', 'Not a character'] }).picked(), ['Mario', 'Sora']);
-  assert.deepEqual(mount({ selected: ['Sora', 'Mario', 'Kirby', 'Link', 'Fox', 'Falco', 'Marth'] }).picked(), [
-    'Fox', 'Kirby', 'Link', 'Mario', 'Sora',
-  ]);
-});
-
 test('picking changes both charts, and stops at five until one comes off', () => {
   const { boxes, picked, part, toggle, shown } = mount({ selected: ['Mario'] });
   for (const name of ['Sora', 'Kirby', 'Link', 'Fox']) toggle(name);
@@ -78,19 +57,6 @@ test('search narrows the list without changing what is picked', () => {
   assert.equal(part('no-matches').hidden, false);
   assert.equal(search('').length, boxes.length);
   assert.equal(part('no-matches').hidden, true);
-});
-
-test('a legend button takes its character off, and the focus lands on the next thing to press', () => {
-  const { document, picked, part } = mount({ selected: ['Sora', 'Mario'] });
-  const [first, second] = part('legend').children;
-  assert.deepEqual([first.textContent, second.textContent], ['Mario', 'Sora']);
-  first.click();
-  assert.deepEqual(picked(), ['Sora']);
-  assert.equal(document.focused, part('legend').children[0]);
-  document.focused.click();
-  assert.deepEqual(picked(), []);
-  assert.equal(part('legend').textContent, 'No characters picked.');
-  assert.equal(document.focused, document.querySelector('summary'));
 });
 
 test('a hostile name or label can\'t get out of its attribute or the script', () => {

@@ -10,26 +10,6 @@ const SCALE = 400;
 // the list shows up to 10 by pregame prediction, which orders them differently from this rating, so it picks from more
 const UPSET_POOL = 60;
 
-// goes out with the numbers, so someone reading the file knows what they are
-const METHOD = {
-  id: 'cached-global-elo-v1',
-  label: 'Upsets by pre-set cached start.gg form',
-  scope: 'Completed, non-DQ singles in the cached start.gg result graph; not an official rank or all of start.gg.',
-  ranking: 'The 60 lowest pre-set Elo win probabilities; only winners rated below their opponents, with prior sets for both. '
-    + 'The page orders them by pregame prediction.',
-  elo: { initialRating: INITIAL_RATING, k: K, scale: SCALE, decay: 'none', games: 'separate ratings' },
-  timing: 'Only completedAt strictly before the target; equal-second results update together. No night-date fallback.',
-  prediction: 'src/stats/predict.js, the bot\'s /predict without Slippi, on pre-set game-matched history: H2H, softened common opponents and historical seeds. '
-    + 'Diagnostic only, not blended into Elo.',
-  limits: [
-    'Elo probabilities are model estimates, not calibrated historical odds or subjective reputation.',
-    'Opponents start at 1500; their strength is learned only from cached edges. Uncached opponents are not recursively fetched.',
-    'All pages means all API-accessible pages in a saved snapshot, not proof of every set ever played.',
-    'Historical seeds are the values currently returned for old sets; start.gg does not provide seed revision history.',
-    'Partial candidate pools and incomplete cache coverage are reported explicitly. Small records remain provisional.',
-  ],
-};
-
 const winChance = (rating, opponent) => 1 / (1 + 10 ** ((opponent - rating) / SCALE));
 const folding = (aliases) => personFinder(new Map(Object.entries(aliases)));
 
@@ -255,7 +235,6 @@ export function rankGlobalUpsets(localRows, { players = {}, aliases = {}, guesse
     .sort((a, b) => a.probability - b.probability || a.completedAt - b.completedAt || a.setId.localeCompare(b.setId));
   const everyHistory = [...histories.values()];
   return {
-    schemaVersion: 1, method: METHOD,
     coverage: {
       localSets, candidateSets: candidates.length, excluded,
       historyPlayers: everyHistory.filter((history) => !history.missingPlayerIds.length).length,

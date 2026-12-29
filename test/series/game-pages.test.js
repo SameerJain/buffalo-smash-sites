@@ -1,6 +1,5 @@
 // MNSB's pages for other games, from the folder each game's brackets are saved in
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { SF6_ROSTER } from '../../series/stats/rosters.mjs';
 import { cardIdsOf, cardOf, MNSB, readPage, readSaved, sectionsOf, textOf } from '../helpers/built-pages.js';
@@ -46,10 +45,4 @@ test('every MNSB page reaches every other, and both game pages have the same car
   const without = (list, name) => list.filter((each) => each !== name);
   assert.deepEqual(without(sectionsOf(pageOf('rivals')), 'Wrapped'), without(sectionsOf(pageOf('sf6')), 'Wrapped'));
   for (const id of without(cardIdsOf(pageOf('sf6')), 'wrapped')) assert.ok(cardIdsOf(pageOf('rivals')).includes(id), id);
-});
-
-test('new nights keep Rivals out of the side brackets, but not Rivals II', () => {
-  const { skipGames, extraGames } = JSON.parse(readFileSync('series/series.json', 'utf8'))[SLUG];
-  assert.ok(skipGames.includes('Rivals of Aether') && !skipGames.includes('Rivals of Aether II'));
-  assert.deepEqual(extraGames.find((game) => game.folder === 'rivals'), { id: 24, name: 'Rivals of Aether', folder: 'rivals' });
 });

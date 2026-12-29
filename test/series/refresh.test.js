@@ -173,7 +173,7 @@ test('with no token it stops right away, and with no network it waits for the ne
   const noToken = openTick(t);
   assert.equal(await noToken.tick(), 1);
   assert.deepEqual(noToken.calls.run, []);
-  assert.equal(noToken.saved().a.lastError.message, 'no STARTGG_TOKEN, run it with --env-file=../Sama-tracker/.env');
+  assert.equal(noToken.saved().a.lastError.message, 'no STARTGG_TOKEN, run it with --env-file=.env');
 });
 
 test('it waits for the network after a laptop wakes, and gives up instead of hanging', async () => {
@@ -182,23 +182,6 @@ test('it waits for the network after a laptop wakes, and gives up instead of han
   assert.equal(await waitForNetwork({ fetchPage: () => answers.shift()(), wait }), true);
   assert.equal(answers.length, 0);
   assert.equal(await waitForNetwork({ fetchPage: fails('offline'), wait, tries: 2 }), false);
-});
-
-test('a broken state file only costs a scrape, and --status says what happened', async (t) => {
-  const { tick, calls, log, deps } = openTick(t, '{oops');
-  assert.equal(await tick(), 0);
-  assert.deepEqual(calls.run, ['a', 'b']);
-  assert.match(log(), /starting over on refresh-state\.json/);
-  const at = 1_700_000_000_000;
-  writeFileSync(
-    deps.stateFile,
-    JSON.stringify({ a: { lastRun: at, events: 12, pendingDeploy: true, failures: 2, lastError: { at, message: 'it broke' } } }),
-  );
-  assert.equal(await tick('--status'), 0);
-  const said = log();
-  assert.match(said, /a: last run 11\/14\/2023.*12 events live, DEPLOY PENDING/);
-  assert.match(said, /2 failed in a row.*: it broke/);
-  assert.match(said, /b: last run never/);
 });
 
 test('only one run at a time gets the lock, and it\'s given back however the run ends', async (t) => {

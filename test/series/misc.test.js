@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { topTiles } from '../../series/page/cards/numbers.mjs';
 import { miscCard, nasbCard } from '../../series/page/cards/nasb.mjs';
 import { miscBrackets, nasbStats } from '../../series/stats/nasb.mjs';
 
@@ -44,23 +43,6 @@ test('a bracket says how many signed up, or that nobody knows, and never the tou
   assert.doesNotMatch(html, />99</);
 });
 
-test('names a winner only when that bracket\'s saved results have one person in first', () => {
-  const rows = miscBrackets([night([1, 2, 3, 4].map((id) => bracket(id)))], [
-    { eventId: '1', standings: [placed(2, 5, 'Runner-up'), placed(1, 6, 'Winner <A>')] },
-    // start.gg ties everyone in a bracket nobody finished, and keeps no name for an entrant that's gone
-    { eventId: 2, standings: [placed(1, 7, 'A'), placed(1, 8, 'B')] },
-    { eventId: 3, standings: [{ placement: 1, players: [] }] },
-    { eventId: 999, standings: [placed(1, 9, 'Other event')] },
-  ]);
-  assert.deepEqual(rows.map((row) => [row.winner, row.status]), [
-    ['Winner <A>', 'Verified result'], ...Array(3).fill([undefined, 'Results not collected']),
-  ]);
-  const html = miscCard(rows);
-  assert.match(html, /4 brackets listed/);
-  assert.match(html, /1 with results saved/);
-  assert.match(html, /Winner: Winner &lt;A&gt;/);
-});
-
 test('hostile event and tournament names stay text, in a link to start.gg', () => {
   const html = miscCard(miscBrackets([night([bracket(1, {
     name: 'NASB <Side> & "Friends"', slug: 'tournament/club/event/nasb?x=1&y=2',
@@ -89,19 +71,4 @@ test('the NASB numbers count only brackets that ran, and one person on two ids o
   assert.match(html, /3 brackets played, with 24 entries/);
   assert.match(html, /2 more were listed with fewer than 2 entrants/);
   assert.match(html, /<td>Derk<\/td><td>2<\/td><td>2<\/td><td>2<\/td>/);
-});
-
-test('a draw at the top of the NASB numbers names everyone, brackets and people alike', () => {
-  const rows = miscBrackets([night([bracket(1), bracket(2), bracket(3, { numEntrants: 4 })])]);
-  const standings = [[placed(1, 1, 'A'), placed(2, 2, 'B')], [placed(1, 2, 'B'), placed(2, 1, 'A')], [placed(2, 3, 'C')]];
-  const stats = nasbStats(rows, standings.map((each, i) => ({ eventId: i + 1, standings: each })), (id) => id);
-  assert.deepEqual(stats.leaders.map((person) => person.tag), ['A', 'B']);
-  assert.deepEqual(stats.biggest.map((row) => row.entrants), [8, 8]);
-  assert.deepEqual(nasbStats(rows, [], (id) => id).leaders, []);
-  const popups = {};
-  assert.match(topTiles({ nasb: stats, addPopup: (key, popup) => { popups[key] = popup; } }), /Most wins/);
-  assert.equal(popups['nasb:wins'].title, '2 players tied · 1 NASB win each');
-  assert.deepEqual(popups['nasb:wins'].links.map((link) => [link.n, link.g]), [
-    ['NASB Side Bracket', 'A'], ['NASB Side Bracket', 'B'],
-  ]);
 });

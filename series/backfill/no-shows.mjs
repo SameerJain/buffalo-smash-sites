@@ -1,7 +1,7 @@
 // someone DQed in one bracket may have played another that night whose sets nobody saved, like squad strike, a side bracket
 // or another game, so this asks start.gg about those once each, and the refresh runs it for new nights. it only keeps who
 // played and whether it was a DQ
-// usage: node --env-file=../Sama-tracker/.env series/backfill/no-shows.mjs
+// usage: node --env-file=.env series/backfill/no-shows.mjs
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { DAY, secondsNow } from '../../src/time.js';

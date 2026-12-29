@@ -4,7 +4,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { dstr } from '../../series/stats/dates.mjs';
 import { doublesAttendance } from '../../series/stats/doubles.mjs';
-import { dqOnlyNights, loadDqNights, NO_SHOW_CHECKS } from '../../series/stats/no-shows.mjs';
+import { dqOnlyNights, NO_SHOW_CHECKS } from '../../series/stats/no-shows.mjs';
 import { loadSeriesPlayers } from '../../series/stats/player-data.mjs';
 import { peopleSums, wholeSeries } from '../../series/stats/totals.mjs';
 import { backfillNoShows } from '../../series/backfill/no-shows.mjs';
@@ -77,24 +77,6 @@ const fixture = (t, files) => tempFolder(t, {
   ...files,
 });
 
-test('it looks across every series and at the sets only the checks know about', (t) => {
-  const root = fixture(t, {
-    'research/one/tournaments-events.json': [night(1), night(3)],
-    'research/one/attendance-ultimate.json': [list(1, 1, 2, 3), list(3, 4)],
-    'research/one/chars-by-event.jsonl': [setRow(1, set(3, 1, true), set(3, 2, true)), setRow(3, set(9, 4, true))],
-    'research/two/tournaments-events.json': [night(2)],
-    'research/two/attendance-ultimate.json': [list(2, 2, 3)],
-    'research/two/chars-by-event.jsonl': [setRow(2, set(2, 3))],
-    // 4 played a bracket that night nobody saved the sets of
-    [NO_SHOW_CHECKS]: { checkedEvents: [31], setRows: [{ eventId: 31, tournamentId: 3, sets: [set(4, 9)] }] },
-  });
-  const nights = loadDqNights(root, ['research/one', 'research/two'].map((dir) => path.join(root, dir)));
-  // 1 only got DQed. 2 and 3 only got DQed in this series, and played in the other one on a different night
-  assert.deepEqual([...nights.keys()].sort(), ['1', '2', '3']);
-  for (const person of ['1', '2', '3']) assert.equal(dates(nights, person).length, 1, person);
-  assert.equal(nights.has('4'), false);
-});
-
 test('the checks ask about each unsaved bracket once, and wait on a night that can still change', async (t) => {
   const withEvents = (id, startAt, ...events) => ({ ...night(id, startAt), events });
   const root = fixture(t, {
@@ -164,20 +146,4 @@ test('a DQ-only night is off someone\'s events, and the sums still add up', (t) 
   const players = loadSeriesPlayers(dir, { dqNights: new Map([['1', new Set([buffalo])]]) });
   assert.deepEqual(players.attendance.map((p) => [p.id, p.eventsEntered]).sort(), [['1', 1], ['2', 1], ['3', 2]]);
   assert.equal(loadSeriesPlayers(dir).attendance.find((p) => p.id === '1').eventsEntered, 2);
-});
-
-test('someone kept for playing on another account keeps that night, and only loses the one they got DQed on', (t) => {
-  const root = fixture(t, {
-    'research/one/tournaments-events.json': [night(1), night(2)],
-    'research/one/attendance-ultimate.json': [list(1, 1, 9), list(2, 2, 9)],
-    'research/one/chars-by-event.jsonl': [setRow(1, set(9, 1, true)), setRow(2, set(2, 9))],
-  });
-  const dir = path.join(root, 'research/one');
-  const folded = new Map([['2', '1']]);
-  const dqNights = loadDqNights(root, [dir], folded);
-  const whole = wholeSeries(dir, { folded, dqNights, dayOf: dstr });
-  assert.equal(whole.everyone.find((p) => p.id === '1').events, 1);
-  assert.equal(whole.sums.total, 2);
-  assert.equal(whole.sums.dqOnly, 0);
-  assert.equal(whole.sums.sameAccount, 1);
 });

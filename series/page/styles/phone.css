@@ -129,7 +129,7 @@
   }
 
   .viewtile span {
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .viewtile b {
@@ -178,7 +178,7 @@
   }
 
   .matrix table {
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .matrix th,
@@ -193,6 +193,12 @@
 
   .bar {
     grid-template-columns: minmax(0, min(var(--lw), 38%)) minmax(0, 1fr);
+  }
+
+  /* a long name wraps instead of getting cut off */
+  .bar-l {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .chart-wide {

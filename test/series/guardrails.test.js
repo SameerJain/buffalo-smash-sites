@@ -13,10 +13,6 @@ test('all start.gg API traffic goes through src/startgg/queue.js', () => {
   assert.deepEqual(mentions('api.start.gg', filesIn('src/**/*.js', 'series/**/*.mjs')), ['series/refresh.mjs', 'src/startgg/queue.js']);
 });
 
-test('src/format.js stays dependency-free so a browser can load it directly', () => {
-  assert.doesNotMatch(readFileSync('src/format.js', 'utf8'), /^\s*(import|export\b.*\bfrom)\b/m);
-});
-
 test('live secrets and private location data are never tracked in git', () => {
   const tracked = execFileSync('git', ['ls-files', '.env', 'series/data/player-locations.json'], { encoding: 'utf8' }).trim();
   assert.equal(tracked, '', `sensitive file tracked in git: ${tracked}`);

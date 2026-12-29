@@ -7,7 +7,7 @@ setRequestGap(900);
 
 // a clear error instead of start.gg's 401 when the token isn't loaded
 function needToken() {
-  if (!process.env.STARTGG_TOKEN) throw new Error('missing STARTGG_TOKEN, run it with --env-file=../Sama-tracker/.env');
+  if (!process.env.STARTGG_TOKEN) throw new Error('missing STARTGG_TOKEN, run it with --env-file=.env');
 }
 
 async function ask(text, variables) {

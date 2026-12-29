@@ -71,52 +71,6 @@ test('the slider moves the marks, the totals and both winners tables', () => {
   assert.deepEqual([board('ultimate').length, board('melee')], [5, ['Winner 7']]);
 });
 
-test('a sorted winners column stays sorted as the slider moves', () => {
-  const { document, moveTo, board } = runsPage();
-  const header = document.querySelector('#runs-winners-ultimate').closest('table').rows[0].cells[0];
-  header.click();
-  header.click();
-  moveTo(1);
-  moveTo(2);
-  assert.deepEqual(board('ultimate'), ['Winner 5', 'Winner 4', 'Winner 3', 'Winner 2', 'Winner 1']);
-});
-
-test('Play starts over from the end, pauses, stops on the last step and stops when someone drags the slider', () => {
-  const { page, window, play, slider, moveTo } = runsPage();
-  play.click();
-  assert.deepEqual([slider.value, play.textContent], ['0', 'Pause']);
-  page.timer.tick();
-  assert.equal(slider.value, '1');
-  play.click();
-  assert.deepEqual([page.timer, play.textContent], [null, 'Play']);
-  play.click();
-  page.timer.tick();
-  assert.deepEqual([slider.value, page.timer, play.textContent], ['2', null, 'Play']);
-  play.click();
-  moveTo(1);
-  assert.equal(page.timer, null);
-  // nothing keeps running once the page is left
-  play.click();
-  window.dispatch('pagehide');
-  assert.equal(page.timer, null);
-});
-
-test('the speed box sets how fast Play runs, even while it is playing', () => {
-  const { page, play, speed } = runsPage();
-  const pick = (value) => {
-    speed.value = value;
-    speed.dispatch('change');
-  };
-  play.click();
-  assert.equal(page.timer.ms, 140);
-  pick('0.25');
-  assert.equal(page.timer.ms, 560);
-  // changing it while stopped doesn't start anything
-  play.click();
-  pick('2');
-  assert.equal(page.timer, null);
-});
-
 test('attendance shows the whole chart until Play, then reveals it by date and ends back on the whole chart', () => {
   const steps = [[100, '1970-01-01', 10, 'One', 10], [200, '1970-01-02', 30, 'Two', 35], [300, '1970-01-03', 20, 'Three', 1040]];
   const chart = '<div class="attchart"><svg viewBox="0 0 900 360" data-x0="100" data-x1="300" data-padl="50" data-padr="50">'

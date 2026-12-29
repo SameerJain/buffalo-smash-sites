@@ -152,7 +152,7 @@ export async function main(args, deps = {}) {
   const isDue = plans.some((plan) => plan.due);
   if (isDue && !deployOnly && !dryRun) {
     if (!process.env.STARTGG_TOKEN) {
-      state.failed(plans[0].slug, new Error('no STARTGG_TOKEN, run it with --env-file=../Sama-tracker/.env'));
+      state.failed(plans[0].slug, new Error('no STARTGG_TOKEN, run it with --env-file=.env'));
       return 1;
     }
     if (!await network()) {

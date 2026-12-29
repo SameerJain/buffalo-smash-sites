@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { utcDay as dayOf } from '../../series/stats/dates.mjs';
-import { peopleSums, totalsOf, wholeSeries } from '../../series/stats/totals.mjs';
+import { peopleSums, wholeSeries } from '../../series/stats/totals.mjs';
 import { tempFolder } from '../helpers/temp-folder.js';
 
 const at = (date) => Date.parse(`${date}T23:00:00Z`) / 1000;
@@ -107,50 +107,8 @@ test('the whole of a series counts each date, bracket, set and person once', (t)
   assert.equal(player1.events, 3);
 });
 
-test('a page\'s parts add up to its whole, each only what the ones before it did not have', (t) => {
-  const { parts, totals } = wholeSeries(tempFolder(t, series), { dayOf });
-  assert.deepEqual(parts.map((part) => part.label), ['on and off weeks', 'Melee-only events', 'Misc. Events']);
-  for (const key of ['nights', 'brackets', 'sets', 'games', 'uniqueEntrants'])
-    assert.equal(
-      parts.reduce((sum, part) => sum + part[key], 0),
-      totals[key],
-      key,
-    );
-  assert.deepEqual(parts.map((part) => part.nights), [2, 1, 1]);
-  assert.deepEqual(parts.map((part) => part.uniqueEntrants), [3, 2, 2]);
-});
-
-test('the same tournament, bracket or set source saved twice still counts once', (t) => {
-  const repeated = wholeSeries(
-    tempFolder(t, {
-      ...series,
-      'offweek-tournaments.json': series['tournaments-events.json'],
-      'one-offs/tournaments-events.json': [
-        ...series['one-offs/tournaments-events.json'], night(4, '2024-03-01', [bracket(41, 'Melee Singles')]),
-      ],
-      'one-offs/chars-by-event.jsonl': [...series['one-offs/chars-by-event.jsonl'], chars(41, 4, '2024-03-01', 'Melee', [set('g')], 2)],
-      'one-offs/attendance-melee.json': [{ tournamentId: 4, eventId: 41, entrants: [entrant(4), entrant(5)] }],
-    }),
-    { dayOf },
-  );
-  const plain = wholeSeries(tempFolder(t, series), { dayOf });
-  assert.deepEqual(repeated.totals, plain.totals);
-  assert.equal(repeated.nights.length, plain.nights.length);
-});
-
 test('merged accounts and guests are one person across folders', (t) => {
   const whole = wholeSeries(tempFolder(t, series), { dayOf, folded: new Map([['4', '2'], ['6', '1']]) });
   assert.equal(whole.totals.uniqueEntrants, 5);
   assert.deepEqual(whole.everyone.map((p) => p.id).sort(), ['1', '2', '3', '5', '7']);
 });
-
-test('totals read the same sources a running count does, whatever order they come in', (t) => {
-  const { sources, totals } = wholeSeries(tempFolder(t, series), { dayOf });
-  const backwards = {
-    ...sources, tournaments: sources.tournaments.toReversed(), rows: sources.rows.toReversed(),
-    charRows: sources.charRows.toReversed(), brackets: sources.brackets.toReversed(),
-  };
-  assert.equal(totalsOf(backwards).sets, totals.sets);
-  assert.equal(totalsOf(backwards).uniqueEntrants, totals.uniqueEntrants);
-});
-

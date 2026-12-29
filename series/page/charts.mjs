@@ -5,25 +5,7 @@ import { HIT, dot, newYears, plotArea, px, svgTag } from './svg.mjs';
 
 const BAR_COLOR = '#4c78a8';
 
-// horizontal bars for the images/ files. items are { label, value, color, shown }, with shown the text for a value that
-// isn't just its number
-export function hbars(items, { labelW = 170 } = {}) {
-  const [width, barHeight, gap] = [640, 20, 7];
-  const height = items.length * (barHeight + gap) + 14;
-  const max = Math.max(...items.map((item) => item.value));
-  const bars = items.map(({ label, value, color = BAR_COLOR, shown = value }, i) => {
-    const y = 8 + i * (barHeight + gap);
-    const length = Math.max(2, (value / max) * (width - labelW - 70));
-    return `<g class="hbar" data-v="${value}"><text x="0" y="${y + barHeight - 5}">${esc(label)}</text>`
-      + `<rect x="${labelW}" y="${y}" width="${length}" height="${barHeight}" rx="2" fill="${color}"`
-      + ` data-x="${esc(label)}" data-y="${esc(shown)}" class="clickable" style="cursor:pointer">`
-      + `<title>${esc(label)} — ${esc(shown)}</title></rect>`
-      + `<text x="${labelW + length + 6}" y="${y + barHeight - 5}" fill="#222">${esc(shown)}</text></g>`;
-  });
-  return `${svgTag(width, height, 12)}>${bars.join('')}</svg>`;
-}
-
-// the bars a page shows: html rows, so a phone cuts a long label short instead of shrinking the whole chart. an item's
+// the bars a page shows: html rows, so a phone wraps a long label instead of shrinking the whole chart. an item's
 // key is the popup it opens, and its icon goes after the label. valueW is the room in em left for the value.
 // the look and the touch target are separate spans: .bar-f is the fill, and .bar-h an invisible overlay over it that
 // never gets smaller than a finger, so a 1-person sliver can still be pressed. --w is the width both go by

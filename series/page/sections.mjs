@@ -9,7 +9,7 @@ import { consistencyCard, rivalriesCard, upsetsCard } from './cards/competition.
 import { mapCard, venuesCard } from './cards/places.mjs';
 import { runsCard } from './cards/runs.mjs';
 import { winnersCard } from './cards/winners.mjs';
-import { archiveCard } from './cards/wrapped.mjs';
+import { archiveCard, SCHOOL_YEAR, YEAR } from './cards/wrapped.mjs';
 import { nasbCard, miscCard } from './cards/nasb.mjs';
 import { card } from './page.mjs';
 
@@ -30,7 +30,8 @@ const SECTIONS = [
   ['Competition', [rivalriesCard, consistencyCard, upsetsCard, doublesSection, meleeCard, redemptionCard, sidesCard]],
   ['Community', [attendedCard, bothSeriesCard]],
   ['Full List', [allEventsCard]],
-  ['Wrapped', [archiveCard], { seasonal: true }],
+  ['Wrapped', [archiveCard(YEAR)], { seasonal: YEAR }],
+  ['Academic Year Wrapped', [archiveCard(SCHOOL_YEAR)], { seasonal: SCHOOL_YEAR }],
   ['About', [aboutCard]],
 ];
 // the one-offs page stays short: 8 casual tournaments carry no rates, trends, winner rankings or character stats worth

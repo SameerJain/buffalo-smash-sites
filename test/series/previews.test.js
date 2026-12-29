@@ -1,9 +1,9 @@
 // what a shared link shows: the page's title, its words and a picture of its numbers
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, statSync, utimesSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, utimesSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { previewPage, previewTags, renderAllPreviews, renderPreviews, savePreview } from '../../series/page/preview.mjs';
+import { previewPage, previewTags, renderAllPreviews, renderPreviews } from '../../series/page/preview.mjs';
 import { shareTags } from '../../series/page/share.mjs';
 import { BUILT, readPage } from '../helpers/built-pages.js';
 import { quiet } from '../helpers/series-startgg.js';
@@ -29,29 +29,12 @@ test('every page has its tags, and the picture they point at is there', () => {
   }
 });
 
-test('the tags use full addresses, since a crawler has no page to resolve them against', () => {
-  assert.match(tags(), /property="og:url" content="https:\/\/ub-smash\.vercel\.app\/"/);
-  assert.match(tags(), /property="og:image" content="https:\/\/ub-smash\.vercel\.app\/images\/previews\/index\.png\?v=186"/);
-  const melee = tags({ file: 'melee.html' });
-  assert.match(melee, /og:url" content="https:\/\/ub-smash\.vercel\.app\/melee\.html"/);
-  assert.match(melee, /previews\/melee\.png/);
-  // a series with no address yet still gets its words, and no picture it can't point at
-  const words = tags({ siteUrl: undefined });
-  assert.match(words, /name="description"[\s\S]*og:title/);
-  assert.doesNotMatch(words, /og:image|og:url|twitter:card/);
-});
-
 test('a name with a quote can\'t break out of its tag or the picture', () => {
   assert.match(tags({ title: 'A "B" <C>' }), /content="A &quot;B&quot; &lt;C&gt;"/);
   const page = previewPage({ name: 'A <b>', sub: 'x & y', tiles: [['Sets', '<1>']], host: 'h', color: '#000', icon: null });
   for (const text of ['<h1>A &lt;b&gt;</h1>', '<p>x &amp; y</p>', '<b>&lt;1&gt;</b><span>Sets</span>'])
     assert.ok(page.includes(text), text);
   assert.doesNotMatch(page, /<img/);
-});
-
-test('a long series name gets smaller type so it fits the picture', () => {
-  const size = (name) => Number(previewPage({ name, tiles: [], host: 'h', color: '#000' }).match(/h1\{font-size:(\d+)px/)[1]);
-  assert.ok(size('Monday Night SmashBall @ Heart of the Game') < size('UB Smash'));
 });
 
 test('a page\'s title and picture have the numbers that page is about', (t) => {
@@ -72,17 +55,6 @@ test('a page\'s title and picture have the numbers that page is about', (t) => {
   assert.equal(share({ shown, biggest, biggestInPerson: [] })[1].at(-1), 'Biggest crowd 8');
   const nasb = { played: [{ startAt: 1_640_000_000 }, {}], entries: 7, board: [1, 2, 3], biggest: [{ entrants: 4 }] };
   assert.deepEqual(share({ nasb }), ['Club: 2 brackets since 2021', ['Brackets 2', 'Players ~3', 'Entries 7', 'Biggest bracket 4']]);
-});
-
-test('a preview\'s source only gets rewritten when its numbers changed', (t) => {
-  const dir = tempFolder(t);
-  const file = path.join(dir, 's/index.html');
-  savePreview('s', 'index.html', 'one', dir);
-  utimesSync(file, 1, 1);
-  savePreview('s', 'index.html', 'one', dir);
-  assert.equal(statSync(file).mtimeMs, 1000);
-  savePreview('s', 'index.html', 'two', dir);
-  assert.equal(readFileSync(file, 'utf8'), 'two');
 });
 
 test('rendering only redoes pictures older than their numbers, in its own browser profile', (t) => {

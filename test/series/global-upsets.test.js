@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
-import { rmSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { collectLocalCandidates, rankGlobalUpsets } from '../../series/stats/global-upsets.mjs';
 import { upsetTable } from '../../series/page/cards/upsets.mjs';
-import { loadLocalRows, makePlan } from '../../series/backfill/upset-plan.mjs';
-import { fetchPlayerHistory, outputsOf, parseArgs } from '../../series/backfill/upsets.mjs';
+import { fetchPlayerHistory, playersLeft, run } from '../../series/backfill/upsets.mjs';
+import { setRequestGap } from '../../src/startgg/queue.js';
+import { quiet } from '../helpers/series-startgg.js';
 import { tempFolder } from '../helpers/temp-folder.js';
 
 let sequence = 0;
@@ -162,35 +163,6 @@ test('game matching, doubles, DQs and unplayed sets do not change strength', () 
   assert.deepEqual(result.winner.record, clean.winner.record);
 });
 
-test('game ids are canonical and a Melee event name overrides a mistaken Ultimate tag', () => {
-  const { before, target, rows } = fixture();
-  const labelVariant = before.map((set) => ({
-    ...set, event: { ...set.event, videogame: { id: 1386, displayName: 'Super Smash Bros. Ultimate' } },
-  }));
-  const mistagged = played(1, 2, 150);
-  mistagged.event.name = 'Melee Singles';
-  const report = rankGlobalUpsets(rows, {
-    players: { 1: cached([...labelVariant, mistagged, target]), 2: cached([...labelVariant, target]) },
-  });
-  assert.equal(report.top[0].winner.record.total, 8);
-  assert.equal(report.top[0].h2h.total, 8);
-});
-
-test('opponent quality matters with equal records against different opponents', () => {
-  const strong = Array.from({ length: 12 }, (_, i) => played(3, 4, 50 + i));
-  const prior = Array.from({ length: 8 }, (_, i) => [
-    played(i % 2 ? 4 : 1, i % 2 ? 1 : 4, 100 + i),
-    played(i % 2 ? 3 : 2, i % 2 ? 2 : 3, 100 + i),
-  ]).flat();
-  const target = played(1, 2, 200);
-  const report = rankGlobalUpsets([local(target)], {
-    players: { 1: cached([...prior, target]), 2: cached([...prior, target]), 3: cached(strong) },
-  });
-  assert.equal(report.top.length, 1);
-  assert.deepEqual(report.top[0].winner.record, report.top[0].loser.record);
-  assert.ok(report.top[0].winner.rating < report.top[0].loser.rating);
-});
-
 test('same-account ids fold histories and H2H without counting duplicate sets', () => {
   const { before, target, rows } = fixture();
   const aliases = { 11: '1' };
@@ -215,44 +187,6 @@ test('favorites winning are not called upsets', () => {
   assert.equal(report.coverage.evaluated, 1);
 });
 
-test('missing history and completion times are counted, never fabricated from the night date', () => {
-  const { rows } = fixture();
-  const missing = rankGlobalUpsets(rows, {});
-  assert.equal(missing.top.length, 0);
-  assert.equal(missing.coverage.skipped.missingHistory, 1);
-  const undated = rankGlobalUpsets(rows, { players: { 1: cached([played(2, 1, 100)]), 2: cached([played(2, 1, 100)]) } });
-  assert.equal(undated.coverage.skipped.missingCompletionTime, 1);
-  assert.equal(undated.top.length, 0);
-});
-
-test('first appearances and incomplete paging do not manufacture an upset', () => {
-  const { target, rows, histories } = fixture();
-  assert.equal(rankGlobalUpsets(rows, { players: { 1: cached([target]), 2: cached([target]) } }).coverage.skipped.noPriorHistory, 1);
-  histories.players[1].complete = false;
-  assert.equal(rankGlobalUpsets(rows, histories).coverage.skipped.incompleteHistory, 1);
-});
-
-test('bot diagnostics use pre-set common opponents and seeds, never target seeds', () => {
-  const { before, target, rows } = fixture();
-  const shared = [played(3, 1, 150), played(2, 3, 151)];
-  shared[0].event.slug = shared[1].event.slug = 'tournament/shared/event/singles';
-  shared[0].sides[1].seed = 12;
-  shared[0].sides[0].seed = 8;
-  shared[1].sides[0].seed = 2;
-  shared[1].sides[1].seed = 8;
-  target.sides[0].seed = 1;
-  target.sides[1].seed = 128;
-  const report = rankGlobalUpsets(rows, {
-    players: { 1: cached([...before, ...shared, target]), 2: cached([...before, ...shared, target]) },
-  });
-  const diagnostic = report.top[0].botPrediction;
-  assert.equal(diagnostic.commonOpponents.total, 1);
-  assert.equal(diagnostic.commonOpponents.worse, 1);
-  assert.equal(diagnostic.seeding.sharedBrackets, 1);
-  assert.ok(Math.abs(diagnostic.seeding.ratio - 1 / 6) < 1e-12);
-  assert.ok(diagnostic.factors.some((factor) => factor.key === 'common' && factor.share > 0));
-});
-
 test('conflicting timestamps or outcomes are excluded instead of choosing a convenient snapshot', () => {
   const { before, target, rows } = fixture();
   const changed = { ...target, completedAt: 99 };
@@ -260,17 +194,6 @@ test('conflicting timestamps or outcomes are excluded instead of choosing a conv
   assert.equal(report.top.length, 0);
   assert.equal(report.coverage.skipped.conflictingTarget, 1);
   assert.deepEqual(report.coverage.conflictingSetIds, [target.id]);
-});
-
-test('the pool the list picks from is sorted by lowest winner probability, independent of input order', () => {
-  const history = Array.from({ length: 75 }, (_, i) => played(2, 1, 100 + i * 2));
-  const targets = Array.from({ length: 70 }, (_, i) => played(1, 2, 101 + i * 2));
-  const histories = { players: { 1: cached([...history, ...targets]), 2: cached([...history, ...targets]) } };
-  const rows = targets.map((set) => local(set));
-  const result = rankGlobalUpsets(rows, histories);
-  assert.equal(result.top.length, 60);
-  assert.deepEqual(result.top, rankGlobalUpsets(rows.toReversed(), histories).top);
-  assert.ok(result.top.every((set, i) => i === 0 || set.probability >= result.top[i - 1].probability));
 });
 
 test('local candidate collection folds ids and excludes DQs, teams and duplicates', () => {
@@ -290,127 +213,39 @@ test('local candidate collection folds ids and excludes DQs, teams and duplicate
   assert.equal(result.excluded.invalid, 2);
 });
 
-test('bounded candidate samples retain remaining candidate and player jobs', () => {
-  const rows = [local(played(1, 2, 200)), local(played(1, 2, 201)), local(played(3, 4, 202))];
-  const plan = makePlan(rows, {}, { candidates: 1 });
-  assert.equal(plan.selectedSetIds.length, 1);
-  assert.equal(plan.remainingSetIds.length, 2);
-  assert.equal(plan.allPlayerIds.length, 4);
-  assert.equal(plan.pendingPlayerIds.length, 2);
-  assert.equal(plan.remainingPlayerIds.length, 2);
-  assert.equal(plan.sample, true);
-  assert.match(plan.selection, /appearances/i);
-});
-
-test('cost estimates disclose unknown global pages and reuse completed player caches', () => {
-  const rows = [local(played(1, 2, 200))];
-  const cache = { players: { 1: cached([]), 2: { complete: false, totalPages: 6, pagesFetched: [1, 2], sets: [] } } };
-  const plan = makePlan(rows, cache);
-  assert.deepEqual(plan.pendingPlayerIds, ['2']);
-  assert.equal(plan.cost.knownRemainingPages, 4);
-  assert.equal(plan.cost.unknownPlayerHistories, 0);
-  assert.equal(makePlan(rows, {}).cost.unknownPlayerHistories, 2);
-  assert.equal(makePlan(rows, {}).cost.minimumRequests, 2);
-});
-
-test('local page workload does not charge every guest alias for the canonical history', () => {
-  const rows = Array.from({ length: 50 }, (_, i) => local(played(1, 2, 200 + i)));
-  const plan = makePlan(rows, { aliases: { 11: '1', 12: '1' } });
-  assert.equal(plan.cost.minimumRequests, 4);
-  assert.equal(plan.cost.localSetPageFloor, 6);
-});
-
-test('paging follows totalPages past short and empty pages and resumes after a failed page', async () => {
-  const cache = { players: {} };
-  const checkpoints = [];
-  let failed = false;
-  const page = async (id, n) => {
-    if (n === 3 && !failed) { failed = true; throw new Error('interrupted'); }
-    return { totalPages: 4, sets: n === 2 ? [] : [played(2, 1, 100 + n, { id: `page${n}` })] };
+test('a history follows its page count past an empty page, and picks up where a failed one stopped', async () => {
+  const players = {};
+  const asked = [];
+  let isDown = true, saves = 0;
+  const fetchPage = async (id, page) => {
+    asked.push(page);
+    if (page === 3 && isDown) throw new Error('interrupted');
+    return { totalPages: 4, sets: page === 2 ? [] : [played(2, 1, 100 + page)] };
   };
-  const save = async () => checkpoints.push(structuredClone(cache));
-  await assert.rejects(fetchPlayerHistory('1', cache, { fetchPage: page, checkpoint: save }), /interrupted/);
-  assert.deepEqual(cache.players[1].pagesFetched, [1, 2]);
-  assert.equal(cache.players[1].complete, false);
-  const calls = [];
-  await fetchPlayerHistory('1', cache, { fetchPage: async (id, n) => { calls.push(n); return page(id, n); }, checkpoint: save });
-  assert.deepEqual(calls, [3, 4]);
-  assert.equal(cache.players[1].complete, true);
-  assert.equal(cache.players[1].sets.length, 3);
-  assert.ok(checkpoints.length >= 4);
+  const save = () => { saves++; };
+  await assert.rejects(fetchPlayerHistory('1', players, { fetchPage, save }), /interrupted/);
+  assert.deepEqual([players[1].pagesFetched, players[1].complete, saves], [[1, 2], false, 2]);
+  isDown = false;
+  await fetchPlayerHistory('1', players, { fetchPage, save });
+  assert.deepEqual(asked, [1, 2, 3, 3, 4]);
+  assert.deepEqual([players[1].sets.length, players[1].complete, saves], [3, true, 4]);
+  await assert.rejects(fetchPlayerHistory('2', players, { fetchPage: async () => ({}) }), /no history for 2/);
 });
 
-test('explicit page discovery learns request cost without mistaking page one for complete history', async () => {
-  const cache = { players: {} };
-  const calls = [];
-  const fetchPage = async (id, page) => { calls.push(page); return { totalPages: 3, sets: [] }; };
-  await fetchPlayerHistory('1', cache, { fetchPage, discoverOnly: true });
-  assert.deepEqual(calls, [1]);
-  assert.equal(cache.players[1].complete, false);
-  assert.equal(cache.players[1].totalPages, 3);
-  await fetchPlayerHistory('1', cache, { fetchPage });
-  assert.deepEqual(calls, [1, 2, 3]);
-  assert.equal(cache.players[1].complete, true);
-});
-
-test('CLI defaults to all candidates and players, validates bounds, and estimates without a fetch flag', () => {
-  const options = parseArgs([]);
-  assert.equal(options.game, 'Ultimate');
-  assert.equal(options.players, Infinity);
-  assert.equal(options.candidates, Infinity);
-  assert.equal(options.fetch, false);
-  assert.equal(parseArgs(['--players', '5', '--candidates', '50']).players, 5);
-  assert.equal(parseArgs(['--probe']).probe, true);
-  assert.equal(parseArgs(['--game', 'melee']).game, 'Melee');
-  assert.throws(() => parseArgs(['--game', 'brawl']));
-  for (const args of [['--players', '0'], ['--candidates', '-1'], ['--players'], ['--unknown']]) {
-    assert.throws(() => parseArgs(args));
-  }
-});
-
-test('the game defaults to Ultimate and --game takes only the games the pages have', () => {
-  assert.equal(parseArgs([]).game, 'Ultimate');
-  assert.equal(parseArgs(['--game', 'melee', '--fetch']).game, 'Melee');
-  assert.equal(parseArgs(['--game', 'Ultimate']).game, 'Ultimate');
-  for (const args of [['--game'], ['--game', 'nasb']]) assert.throws(() => parseArgs(args), /ultimate or melee/);
-});
-
-test('melee selection reads the rows the melee pages rank, and ultimate selection stays as it was', (t) => {
-  const row = (eventId, game, extra) => ({ eventId, game, eventName: `${game} Singles`, games: [], sets: [], ...extra });
-  const dir = tempFolder(t, {
-    'chars-by-event.jsonl': [
-      row(1, 'Melee'), row(2, 'Ultimate'), row(3, 'Melee', { eventName: 'Melee Doubles' }), row(4, 'Melee', { games: undefined }),
-    ],
-    'melee/chars-by-event.jsonl': [row(5, 'Melee')],
-    'pre-rebrand/chars-by-event.jsonl': [row(6, 'Melee'), row(7, 'Ultimate')],
-    'one-offs/chars-by-event.jsonl': [row(8, 'Melee'), row(9, 'Ultimate')],
-    'offweek-chars-by-event.jsonl': [row(10, 'Melee'), row(11, 'Ultimate')],
+test('the players still to get are the busiest first, with every account of a merged one and no guests', async (t) => {
+  t.after(() => setRequestGap(0));
+  quiet(t);
+  const rows = [local(played(1, 99, 200)), local(played(1, 3, 201)), local(played(3, 1, 202))];
+  const people = { folded: new Map([['99', '2'], ['11', '2']]), guessed: new Map([['99', 'P99']]) };
+  assert.deepEqual(playersLeft(rows, { 3: { complete: true } }, people), ['1', '2', '11']);
+  const root = tempFolder(t, {
+    'series/series.json': { s: { researchDir: 'notes' } }, 'series/player-aliases.json': {}, 'notes/chars-by-event.jsonl': rows,
+    'series/data/global-player-history.json': { players: {} },
   });
-  const ids = (rows) => rows.map((r) => r.eventId).sort((a, b) => a - b);
-  assert.deepEqual(ids(loadLocalRows(dir, 'Melee')), [1, 5]);
-  assert.deepEqual(ids(loadLocalRows(dir)), [2, 7, 11]);
-  // a series with no melee folder just has its own file's melee
-  rmSync(path.join(dir, 'melee'), { recursive: true });
-  assert.deepEqual(ids(loadLocalRows(dir, 'Melee')), [1]);
-});
-
-test('melee plans wait on the account a guest joined, not on the guest', () => {
-  const rows = [local(played(1, 99, 200), { game: 'Melee' })];
-  const cache = { aliases: { 99: '2', 11: '2' }, guessed: ['99'] };
-  const plan = makePlan(rows, cache, { game: 'Melee' });
-  // 2 never played melee under its own id, and 11 is a certain merge of it, which the list does wait on
-  assert.deepEqual([...plan.allPlayerIds].sort(), ['1', '11', '2']);
-  assert.deepEqual([...plan.pendingPlayerIds].sort(), ['1', '11', '2']);
-  assert.match(plan.selection, /non-DQ Melee singles/);
-  assert.match(makePlan(rows, cache).selection, /non-DQ Ultimate singles/);
-});
-
-test('a melee run keeps its own job and report, so ultimate\'s are never written over', () => {
-  assert.deepEqual(outputsOf('some-series'), { job: 'some-series', report: 'global-upsets.json' });
-  assert.deepEqual(outputsOf('some-series', 'Ultimate'), outputsOf('some-series'));
-  const melee = outputsOf('some-series', 'Melee');
-  assert.notEqual(melee.job, 'some-series');
-  assert.notEqual(melee.report, 'global-upsets.json');
+  await run(['1'], root, async () => ({ totalPages: 1, sets: [] }));
+  const saved = JSON.parse(readFileSync(path.join(root, 'series/data/global-player-history.json'), 'utf8'));
+  assert.deepEqual(Object.keys(saved.players), ['1']);
+  await assert.rejects(run(['none'], root), /usage/);
 });
 
 test('melee upsets reach the melee list, from melee history only, and not the ultimate one', () => {

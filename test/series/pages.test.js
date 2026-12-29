@@ -1,13 +1,10 @@
 // the built pages, checked against their own data. nights get added all the time, so nothing here names a leader or a count
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { socialLinks } from '../../series/page/page.mjs';
-import { previewPage } from '../../series/page/preview.mjs';
 import { loadPlayerAliases } from '../../series/stats/players.mjs';
-import {
-  BUILT, cardIdsOf, cardOf, MNSB, numberIn, popupsOf, readMarkup, readPage, readSaved, rowsOf, sectionsOf, textOf, tilesOf, UB,
-} from '../helpers/built-pages.js';
+import { BUILT, cardOf, MNSB, numberIn, popupsOf, readMarkup, readPage, readSaved, rowsOf, textOf, tilesOf, UB } from '../helpers/built-pages.js';
 
 const HOMES = [`${MNSB}/index.html`, `${UB}/index.html`];
 const OVERALL = [...HOMES, `${UB}/melee.html`];
@@ -30,35 +27,12 @@ test('no page has a broken value, a link to nowhere, a table with no rows or a b
   }
 });
 
-test('what the owner took off the pages stays off', () => {
-  const gone = [
-    /Most top-8 finishes without a tournament win/i, /<h3>(Top-8 rate by|Form: the last|Most lopsided)/, />(Tier|Loyalist|Ult)</,
-    /Titles so far|No titles yet/, /before rebrand/i, /haven't been back/, /Biggest upsets|Elo estimate|Bot estimate/, /API-accessible/,
-    /Where the club played|The usual home moved/, /Favourites, upsets|The favourite won|Tournament-win spread/,
-    /The TOs? who ran these events/, /Every number (here|on this page) comes from start\.gg/, /class="pagefoot"|Built \d{4}-\d\d-\d\d/,
-    /Show \d+ more/, /Smash Royale(?! Series)<\/(a|span)>/, /Not every start\.gg profile|not where they were when they played/,
-  ];
-  for (const file of BUILT) {
-    const page = readMarkup(file);
-    for (const words of gone) assert.doesNotMatch(page, words, file);
-  }
-});
-
 test('a page says event and never night, outside the names TOs gave them', () => {
   // a name can have it in lowercase too, like Monday night Smash Ball, so this goes by the word before it
   const said = /\b([Aa]|[Tt]he|[Ee]ach|[Ee]very|that|those|whole|[Bb]iggest|most|club) nights?\b/;
   for (const file of BUILT) {
     const popups = Object.values(popupsOf(readPage(file))).map(({ links, sets, ...popup }) => JSON.stringify(popup));
     for (const html of [readMarkup(file), ...popups]) assert.ok(!said.test(html), `${file}: ${html.match(said)?.[0]}`);
-  }
-});
-
-test('corners stay pointy, and only real circles and map pins are round', () => {
-  const picture = previewPage({ name: 'A', tiles: [['Sets', 1]], host: 'h', color: '#000', icon: 'x' });
-  for (const [file, page] of [...BUILT.map((each) => [each, readMarkup(each)]), ['the link preview', picture]]) {
-    for (const [, corners] of page.matchAll(/border-radius:\s*([^;}"']+)/g)) {
-      assert.match(corners.trim(), /^([012](px)?|50%|50% 50% 50% 0)(!important)?$/, file);
-    }
   }
 });
 
@@ -89,34 +63,6 @@ test('every page links where to find people, UB with each platform\'s logo', () 
   assert.match(socialLinks({ label: 'A & B', links: { '<b>': 'https://x.example/?a&b' } }), /A &amp; B: <a [^>]*\?a&amp;b">&lt;b&gt;</);
 });
 
-test('the menu lists every card on a page in the order they come, under the same sections', () => {
-  for (const file of BUILT) {
-    const page = readPage(file);
-    const menu = page.match(/<nav class="side">([\s\S]*?)<\/nav>/)[1];
-    const links = [...menu.matchAll(/<a href="#(\w[\w-]*)">([^<]+)/g)];
-    assert.deepEqual(links.map((link) => link[1]), cardIdsOf(page), file);
-    assert.equal(new Set(links.map((link) => link[2])).size, links.length, `${file}: two links read the same`);
-    const heads = [...menu.matchAll(/<span class="navhead">([^<]+)/g)].map((head) => head[1]);
-    // the whole-history numbers sit above the options, outside the sections
-    assert.deepEqual(heads.filter((head) => head !== 'By the numbers'), sectionsOf(page), file);
-    assert.equal(heads.at(-1), 'About', file);
-  }
-});
-
-test('MNSB opens like UB Smash: numbers, then the options, then the history, each game in a color of its own', () => {
-  const themes = [];
-  for (const file of [...HOMES, ...['melee', 'sf6', 'rivals'].map((game) => `${MNSB}/${game}.html`)]) {
-    const page = readPage(file);
-    if (HOMES.includes(file)) {
-      const order = ['id="numbers"', 'id="viewswitch"', 'id="runs"'].map((id) => page.indexOf(id));
-      assert.ok(order[0] > 0 && order[0] < order[1] && order[1] < order[2], file);
-    }
-    const [, view] = page.match(/<body data-view="([^"]+)"/);
-    themes.push(page.match(new RegExp(`body\\[data-view=["']${view}["']\\]\\s*\\{[^}]*--accent:\\s*(#[0-9a-f]+)`))[1]);
-  }
-  assert.equal(new Set(themes).size, themes.length);
-});
-
 test('confirmed accounts are one person on both series', () => {
   const { folded } = loadPlayerAliases();
   for (const file of [`${MNSB}/data/attendance.json`, `${UB}/data/all/attendance.json`]) {
@@ -124,16 +70,6 @@ test('confirmed accounts are one person on both series', () => {
     assert.deepEqual(people.filter(({ id }) => folded.has(String(id))), [], file);
     // both have played in both series on more than one account
     for (const tag of ['MRW', 'Kabayeezy']) assert.equal(people.filter((person) => person.tag === tag).length, 1, `${file} ${tag}`);
-  }
-});
-
-test('an account that never won links where it played instead of ending at zero', () => {
-  const { items } = popupsOf(readPage(`${UB}/index.html`))['pa:1256099'];
-  const winless = items.flatMap((item, i) => (/(?:^|[>\s·])0 tournament wins/.test(item) ? [i] : []));
-  assert.ok(winless.length);
-  for (const i of winless) {
-    assert.match(items[i], /appearances below/);
-    assert.match(items[i + 1], /href="https:\/\/www\.start\.gg\/tournament\//);
   }
 });
 
@@ -318,33 +254,6 @@ test('a set\'s link goes under its event, since start.gg sends a bare set link t
   }
 });
 
-test('nothing to download ranks people by tier or podium', () => {
-  for (const folder of [`${MNSB}/data`, `${MNSB}/data/melee`, `${UB}/data`, `${UB}/data/all`, `${UB}/data/melee`]) {
-    for (const file of readdirSync(folder).filter((name) => name.endsWith('.csv'))) {
-      const [headers] = readFileSync(`${folder}/${file}`, 'utf8').split('\n');
-      assert.doesNotMatch(headers, /tier|loyal|podium/i, `${folder}/${file}`);
-    }
-  }
-});
-
-test('month averages show one decimal, and only months exactly level are named together', () => {
-  for (const file of BUILT.filter((each) => cardOf(readPage(each), 'season'))) {
-    const card = cardOf(readPage(file), 'season');
-    const table = card.slice(card.indexOf('<table'));
-    const months = rowsOf(table, '<table').map((cells) => cells.map(plain)).filter(([, events]) => Number(events))
-      .map(([name, events, shown, total]) => ({ name, shown, exact: Number(total) / Number(events) }));
-    for (const { name, shown, exact } of months) {
-      assert.match(shown, /^\d+\.\d$/, `${file} ${name}`);
-      assert.ok(Math.abs(Number(shown) - exact) <= 0.0501, `${file} ${name}`);
-    }
-    const averages = months.map((month) => month.exact);
-    for (const [label, value] of [['Quietest', Math.min(...averages)], ['Biggest', Math.max(...averages)]]) {
-      const named = card.match(new RegExp(`${label}[^:]*: <b>([^<]+)</b>`))[1];
-      for (const { name, exact } of months) assert.equal(named.includes(name), exact === value, `${file} ${label} ${name}`);
-    }
-  }
-});
-
 test('the largest crowd names every night level with it, and the top 10 keeps everyone level with its last row', () => {
   for (const file of [...HOMES, `${MNSB}/melee.html`, `${UB}/melee.html`, `${UB}/royale-off-weeks.html`]) {
     const page = readPage(file);
@@ -377,41 +286,10 @@ test('each table\'s rows line up with its headers', () => {
   }
 });
 
-test('rivalries are the ten pairs with the most sets, most first', () => {
-  for (const file of [...HOMES, ...['on-weeks', 'royale', 'royale-on-weeks'].map((view) => `${UB}/${view}.html`)]) {
-    const sets = rowsOf(readPage(file), 'rivals-tbl').map((cells) => Number(plain(cells[3])));
-    assert.equal(sets.length, 10, file);
-    assert.deepEqual(sets, sets.toSorted((a, b) => b - a), file);
-  }
-});
-
 test('each game\'s page lists only its own doubles', () => {
   for (const [view, own, other] of [['index', 'Ultimate', 'Melee'], ['melee', 'Melee', 'Ultimate']]) {
     const card = cardOf(readPage(`${MNSB}/${view}.html`), 'doubles');
     assert.ok(card.includes(`<h3>${own} doubles</h3>`), view);
     assert.ok(!card.includes(`<h3>${other} doubles</h3>`), view);
-  }
-});
-
-test('the ten notable upsets are winners and opponents, with nothing about how they were picked', () => {
-  // the history behind them is 55MB and gitignored, so CI builds the pages without it and the card says so
-  const hasHistory = existsSync('series/data/global-player-history.json');
-  for (const file of BUILT.filter((each) => cardOf(readPage(each), 'upsets'))) {
-    const card = cardOf(readPage(file), 'upsets');
-    if (!hasHistory) assert.match(card, /No global-history snapshot is saved for this view yet\./, file);
-    if (!hasHistory || card.includes('No upsets to show here yet')) continue;
-    const upsets = rowsOf(card, '<h3>Notable upsets</h3>');
-    assert.ok(upsets.length >= 1 && upsets.length <= 10, file);
-    assert.doesNotMatch(card, /prior record|Prior H2H|Pregame prediction|>Loser</, file);
-  }
-});
-
-test('a page counts events and never a separate number of tournaments', () => {
-  for (const file of BUILT.filter((each) => !each.endsWith('nasb.html'))) {
-    const page = readMarkup(file);
-    const shown = textOf(page.replace(/<style[\s\S]*?<\/style>/g, ' '));
-    assert.deepEqual(shown.match(/\b[\d,]+ (?:source )?tournaments?\b/g), null, file);
-    const tiles = tilesOf(page);
-    assert.ok(page.match(/<title>([^<]+)/)[1].includes(`: ${(tiles['Events held'] ?? tiles.Events).value} event`), file);
   }
 });

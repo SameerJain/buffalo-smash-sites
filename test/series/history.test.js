@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { VIEWER } from '../../series/configs.mjs';
-import { homeOf, movers, numberedRuns, overTime } from '../../series/page/history.mjs';
+import { homeOf, numberedRuns, overTime } from '../../series/page/history.mjs';
 
 const when = (year) => Date.UTC(year, 9, 15, 23) / 1000;
 const night = (id, name, year, numAttendees = 10) => ({ id, name, startAt: when(year) + id, numAttendees });
@@ -37,14 +37,6 @@ test('a night\'s home is its building when someone named the address, and N/A fo
   );
   assert.deepEqual(homes, ['Student Union', 'Student Union', 'N/A']);
   assert.deepEqual([homeOf({ isOnline: true }), homeOf({ venueName: 'The Hall' }), homeOf({})], ['Online', 'The Hall', 'Unknown']);
-});
-
-test('the shares chart starts on characters that peaked in the middle, then ones that held steady', () => {
-  const characters = Object.entries({
-    Rise: [0.1, 0.5, 0.1], Flat: [0.2, 0.2, 0.2], Gone: [0.3, 0.1, 0], 'Random Character': [0.1, 0.9, 0.1],
-  }).map(([name, shares]) => ({ name, shares: Object.fromEntries(shares.map((share, i) => [2020 + i, share])) }));
-  assert.deepEqual(movers(characters, [2020, 2021, 2022]), ['Rise', 'Flat']);
-  assert.deepEqual(movers(characters, [2020, 2021]), []);
 });
 
 test('a night joins the first series its name fits, one with no number is one past the last, and a new series makes itself', () => {

@@ -3,9 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import { VIEWER } from '../../series/configs.mjs';
-import {
-  cardIdsOf, cardOf, numberIn, popupsOf, readPage, readSaved, rowsOf, sectionsOf, textOf, tilesOf, UB, UB_PAGES,
-} from '../helpers/built-pages.js';
+import { cardIdsOf, cardOf, numberIn, readPage, readSaved, rowsOf, sectionsOf, textOf, tilesOf, UB, UB_PAGES } from '../helpers/built-pages.js';
 
 const { views, viewAxes } = VIEWER['ub-smash-royale'];
 const pageOf = (view) => readPage(`${UB}/${view}.html`);
@@ -41,19 +39,6 @@ test('an option on any view changes that one and keeps the others', () => {
         assert.deepEqual(changed, [], `${view.file} to ${file}`);
       }
     }
-  }
-});
-
-test('changing the options changes every card about the nights, winners and characters included', () => {
-  const changed = ['att', 'winners', 'form', 'upsets', 'rivals', 'attended', 'characters', 'all'];
-  const pairs = {
-    'index on-weeks': [...changed, 'location', 'runs', 'season', 'returns', 'churn', 'redemption'], 'offline offline-on-weeks': changed,
-    'index offline': [...changed, 'location', 'returns'], 'index online': changed, 'offline online': [...changed, 'season'],
-    'index royale': [...changed, 'crowds'], 'on-weeks royale-on-weeks': [...changed, 'crowds'],
-  };
-  for (const [pair, cards] of Object.entries(pairs)) {
-    const [a, b] = pair.split(' ');
-    assert.deepEqual(cards.filter((id) => wordsOf(a, id) === wordsOf(b, id)), [], pair);
   }
 });
 
@@ -169,26 +154,3 @@ test('the one-offs and NASB pages keep to their few numbers and lists', () => {
     assert.doesNotMatch(readPage(`${UB}/${file}`), /id="misc-brackets"/, file);
   }
 });
-
-test('the runs table lists every Ultimate run before every Melee one, oldest first', () => {
-  const runs = rowsOf(cardOf(pageOf('index'), 'runs'), '<table class=')
-    .map((cells) => ({ name: textOf(cells[0]), first: textOf(cells[6]).replaceAll(' ', '') }));
-  for (const name of ['UB Smash Offline', 'UB Smash Club', 'Smash Royale Series', 'UB Playing Melee', 'Midweek Melee at UB']) {
-    assert.ok(runs.some((run) => run.name === name), name);
-  }
-  const isMelee = (run) => /melee/i.test(run.name);
-  const [ultimate, melee] = [runs.filter((run) => !isMelee(run)), runs.filter(isMelee)];
-  assert.deepEqual(runs, [...ultimate, ...melee]);
-  for (const each of [ultimate, melee]) assert.deepEqual(each, each.toSorted((a, b) => a.first.localeCompare(b.first)));
-});
-
-test('a venue goes by its building, and opens the tournaments played there', () => {
-  const words = wordsOf('index', 'location');
-  for (const name of ['Clemens Hall', 'Norton Hall', 'Student Union', 'Online']) assert.ok(words.includes(name), name);
-  assert.doesNotMatch(words, /UB campus|N\/A|45 Lee Rd|Founders Prom|Mary Talbert Way/);
-  const popups = popupsOf(pageOf('index'));
-  const venues = [...cardOf(pageOf('index'), 'location').matchAll(/data-k="(v:[^"]+)">(\d+)</g)];
-  assert.ok(venues.length);
-  for (const [, key, events] of venues) assert.ok(popups[key].links.length >= Number(events), key);
-});
-

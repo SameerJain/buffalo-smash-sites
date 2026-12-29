@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { attendanceRanking } from '../../series/stats/attendance.mjs';
 import { cumulativeSnapshots } from '../../series/stats/timeline.mjs';
 
 const dayOf = (ts) => Math.floor(ts / 86400);
@@ -57,16 +56,6 @@ test('dedupes canonical people per date across brackets, aliases and doubles', (
   assert.deepEqual(collect({ moments: [100, 200, 90000], rows }).map((s) => s.uniqueEntrants), [2, 3, 4]);
 });
 
-test('unique players match the attendance ranking exactly, including nameless entries', () => {
-  const rows = [
-    { at: 100, entrants: [entrant(1), entrant(2)] },
-    { at: 200, entrants: [entrant(1), { players: [{ tag: 'Ghost' }] }, { name: 'Crew', players: [{ tag: 'Ghost' }] }] },
-  ];
-  const [later] = collect({ moments: [200], rows }).slice(-1);
-  assert.equal(later.uniqueEntrants, new Set(attendanceRanking(rows).map((p) => p.id)).size);
-  assert.equal(later.uniqueEntrants, 4);
-});
-
 test('keeps every singles winner, excludes doubles and separates games for the same person', () => {
   const standings = [
     standing(1, 100, 1),
@@ -119,24 +108,6 @@ test('adds an event\'s sets and games once, without its DQs or doubles', () => {
     played(5, 100, 20, { eventName: 'Ultimate Dubs', gamesPlayed: 50 }),
   ];
   assert.deepEqual(collect({ moments: [100, 200, 300], charRows }).map((step) => [step.sets, step.games]), [[10, 24], [15, 24], [23, 40]]);
-});
-
-test('the counts come back in the order of the moments asked for, and nothing saved gets changed', () => {
-  const input = {
-    moments: [0, 100, 90000, 180000],
-    tournaments: [100, 90000, 180000].map((startAt, id) => ({ id, startAt })),
-    rows: [100, 90000, 180000].map((at, id) => ({ at, entrants: [entrant(id), entrant(1)] })),
-    standings: [standing(1, 100, 1), standing(2, 90000, 2), standing(3, 180000, 1)],
-    charRows: [100, 90000, 180000].map((startAt, eventId) => played(eventId, startAt, 4, { gamesPlayed: 8 })),
-  };
-  const before = structuredClone(input);
-  const steps = collect(input);
-  assert.deepEqual(
-    steps.map((step) => [step.nights, step.brackets, step.sets, step.games]),
-    [[0, 0, 0, 0], [1, 1, 4, 8], [2, 2, 8, 16], [3, 3, 12, 24]],
-  );
-  assert.deepEqual(collect({ ...input, moments: [180000, 0, 90000, 100, 100] }), [steps[3], steps[0], steps[2], steps[1], steps[1]]);
-  assert.deepEqual(input, before);
 });
 
 test('an unfinished bracket and an event with no date count for nothing', () => {

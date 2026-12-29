@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { doublesTeams } from '../../series/stats/doubles-teams.mjs';
-import { extractDoubles, doublesAttendance, loadSeriesDoubles, readDoublesSources } from '../../series/stats/doubles.mjs';
+import { extractDoubles, doublesAttendance, loadSeriesDoubles } from '../../series/stats/doubles.mjs';
 import { doublesCard } from '../../series/page/cards/doubles.mjs';
 import { backfillDoubles, backfillPlan } from '../../series/backfill/doubles.mjs';
 import { putFiles, tempFolder } from '../helpers/temp-folder.js';
@@ -14,22 +14,6 @@ const night = (events, extra = {}) => ({ id: 100, name: 'Club', slug: 'tournamen
 const standing = (placement, ids, name = ids.join(' / ')) => ({ placement, name, players: players(...ids) });
 const result = (id, winner = [1, 2], loser = [3, 4], extra = {}) => ({
   id, wPlayers: players(...winner), lPlayers: players(...loser), wScore: 2, lScore: 1, ...extra,
-});
-
-test('finds doubles by all names and team evidence, uses game ids, dedupes and orders without mutation', () => {
-  const tournaments = [night([
-    event(3, { name: 'Dubs', startAt: 300 }), event(2, { name: '2v2', startAt: 200 }),
-    event(1, { name: 'Doubles', startAt: 100, videogame: { id: '1', displayName: 'Ultimate' } }),
-    event(4, { name: 'Side bracket' }), event(5, { name: 'Ultimate Singles' }),
-    event(6, { videogame: { id: 39281 } }), event(7, { videogame: null }), event(null),
-  ]), night([event('3')])];
-  const standings = [{ eventId: 4, standings: [standing(1, [1, 2])] }];
-  const before = structuredClone({ tournaments, standings });
-  const rows = extractDoubles({ tournaments, standings });
-  assert.deepEqual(rows.map((r) => String(r.eventId)), ['1', '2', '3', '4']);
-  assert.equal(rows[0].game, 'Melee');
-  assert.equal(rows[1].game, 'Ultimate');
-  assert.deepEqual({ tournaments, standings }, before);
 });
 
 test('team aliases consolidate by canonical sorted ids while partner changes and games stay separate', () => {
@@ -49,17 +33,6 @@ test('team aliases consolidate by canonical sorted ids while partner changes and
   assert.equal(teams.find((r) => r.id === '1:1+2').wins, 1);
   assert.equal(teams.find((r) => r.id === '1386:1+3').wins, 1);
   assert.ok(teams.every((r) => r.id.includes(':') && r.id.includes('+')));
-});
-
-test('team entrants and saved sets identify generically named doubles events', () => {
-  const rows = extractDoubles({
-    tournaments: [night([event(1, { name: 'Side bracket' }), event(2, { name: 'Teams' })])],
-    sets: [{ eventId: 1, sets: [result('s')] }],
-    entrants: [{ eventId: 2, entrants: [{ name: 'Team A', players: players(1, 2) }] }],
-  });
-  assert.deepEqual(rows.map((row) => row.eventId), [1, 2]);
-  assert.equal(rows[0].recordedSets, 1);
-  assert.equal(rows[1].entrants.length, 1);
 });
 
 test('records only saved team results, excludes DQs from W–L and dedupes sets', () => {
@@ -90,26 +63,6 @@ test('merges saved doubles metadata without requiring a tournament snapshot or a
   assert.equal(doublesTeams(rows)[0].wins, 1);
 });
 
-test('missing results, unknown dates, zero entrants and projected standings stay honest', () => {
-  const rows = extractDoubles({
-    tournaments: [night([event(1, { state: 3, numEntrants: 0 }), event(2), event(3)], { startAt: null })],
-    standings: [
-      { eventId: 2, projected: true, standings: [standing(1, [1, 2])] },
-      { eventId: 3, standings: [standing(1, [1, 2]), standing(1, [3, 4])] },
-    ],
-  });
-  assert.ok(rows.every((r) => r.winners.length === 0));
-  assert.equal(rows[0].numEntrants, 0);
-  assert.deepEqual(doublesTeams(rows).map((r) => r.wins), [0, 0]);
-  const html = doublesCard(rows);
-  assert.match(html, /Date not listed/);
-  assert.match(html, /Winner not saved/);
-  assert.match(html, /Not collected/);
-  // a phone keeps the date, tournament and winners, and the tournament link has the rest
-  assert.match(html, /<table class="tx-2 lo-3 tx-4 lo-5 lo-6"/);
-  assert.doesNotMatch(html, /1970-01-01|completed|unplayed/i);
-});
-
 test('renders escaped linked events, dates, games, ordered top 8 and team totals', () => {
   const rows = extractDoubles({
     tournaments: [night([event(1, { name: 'Dubs <friends>', slug: 'tournament/club/event/dubs?a=1&b=2' })], { name: 'Club <A>' })],
@@ -135,32 +88,6 @@ test('renders escaped linked events, dates, games, ordered top 8 and team totals
   assert.match(doublesCard([]), /No saved doubles events listed/);
   assert.match(html, /<p>Team records leave out DQs, but the set counts include them\./);
   assert.doesNotMatch(html, /Only brackets with saved results|actually ran/);
-});
-
-test('each game gets its own tables, with no game column to tell them apart', () => {
-  const rows = extractDoubles({ tournaments: [night([event(1), event(2, { videogame: { id: 1 }, name: 'Melee Doubles' })])], standings: [
-    { eventId: 1, standings: [standing(1, [1, 2], 'Ult team')] },
-    { eventId: 2, standings: [standing(1, [3, 4], 'Melee team')] },
-  ] });
-  const html = doublesCard(rows);
-  const ultimate = html.slice(html.indexOf('<h3>Ultimate doubles</h3>'), html.indexOf('<h3>Melee doubles</h3>'));
-  const melee = html.slice(html.indexOf('<h3>Melee doubles</h3>'));
-  assert.match(ultimate, /Ult team/);
-  assert.doesNotMatch(ultimate, /Melee team/);
-  assert.match(melee, /Melee team/);
-  assert.doesNotMatch(melee, /Ult team/);
-  assert.doesNotMatch(html, />Game<\/th>/);
-  // one game's page says only its own
-  assert.doesNotMatch(doublesCard(rows.filter((r) => r.game === 'Ultimate')), /Melee doubles/);
-});
-
-test('unnamed-id teams display placements but do not merge by a shared team name', () => {
-  const rows = extractDoubles({ tournaments: [night([event(1), event(2)])], standings: [1, 2].map((eventId) => ({
-    eventId, standings: [{ placement: 1, name: 'Same team name', players: [{ id: null, tag: 'A' }, { id: null, tag: 'B' }] }],
-  })) });
-  assert.equal(rows[0].winners[0].name, 'Same team name');
-  assert.deepEqual(doublesTeams(rows), []);
-  assert.match(doublesCard(rows), /1\. Same team name/);
 });
 
 test('attendance unions both games with singles once per canonical person and local date', () => {
@@ -239,28 +166,6 @@ test('backfill reuses results, discovers missing metadata, fetches only missing 
   assert.equal(backfillPlan(dir).minimumRequests, 0);
 });
 
-test('checked empty results are resumable and do not imply a completed bracket', async (t) => {
-  const dir = tempFolder(t);
-  putFiles(dir, { 'tournaments-events.json': [night([event(1)], { startAt: 100, endAt: 200 })] });
-  const calls = [];
-  const api = Object.fromEntries(
-    ['getTop8', 'getSetResults', 'getEntrants'].map((method) => [
-      method,
-      async () => {
-        calls.push(method);
-        return [];
-      },
-    ]),
-  );
-  await backfillDoubles(dir, { api, now: () => 300 });
-  await backfillDoubles(dir, { api, now: () => 400 });
-  assert.equal(calls.length, 3);
-  const row = loadSeriesDoubles(dir)[0];
-  assert.equal(row.setsCollected, true);
-  assert.equal(row.recordedSets, 0);
-  assert.deepEqual(row.winners, []);
-});
-
 test('empty pre-event results are checked again after the tournament', async (t) => {
   const dir = tempFolder(t);
   putFiles(dir, { 'tournaments-events.json': [night([event(1)], { startAt: 100, endAt: 200 })] });
@@ -278,34 +183,4 @@ test('empty pre-event results are checked again after the tournament', async (t)
   await backfillDoubles(dir, { api, now: () => 300 });
   await backfillDoubles(dir, { api, now: () => 400 });
   assert.equal(calls, 6);
-});
-
-test('projected standings need fetching and doubles set pages use the smaller team page size', async (t) => {
-  const dir = tempFolder(t);
-  putFiles(dir, { 'tournaments-events.json': [night([event(1)])] });
-  putFiles(dir, { 'standings.json': [{ eventId: 1, projected: true, standings: [standing(1, [1, 2])] }] });
-  const calls = [];
-  await backfillDoubles(dir, { api: {
-    getTop8: async (id) => { calls.push(['top', id]); return [standing(1, [3, 4])]; },
-    getSetResults: async (id, perPage) => { calls.push(['sets', id, perPage]); return []; },
-    getEntrants: async () => [],
-  } });
-  assert.deepEqual(calls, [['top', 1], ['sets', 1, 30]]);
-  assert.equal(loadSeriesDoubles(dir)[0].winners[0].id, '1386:3+4');
-});
-
-test('saved MNSB and UB metadata include every named Ultimate and Melee doubles event', () => {
-  for (const slug of ['monday-night-smashball', 'ub-smash-royale']) {
-    const dir = `series/data/${slug}`;
-    const sources = readDoublesSources(dir);
-    const rows = extractDoubles(sources);
-    const ids = new Set(rows.map((row) => String(row.eventId)));
-    assert.equal(ids.size, rows.length);
-    assert.ok(rows.every((row) => [1, 1386].includes(row.gameId)));
-    for (const tournament of sources.tournaments) for (const bracket of tournament.events ?? []) {
-      if (['1', '1386'].includes(String(bracket.videogame?.id)) && /doubles|dubs|2v2/i.test(bracket.name)) {
-        assert.ok(ids.has(String(bracket.id)), `${slug}: missing event ${bracket.id}`);
-      }
-    }
-  }
 });

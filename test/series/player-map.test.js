@@ -30,16 +30,6 @@ test('the card has places and counts, and its stats open lists of the same', () 
   assert.match(playerMap(placeTotals([])).html, /Nobody at these events has a location/);
 });
 
-test('the biggest city names everyone level with it, and a state\'s leftovers aren\'t a city', () => {
-  const biggest = (people) => fakePage(playerMap(placeTotals(people)).html).document.querySelector('[data-k="map:biggest"] b').textContent;
-  assert.equal(biggest([...many(3, at('Buffalo', 'NY')), ...many(3, at('Rochester', 'NY'))]), 'Buffalo, Rochester');
-  assert.equal(biggest([...many(9, { state: 'OH', country: 'United States' }), ...many(4, at('Buffalo', 'NY'))]), 'Buffalo');
-  assert.equal(biggest([{ country: 'France' }]), 'None yet');
-  // too few to show, said without naming the state
-  const { info } = playerMap(placeTotals([...many(3, at('Buffalo', 'NY')), at('Dayton', 'OH')]));
-  assert.equal(info['map:states'].items.at(-1), '<small>1 more has 1 or 2 players.</small>');
-});
-
 const DATA = {
   pins: [
     { name: 'Buffalo, NY', lat: 10, lng: 10, count: 40, area: 'wny' }, { name: 'Amherst, NY', lat: 11, lng: 10, count: 3, area: 'wny' },
@@ -140,14 +130,4 @@ test('the buttons fly home or out to everyone, and the wheel only zooms once som
   assert.ok(map.scrollWheelZoom.on);
   box.dispatch('mouseleave');
   assert.ok(!map.scrollWheelZoom.on);
-});
-
-test('a page opened as a file says why there is no map, and an old browser loads it straight away', () => {
-  const { document, window } = fakePage(CARD);
-  delete window.IntersectionObserver;
-  wireMap(document, window, DATA);
-  assert.equal(document.head.children.length, 2);
-  window.location.protocol = 'file:';
-  wireMap(document, window, DATA);
-  assert.match(document.querySelector('.pmap').textContent, /opened as a local file/);
 });

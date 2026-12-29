@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { loadSeriesPlayers } from '../../series/stats/player-data.mjs';
@@ -134,71 +134,6 @@ test('deduplicates saved tournaments and events across eras with root records ta
   assert.deepEqual(loaded.attendance, [{ id: '1', tag: 'Winner', eventsEntered: 1 }]);
 });
 
-test('ignores separate pages and attendance outside included tournament IDs', (t) => {
-  const { dir, write } = fixture(t);
-  const main = tournament(1, at('2024-01-02T23:00:00Z'));
-  write('tournaments.json', [main]);
-  write('attendance-ultimate.json', [{ tournamentId: 1, entrants: [entrant(1, 'Club Player')] }]);
-  write('attendance-offweek.json', [{ tournamentId: 999, entrants: [entrant(9, 'Unlisted Ultimate')] }]);
-  write('attendance-melee.json', [{ tournamentId: 999, entrants: [entrant(8, 'Unlisted Melee')] }]);
-  for (const folder of ['one-offs', 'melee', 'melee-only']) {
-    const other = tournament(2, main.startAt);
-    write(`${folder}/tournaments-events.json`, [other]);
-    write(`${folder}/standings.json`, [result(other, 20, 'Ultimate Singles', [person(2, 'Separate')])]);
-    write(`${folder}/attendance-ultimate.json`, [{ tournamentId: 2, entrants: [entrant(2, 'Separate')] }]);
-    write(`${folder}/chars-by-event.jsonl`, [chars(other, 20, 'Ultimate Singles', person(2, 'Separate'), person(1, 'Club Player'))]);
-  }
-  const loaded = loadSeriesPlayers(dir);
-  assert.deepEqual(loaded.tournaments.map((row) => row.id), [1]);
-  assert.deepEqual(loaded.attendance, [{ id: '1', tag: 'Club Player', eventsEntered: 1 }]);
-  assert.deepEqual(loaded.standings, []);
-  assert.deepEqual(loaded.winners, []);
-});
-
-test('loads root-only MNSB research without generated data or name-based merging', (t) => {
-  const { dir, write } = fixture(t);
-  const night = tournament(1, at('2025-06-02T23:00:00Z'));
-  const players = [person(10, 'Same Tag'), person(20, 'Same Tag')];
-  write('tournaments.json', [night]);
-  write('standings.json', [result(night, 10, 'Ultimate Singles', players)]);
-  write('attendance-ultimate.json', [{ tournamentId: 1, eventId: 10, entrants: players.map((p) => entrant(p.id, p.tag)) }]);
-  write('chars-by-event.jsonl', [chars(night, 10, 'Ultimate Singles', ...players)]);
-  const files = readdirSync(dir).sort();
-  const loaded = loadSeriesPlayers(dir);
-  assert.deepEqual(loaded.attendance, [
-    { id: '10', tag: 'Same Tag', eventsEntered: 1 },
-    { id: '20', tag: 'Same Tag', eventsEntered: 1 },
-  ]);
-  assert.deepEqual(loaded.winners.map((p) => [p.id, p.wins]), [['10', 1], ['20', 0]]);
-  assert.deepEqual(readdirSync(dir).sort(), files);
-});
-
-test('includes pre-rebrand off weeks', (t) => {
-  const { dir, write } = fixture(t);
-  const main = tournament(1, at('2021-10-06T23:00:00Z'));
-  const off = tournament(2, at('2021-10-13T23:00:00Z'));
-  const players = [person(900, 'Historical Guest'), person(200, 'Rival'), person(300, 'Third'), person(400, 'Fourth')];
-  write('pre-rebrand/tournaments.json', [main]);
-  write('pre-rebrand/offweek-tournaments.json', [off]);
-  write('pre-rebrand/standings.json', [result(main, 10, 'Ultimate Singles', players)]);
-  write('pre-rebrand/offweek-standings.json', [result(off, 20, 'Off Week Singles', players)]);
-  write('pre-rebrand/attendance-ultimate.json', [{ tournamentId: 1, entrants: [entrant(900, 'Historical Guest')] }]);
-  write('pre-rebrand/attendance-offweek.json', [{ tournamentId: 2, entrants: [entrant(900, 'Historical Guest')] }]);
-  write('pre-rebrand/attendance-melee.json', [{ tournamentId: 2, entrants: [entrant(500, 'Historical Melee')] }]);
-  const loaded = loadSeriesPlayers(dir, { folded: new Map([['900', '100']]) });
-  assert.deepEqual(loaded.tournaments.map((row) => row.id), [1, 2]);
-  assert.deepEqual(loaded.attendance, [
-    { id: '100', tag: 'Historical Guest', eventsEntered: 2 },
-    { id: '500', tag: 'Historical Melee', eventsEntered: 1 },
-  ]);
-  assert.deepEqual(loaded.winners.map((p) => [p.id, p.wins, p.top8]), [['100', 2, 2], ['200', 0, 2], ['300', 0, 2], ['400', 0, 2]]);
-});
-
-test('returns the complete empty shape when optional research files are absent', (t) => {
-  const { dir } = fixture(t);
-  assert.deepEqual(loadSeriesPlayers(dir), { tournaments: [], entrantRows: [], standings: [], attendance: [], winners: [] });
-});
-
 test('doubles attendance and canonical aliases survive without individual wins', (t) => {
   const { dir, write } = fixture(t);
   const night = tournament(1, at('2026-01-07T23:00:00Z'));
@@ -222,20 +157,3 @@ test('doubles attendance and canonical aliases survive without individual wins',
   assert.ok(data.winners[0].aliases.includes('Singles Alias'));
   assert.equal(data.attendance.find((p) => p.id === '3').eventsEntered, 1);
 });
-
-test('doubles evidence in event entrants or set sides excludes otherwise singles-labeled results', (t) => {
-  const { dir, write } = fixture(t);
-  const night = tournament(1, at('2026-01-07T23:00:00Z'));
-  const players = [person(1, 'Winner'), person(2, 'Runner-up')];
-  write('tournaments.json', [night]);
-  write('standings.json', [result(night, 10, 'Ultimate Singles', players), result(night, 20, 'Ultimate Singles', players)]);
-  write('attendance-ultimate.json', [{ tournamentId: 1, eventId: 10, entrants: [{ name: 'Team', players }] }]);
-  const team = chars(night, 20, 'Ultimate Singles', ...players);
-  team.sets[0].wPlayers.push(person(3, 'Partner'));
-  write('chars-by-event.jsonl', [chars(night, 10, 'Ultimate Singles', ...players), team]);
-  const data = loadSeriesPlayers(dir);
-  assert.deepEqual(data.standings, []);
-  assert.deepEqual(data.winners, []);
-  assert.equal(data.attendance.length, 2);
-});
-

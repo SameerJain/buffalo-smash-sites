@@ -12,7 +12,6 @@ import { run as runSlugs } from '../../series/backfill/slugs.mjs';
 import { asScript } from '../../series/shared/script.mjs';
 import { setRequestGap } from '../../src/startgg/queue.js';
 import { quiet } from '../helpers/series-startgg.js';
-import { mockApi } from '../helpers/startgg.js';
 import { tempFolder } from '../helpers/temp-folder.js';
 
 function repo(t, files, registry = { s: { researchDir: 'notes' } }) {
@@ -90,12 +89,4 @@ test('the organizer backfill stops on a reply missing a night, instead of saving
   const api = { aliases: (group) => group.join(','), query: async () => ({}) };
   await assert.rejects(backfillOrganizers(root, { api }), /missing tournament response for 4/);
   assert.deepEqual(read('notes/organizers.json'), known);
-});
-
-test('a lookup given no api asks start.gg through the shared queue', async (t) => {
-  t.after(() => setRequestGap(0));
-  const { root, read } = repo(t, { 'notes/tournaments.json': [{ id: 1 }] });
-  mockApi(() => ({ t1: { id: 1, owner: { id: 2, slug: 'user/to', player: { gamerTag: 'TO' } } } }));
-  await backfillOrganizers(root);
-  assert.deepEqual(read('notes/organizer-profiles.json'), { TO: 'user/to' });
 });
