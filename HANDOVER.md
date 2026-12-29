@@ -41,7 +41,7 @@ Open `series/configs/clips.mjs`, copy a line, and change its title and link:
 { title: 'KO punch denied', url: 'https://www.twitch.tv/716esports/clip/TenuousDeadAirGuitarNinjaGrumpy-Vl5vYiuBetRs4Rvb' },
 ```
 
-A link to a Twitch clip or to an X post with a video works. They play in the order they're listed. If someone deletes a clip from Twitch or X, its player shows an error, so take that line out. A link the player can't use stops the build and says which one it is.
+A link to a Twitch clip or to an X post with a video works. The title shows above the clip, and a line with no title leaves that blank, like the X ones. They play in the order they're listed. If someone deletes a clip from Twitch or X, its player shows an error, so take that line out. A link the player can't use stops the build and says which one it is.
 
 ## Taking the sites over
 

@@ -5,7 +5,8 @@ export function wireControls(document, window) {
     const button = document.getElementById(id);
     const set = (on) => {
       document.body.classList.toggle(bodyClass, on);
-      button.textContent = on ? onText : offText;
+      if (onText) button.textContent = on ? onText : offText;
+      else button.setAttribute('aria-pressed', String(on));
       try {
         window.localStorage.setItem(key, on ? '1' : '0');
       } catch {
@@ -19,7 +20,7 @@ export function wireControls(document, window) {
     }
     button.onclick = () => set(!document.body.classList.contains(bodyClass));
   };
-  rememberedButton({ id: 'darkbtn', bodyClass: 'dark', key: 'dark', onText: 'Light', offText: 'Dark' });
+  rememberedButton({ id: 'darkbtn', bodyClass: 'dark', key: 'dark' }); // its moon and sun swap in the css
   rememberedButton({ id: 'navtoggle', bodyClass: 'nav-hidden', key: 'navhidden', onText: 'Menu', offText: 'Hide menu' });
 
   for (const box of document.querySelectorAll('.toggles input')) {

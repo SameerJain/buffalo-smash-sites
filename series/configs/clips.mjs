@@ -1,6 +1,7 @@
 // the clips in the window the Clips button opens, at the top right of each site
 //
 // to add one: copy a line, paste the clip's link, and type its title. they play in the order they're in here
+// the title shows above the clip. the ones from X have none for now, and a note after the line says what it is
 // links that work: https://www.twitch.tv/CHANNEL/clip/... and https://x.com/NAME/status/... for a post with a video
 // to take one off, delete its line. a site with no lines here has no Clips button
 export default {
@@ -27,17 +28,17 @@ export default {
     { title: 'Monday Night SmashBall#72', url: 'https://www.twitch.tv/winters_hq/clip/BelovedProtectiveFlyMingLee-BA5sL1p2CATdq0oQ' },
     { title: 'flalco', url: 'https://www.twitch.tv/winters_hq/clip/VictoriousFlirtyMallardUncleNox-WXfWntLEd4cLsN7p' },
     // the clips of the week 716Esports posts on X
-    { title: 'Kabayeezy, clip of the season', url: 'https://x.com/716Smash/status/2047392477074637209' },
-    { title: 'Phaethon wins SmashBall 132 with a 9', url: 'https://x.com/716Smash/status/1968728471091249270' },
-    { title: 'Liakk gets a disturbing shield break on MRW', url: 'https://x.com/716Smash/status/1977509586673304018' },
-    { title: 'Two clips of the week, before SmashBall 138', url: 'https://x.com/716Smash/status/1982807712904667597' },
-    { title: 'Liakk gets two insane back to back stocks', url: 'https://x.com/716Smash/status/1985409949770330274' },
-    { title: 'Winters comes back with back2back wonderwings', url: 'https://x.com/716Smash/status/1992973371542532235' },
-    { title: 'Phaethon gets a clip with Jigglypuff on a heavy', url: 'https://x.com/716Smash/status/1995545874835890314' },
-    { title: 'Clean Lucina gameplay from Bishop', url: 'https://x.com/716Smash/status/1998150100745584829' },
-    { title: 'Another Lucina clip of the week, from Samatron', url: 'https://x.com/716Smash/status/2000588114000003288' },
-    { title: "Hero's menu gets used against them", url: 'https://x.com/716Smash/status/2003129948500848875' },
-    { title: 'more high level gameplay', url: 'https://x.com/716Smash/status/1818065477416976475' },
+    { url: 'https://x.com/716Smash/status/2047392477074637209' }, // Kabayeezy, clip of the season
+    { url: 'https://x.com/716Smash/status/1968728471091249270' }, // Phaethon wins SmashBall 132 with a 9
+    { url: 'https://x.com/716Smash/status/1977509586673304018' }, // Liakk gets a disturbing shield break on MRW
+    { url: 'https://x.com/716Smash/status/1982807712904667597' }, // Two clips of the week, before SmashBall 138
+    { url: 'https://x.com/716Smash/status/1985409949770330274' }, // Liakk gets two insane back to back stocks
+    { url: 'https://x.com/716Smash/status/1992973371542532235' }, // Winters comes back with back2back wonderwings
+    { url: 'https://x.com/716Smash/status/1995545874835890314' }, // Phaethon gets a clip with Jigglypuff on a heavy
+    { url: 'https://x.com/716Smash/status/1998150100745584829' }, // Clean Lucina gameplay from Bishop
+    { url: 'https://x.com/716Smash/status/2000588114000003288' }, // Another Lucina clip of the week, from Samatron
+    { url: 'https://x.com/716Smash/status/2003129948500848875' }, // Hero's menu gets used against them
+    { url: 'https://x.com/716Smash/status/1818065477416976475' }, // more high level gameplay
   ],
   'ub-smash-royale': [
     { title: 'Cool Stock :)', url: 'https://www.twitch.tv/megachadssb/clip/ObeseSparklingSnoodFailFish-qDXwL6oZaxKJlLmT' },
@@ -55,8 +56,8 @@ export default {
     { title: 'wthelly', url: 'https://www.twitch.tv/megachadssb/clip/ModernRamshacklePieJonCarnage-S3HWtb4TtnQE0fWW' },
     { title: 'Me when Luigi wUpair', url: 'https://www.twitch.tv/megachadssb/clip/BoringBoldReindeer4Head-HPZpxfe2sFL4ALal' },
     // from the club's page on X
-    { title: 'MRW dies of awesome', url: 'https://x.com/ubsgasmashclub/status/1696730275919642812' },
-    { title: 'What do you even do here?', url: 'https://x.com/ubsgasmashclub/status/1890584802270617879' },
-    { title: 'MEGA CHAD in Losers Semis', url: 'https://x.com/ubsgasmashclub/status/1691137019055910912' },
+    { url: 'https://x.com/ubsgasmashclub/status/1696730275919642812' }, // MRW dies of awesome
+    { url: 'https://x.com/ubsgasmashclub/status/1890584802270617879' }, // What do you even do here?
+    { url: 'https://x.com/ubsgasmashclub/status/1691137019055910912' }, // MEGA CHAD in Losers Semis
   ],
 };

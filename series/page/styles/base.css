@@ -244,6 +244,22 @@ nav a {
   cursor: pointer;
 }
 
+#darkbtn svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+body.dark #darkbtn .moon,
+body:not(.dark) #darkbtn .sun {
+  display: none;
+}
+
 body.nav-hidden nav {
   display: none;
 }

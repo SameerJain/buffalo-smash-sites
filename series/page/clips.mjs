@@ -18,12 +18,12 @@ const PLAYERS = [
   },
 ];
 
-export function playable({ title, url }, host) {
+export function playable({ title = '', url }, host) {
   for (const { site, link, play } of PLAYERS) {
     const id = link.exec(url)?.[1];
     if (id) return { title, url, site, src: play(id, host) };
   }
-  throw new Error(`series/configs/clips.mjs: can't play "${title}". ${url} isn't a Twitch clip or X post link like the ones at the top of that file`);
+  throw new Error(`series/configs/clips.mjs: can't play ${url}. it isn't a Twitch clip or X post link like the ones at the top of that file`);
 }
 
 // a new site has no address until it's been deployed once
@@ -35,13 +35,11 @@ export const framesFor = (clips) => PLAYERS.filter(({ site }) => clips.some((cli
 
 export function clipsBox(clips) {
   if (!clips.length) return '';
-  const list = clips.map(({ title, site }) => `<li><button>${esc(title)} <small>${site}</small></button></li>`).join('');
   return `<button id="clips-open">Clips</button>
 <dialog id="clips" aria-label="Clips">
 <div class="cliprow"><b id="clip-title" aria-live="polite"></b><button id="clips-close" aria-label="Close clips">✕</button></div>
-<div class="clipsides"><div><div id="clip-player"></div>
-<div class="cliprow"><button id="clip-back" aria-label="Previous clip">←</button><span id="clip-count"></span><button id="clip-next" aria-label="Next clip">→</button><a id="clip-link" href="${esc(clips[0].url)}"></a></div></div>
-<ol id="clip-list">${list}</ol></div>
+<div id="clip-player"></div>
+<div class="cliprow"><button id="clip-back" aria-label="Previous clip">←</button><span id="clip-count"></span><button id="clip-next" aria-label="Next clip">→</button><a id="clip-link" href="${esc(clips[0].url)}"></a></div>
 </dialog>
 ${inlineScript(call(playClips, clips))}`;
 }

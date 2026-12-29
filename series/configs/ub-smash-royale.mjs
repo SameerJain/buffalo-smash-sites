@@ -34,7 +34,7 @@ export default {
     links: {
       Instagram: 'https://www.instagram.com/ubsmashclub/',
       X: 'https://x.com/ubsgasmashclub',
-      Twitch: { ubesportsblue: 'https://www.twitch.tv/ubesportsblue', megachadssb: 'https://www.twitch.tv/megachadssb' },
+      Twitch: 'https://www.twitch.tv/megachadssb',
       YouTube: 'https://www.youtube.com/@ubsmashclub',
       'UB Esports Discord': 'https://discord.com/invite/ub-student-gaming-association-484515928009211904',
     },

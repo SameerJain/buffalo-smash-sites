@@ -53,6 +53,12 @@ function menu(sections, viewing) {
     + section.cards.map(({ id, label }) => `<a href="#${id}">${esc(label)}</a>`).join('\n'))).join('\n')}</nav>`;
 }
 
+// a moon to go dark and a sun to come back, and base.css shows the one that applies
+const DARK_BUTTON = '<button id="darkbtn" aria-label="Dark mode" title="Dark mode" aria-pressed="false">'
+  + '<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'
+  + '<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/>'
+  + '<path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg></button>';
+
 export function pageHtml(page) {
   const { cfg, slug, registry, series, dir, view, listsFile } = page;
   const next = nextEventCard(readJSON(path.join(dir, 'next-event.json')), { tz: series.schedule?.tz, homeNames: cfg.homeNames });
@@ -68,7 +74,7 @@ export function pageHtml(page) {
 <header class="pagehead"><h1>${esc([cfg.formalTitle, ...narrowedTo(page)].join(' - '))}</h1>${lede}${seriesSwitcher(slug, registry)}${socialLinks(cfg.social)}</header>
 ${clipsBox(page.clips)}
 ${thisYearCard(page, YEAR)}${thisYearCard(page, SCHOOL_YEAR)}${next}${numbers?.html ?? ''}${viewBox(page)}
-<div id="toolbar"><button id="navtoggle" aria-label="toggle menu">Menu</button> <button id="darkbtn">Dark</button></div>
+<div id="toolbar"><button id="navtoggle" aria-label="toggle menu">Menu</button> ${DARK_BUTTON}</div>
 ${menu(menuSections, optionsOf(page).map((option) => option.chosen).join(' · '))}
 ${sections.map((section) => placed(section,
     `<div class="sectionhead">${esc(section.name)}</div>\n${section.cards.map(({ html }) => html).join('\n')}`)).join('\n')}

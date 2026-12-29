@@ -19,7 +19,7 @@ test('a clip link plays from its own site, and anything else stops the build', (
     'https://www.twitch.tv/some_one', 'https://evil.example/www.twitch.tv/a/clip/b', 'javascript:alert(1)',
     'https://www.twitch.tv/a/clip/b&parent=evil.example', 'https://x.com/a/status/12"onload=',
   ];
-  for (const url of bad) assert.throws(() => play(url), /can't play "A clip"/, url);
+  for (const url of bad) assert.throws(() => play(url), /can't play/, url);
 });
 
 test('every clip saved for a site can be played, and none is there twice', () => {
@@ -37,7 +37,7 @@ test('every built page can load the clip players and no other frame', () => {
   }
 });
 
-test('nothing loads until the window opens, the arrows go around, the list picks one, and closing stops the clip', () => {
+test('nothing loads until the window opens, the arrows go around, and closing stops the clip', () => {
   const clips = ['a', 'b', 'c'].map((id) => playable({ title: `Clip ${id}`, url: `https://www.twitch.tv/x/clip/${id}` }, 'x.test'));
   const { document, window } = fakePage(clipsBox(clips));
   const byId = (id) => document.getElementById(id);
@@ -54,9 +54,6 @@ test('nothing loads until the window opens, the arrows go around, the list picks
   assert.equal(playing(), 'a');
   byId('clips').dispatch('keydown', { key: 'ArrowRight' });
   assert.equal(playing(), 'b');
-  byId('clip-list').querySelectorAll('button')[2].click();
-  assert.equal(playing(), 'c');
-  assert.deepEqual(byId('clip-list').querySelectorAll('button').map((button) => button.getAttribute('aria-current')), ['false', 'false', 'true']);
   byId('clips').dispatch('close');
   assert.equal(playing(), '');
   // a site with no clips has no button

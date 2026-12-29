@@ -97,7 +97,7 @@ test('dark mode and the hidden menu are remembered for the next visit, and work 
   wireControls(document, window);
   const dark = document.getElementById('darkbtn');
   dark.click();
-  assert.deepEqual([document.body.className, dark.textContent, window.localStorage.getItem('dark')], ['dark', 'Light', '1']);
+  assert.deepEqual([document.body.className, dark.getAttribute('aria-pressed'), window.localStorage.getItem('dark')], ['dark', 'true', '1']);
   document.getElementById('navtoggle').click();
 
   const later = fakePage(CONTROLS);
