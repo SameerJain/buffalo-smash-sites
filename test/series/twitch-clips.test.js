@@ -41,6 +41,13 @@ test('it saves the Smash clips from event days and the day after, most viewed fi
   ]);
 });
 
+test('when several people clip the same moment, only the most viewed one stays', async (t) => {
+  const dir = tempFolder(t, { 'tournaments.json': [night] });
+  const ask = fakeTwitch({ one: [[clip('copy', 3, '2026-11-04T01:00:20Z'), clip('best', 9, '2026-11-04T01:00:00Z'), clip('later', 4, '2026-11-04T01:05:00Z')]] });
+  await saveClips(dir, CFG, { env, ask });
+  assert.deepEqual(readJSON(path.join(dir, CLIPS_FILE)).map(({ title }) => title), ['best', 'later']);
+});
+
 test('no key, an empty answer or an error leaves what was saved, and an error never says the secret', async (t) => {
   const old = [{ title: 'old', url: 'https://www.twitch.tv/one/clip/old', views: 1 }];
   const dir = tempFolder(t, { 'tournaments.json': [night], [CLIPS_FILE]: old });

@@ -7,6 +7,7 @@ import { dstr } from '../stats/dates.mjs';
 const DAY = 86_400;
 // twitch's ids for Ultimate and Melee, since the channels stream other games too
 const SMASH = new Set(['504461', '16282']);
+const SAME_MOMENT = 60; // seconds between people clipping the same thing live
 const PAGES = 10; // of 100, which is as far back as twitch goes
 
 // the channels under Follow. a link there is one address, or several by name
@@ -19,6 +20,7 @@ export function eventClips(clips, nights) {
   return clips
     .filter(({ game, at }) => SMASH.has(game) && (days.has(dstr(at)) || days.has(dstr(at - DAY))))
     .sort((a, b) => b.views - a.views)
+    .filter(({ at }, i, all) => !all.slice(0, i).some((better) => Math.abs(better.at - at) < SAME_MOMENT))
     .map(({ title, url, views }) => ({ title, url, views }));
 }
 
