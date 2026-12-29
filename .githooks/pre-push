@@ -6,7 +6,7 @@ live=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
 unset $(git rev-parse --local-env-vars)
 while read -r _ _ remote _; do
   [ "$remote" = refs/heads/master ] || continue
-  (cd "$live" && node series/deploy-on-push.mjs ${SKIP_TESTS:+--skip-tests} >> series/refresh.log 2>&1 < /dev/null &)
+  (cd "$live" && exec node series/deploy-on-push.mjs ${SKIP_TESTS:+--skip-tests}) >> "$live/series/refresh.log" 2>&1 < /dev/null &
   echo "deploying both sites in the background, see series/refresh.log"
 done
 exit 0
