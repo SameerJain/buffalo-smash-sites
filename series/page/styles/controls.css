@@ -21,40 +21,41 @@
   cursor: pointer;
 }
 
-/* a chart with one series waits in gray until it plays, while Play glows and a shine passes over it */
-#runs-chart.waiting .nmark {
-  fill: #a3a8b0;
+/* a card with one series is only Play until it's pressed. then the rest shows */
+#runs.waiting :is(#runs-totals, #runs-chart, #runs-slider, .playspeed) {
+  display: none;
 }
 
-#runs-chart.waiting .nline {
-  stroke: #a3a8b0;
-}
-
-#runs-play.waiting {
+#runs.waiting #runs-play {
+  padding: 12px 36px;
+  font-size: 17px;
   background: linear-gradient(110deg, transparent 40%, rgb(255 255 255 / 35%) 50%, transparent 60%) 150% 0 / 250% 100% no-repeat var(--brand);
-  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 55%);
+}
+
+#runs.waiting #runs-now {
+  flex: 0 1 auto;
+}
+
+#runs.waiting #runs-play:hover {
+  background-color: color-mix(in srgb, var(--brand) 80%, #fff);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  #runs-play.waiting {
-    animation: nudge 2.8s ease-in-out infinite;
+  #runs.waiting #runs-play {
+    transition: transform 0.2s, background-color 0.2s;
+    animation: shine 3.5s ease-in-out infinite;
+  }
+
+  #runs.waiting #runs-play:hover {
+    transform: scale(1.06);
+    animation-duration: 1.2s;
   }
 }
 
-@keyframes nudge {
-  0% {
-    background-position: 150% 0;
-    box-shadow: inset 0 0 0 2px transparent;
-  }
-
-  30% {
-    box-shadow: inset 0 0 0 2px rgb(255 255 255 / 55%);
-  }
-
+@keyframes shine {
   60%,
   100% {
     background-position: -50% 0;
-    box-shadow: inset 0 0 0 2px transparent;
   }
 }
 

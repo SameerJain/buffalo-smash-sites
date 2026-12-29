@@ -296,9 +296,11 @@ test('each game\'s page lists only its own doubles', () => {
   }
 });
 
-test('the numbered series chart says what each side is', () => {
-  const card = cardOf(readPage(`${MNSB}/index.html`), 'runs');
-  for (const label of ['Date', 'Event number']) assert.equal(card.split(`>${label}</text>`).length, 3, `${label}, wide and narrow`);
+test('the series chart draws event numbers for several series and players so far for one, and says so', () => {
+  for (const [site, label] of [[MNSB, 'Players so far'], [UB, 'Event number']]) {
+    const card = cardOf(readPage(`${site}/index.html`), 'runs');
+    for (const side of ['Date', label]) assert.equal(card.split(`>${side}</text>`).length, 3, `${side}, wide and narrow`);
+  }
 });
 
 test('About says what a page covers and links the TOs behind it, most events first', (t) => {

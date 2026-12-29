@@ -79,7 +79,12 @@ export function playAttendance(document, window, playback, tallyNumber, steps, n
 export function playRuns(document, window, playback, tallyNumber, steps, snapshots) {
   document.addEventListener('DOMContentLoaded', () => {
     const marks = [...document.querySelectorAll('#runs-chart [data-i]')];
-    const nudged = ['runs-chart', 'runs-play'].map((id) => document.getElementById(id));
+    const card = document.getElementById('runs');
+    const charts = [...document.querySelectorAll('#runs-chart svg')].map((svg) => {
+      const [, , width, height] = svg.getAttribute('viewBox').split(' ').map(Number);
+      return { svg, width, height, dots: svg.querySelectorAll('.nmark') };
+    });
+    const alone = steps.length > 1 && steps.every(([series]) => series === steps[0][0]);
     const element = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
 
     const showWinners = (game, winners) => {
@@ -97,7 +102,13 @@ export function playRuns(document, window, playback, tallyNumber, steps, snapsho
     };
 
     const show = (step) => {
-      for (const each of nudged) each.classList.toggle('waiting', false);
+      card.classList.toggle('waiting', false);
+      // one series only climbs, so its chart is cut off just over the newest dot and gets taller as it goes
+      if (alone) for (const { svg, width, height, dots } of charts) {
+        const top = Math.max(0, Number(dots[step].getAttribute('cy') ?? dots[step].getAttribute('y')) - 14);
+        svg.setAttribute('viewBox', `0 ${top} ${width} ${height - top}`);
+        svg.setAttribute('height', String(height - top));
+      }
       for (const mark of marks) mark.style.display = Number(mark.dataset.i) <= step ? '' : 'none';
       const [series, number, date, people, isNew, color] = steps[step];
       const swatch = document.createElement('span');
@@ -110,9 +121,10 @@ export function playRuns(document, window, playback, tallyNumber, steps, snapsho
     };
     const showStep = playback(document, window, tallyNumber, { id: 'runs', numbers: snapshots, everyMs: 140, show });
     showStep(steps.length - 1);
-    // one series is only a straight line until it plays, so it waits in gray and Play asks for a click
-    if (steps.length > 1 && steps.every(([series]) => series === steps[0][0])) {
-      for (const each of nudged) each.classList.toggle('waiting', true);
+    // one series is a story about growing, so there's only Play until someone presses it, and the chart grows with it
+    if (alone) {
+      card.classList.toggle('waiting', true);
+      document.getElementById('runs-now').textContent = `Watch it grow from #${steps[0][1]} to #${steps.at(-1)[1]}`;
     }
   });
 }

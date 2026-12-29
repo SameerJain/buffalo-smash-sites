@@ -111,8 +111,8 @@ export function runColor(i, name) {
   return colors[i % colors.length];
 }
 
-function numberGrid({ width, height, margin, x, y, from, to, highest }) {
-  const step = highest > 30 ? 10 : highest > 12 ? 5 : 2;
+function numberGrid({ width, height, margin, x, y, from, to, highest, players }) {
+  const step = highest > 200 ? 50 : highest > 30 ? 10 : highest > 12 ? 5 : 2;
   const levels = Array.from({ length: Math.floor(highest / step) + 1 }, (_, i) => i * step).map((number) =>
     `<line x1="${margin.left}" x2="${width - margin.right}" y1="${y(number)}" y2="${y(number)}" stroke="#e6e6e6"/>`
     + `<text x="${margin.left - 6}" y="${y(number) + 4}" font-size="11" text-anchor="end" fill="#666">${number || ''}</text>`);
@@ -120,21 +120,26 @@ function numberGrid({ width, height, margin, x, y, from, to, highest }) {
     `<line x1="${x(startAt)}" x2="${x(startAt)}" y1="${margin.top}" y2="${height - margin.bottom}" stroke="#eee"/>`
     + `<text x="${x(startAt)}" y="${height - margin.bottom + 18}" font-size="11" text-anchor="middle" fill="#666">${year}</text>`);
   const [midX, midY] = [(margin.left + width - margin.right) / 2, (margin.top + height - margin.bottom) / 2];
+  // a chart that grows from the bottom has its name down there, so it's never cut in half
+  const side = players ? { at: height - margin.bottom, anchor: 'start', label: 'Players so far' } : { at: midY, anchor: 'middle', label: 'Event number' };
   const labels = `<text x="${midX}" y="${height - 6}" font-size="12" text-anchor="middle" fill="#666">Date</text>`
-    + `<text transform="translate(14 ${midY}) rotate(-90)" font-size="12" text-anchor="middle" fill="#666">Event number</text>`;
+    + `<text transform="translate(14 ${side.at}) rotate(-90)" font-size="12" text-anchor="${side.anchor}" fill="#666">${side.label}</text>`;
   return `<rect width="${width}" height="${height}" fill="var(--card,#fff)"/>${levels.join('')}${years.join('')}${labels}`;
 }
 
+export const numberedNights = (runs) => runs
+  .flatMap((run, s) => run.nights.map((night) => ({ ...night, s, series: run.name, color: runColor(s, run.name) })))
+  .sort(byStart)
+  .map((night, i) => ({ ...night, i }));
+
 // every numbered night by date and the number on it, so each series climbs and the next one drops back down. every
-// mark carries its place in date order, which the play button goes by. dot is half as wide as a mark
-export function numberChart(runs, { width = 900, height = 320, dot = 3.5 } = {}) {
-  const nights = runs
-    .flatMap((run, s) => run.nights.map((night) => ({ ...night, s, series: run.name, color: runColor(s, run.name) })))
-    .sort(byStart)
-    .map((night, i) => ({ ...night, i }));
+// mark carries its place in date order, which the play button goes by. dot is half as wide as a mark. one series only
+// climbs in a straight line, so players draws how many different people had come by each night instead
+export function numberChart(runs, { width = 900, height = 320, dot = 3.5, players = null } = {}) {
+  const nights = numberedNights(runs).map((night) => ({ ...night, level: players ? players[night.i] : night.number }));
   const margin = { left: 50, right: 14, top: 14, bottom: 46 };
   const [from, to] = [nights[0].startAt, nights.at(-1).startAt];
-  const highest = Math.max(...nights.map((night) => night.number));
+  const highest = Math.max(...nights.map((night) => night.level));
   const x = (at) => margin.left + ((at - from) / (to - from || 1)) * (width - margin.left - margin.right);
   const y = (number) => height - margin.bottom - (number / highest) * (height - margin.top - margin.bottom);
 
@@ -143,19 +148,19 @@ export function numberChart(runs, { width = 900, height = 320, dot = 3.5 } = {})
   const climbs = nights.map((night) => {
     const prior = before.get(night.s);
     before.set(night.s, night);
-    return prior ? `<line class="nline" data-i="${night.i}" x1="${px(x(prior.startAt))}" y1="${px(y(prior.number))}"`
-      + ` x2="${px(x(night.startAt))}" y2="${px(y(night.number))}" stroke="${night.color}" stroke-width="2"/>` : '';
+    return prior ? `<line class="nline" data-i="${night.i}" x1="${px(x(prior.startAt))}" y1="${px(y(prior.level))}"`
+      + ` x2="${px(x(night.startAt))}" y2="${px(y(night.level))}" stroke="${night.color}" stroke-width="2"/>` : '';
   });
   const marks = nights.map((night) => {
-    const [cx, cy] = [x(night.startAt), y(night.number)];
+    const [cx, cy] = [x(night.startAt), y(night.level)];
     const shape = isMeleeRun(night.series)
       ? `rect x="${px(cx - dot)}" y="${px(cy - dot)}" width="${dot * 2}" height="${dot * 2}"`
       : `circle cx="${px(cx)}" cy="${px(cy)}" r="${dot}"`;
     return `<${shape} class="dot nmark" data-i="${night.i}" data-k="n:${night.id}" data-x="${dstr(night.startAt)}"`
-      + ` data-y="#${night.number}" fill="${night.color}"/>`;
+      + ` data-y="${players ? `#${night.number}, ~${night.level} players so far` : `#${night.number}`}" fill="${night.color}"/>`;
   });
   const svg = `<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" `
-    + 'aria-label="The number on each event by date, dropping back down with each new series">'
-    + `${numberGrid({ width, height, margin, x, y, from, to, highest })}${climbs.join('')}${marks.join('')}</svg>`;
-  return { svg, nights };
+    + `aria-label="${players ? 'How many different players had come by each event' : 'The number on each event by date, dropping back down with each new series'}">`
+    + `${numberGrid({ width, height, margin, x, y, from, to, highest, players })}${climbs.join('')}${marks.join('')}</svg>`;
+  return svg;
 }

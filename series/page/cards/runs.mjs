@@ -5,7 +5,7 @@ import { readRows } from '../../shared/files.mjs';
 import { dstr } from '../../stats/dates.mjs';
 import { listedPlayers } from '../../stats/entrants.mjs';
 import { barList, wideAndNarrow } from '../charts.mjs';
-import { isMeleeRun, numberChart, runColor } from '../history.mjs';
+import { isMeleeRun, numberChart, numberedNights, runColor } from '../history.mjs';
 import { nightLink } from '../links.mjs';
 import { card, dateHtml, esc, scrollTable } from '../page.mjs';
 import { ALL_OF_IT } from '../../stats/totals.mjs';
@@ -43,9 +43,11 @@ function runningTotals({ counted, mainStandings, standings, meleeSeriesNights, d
 export function runsCard(page) {
   const { view, runs, addPopup } = page;
   if (runs.length < (view?.totals ? 1 : 2)) return null;
-  const { svg, nights } = numberChart(runs);
+  const nights = numberedNights(runs);
+  const totals = runningTotals(page, nights);
+  const players = runs.length === 1 ? totals.map((by) => by.uniqueEntrants) : null;
   // bigger dots on the phone one, since they get tapped
-  const narrow = numberChart(runs, { width: 380, height: 300, dot: 5 });
+  const svgs = wideAndNarrow(numberChart(runs, { players }), numberChart(runs, { width: 380, height: 300, dot: 5, players }));
   for (const night of nights) addPopup(`n:${night.id}`, {
     title: `${night.series} #${night.number}`, links: [{ ...nightLink(night), d: dstr(night.startAt) }],
   });
@@ -60,7 +62,7 @@ export function runsCard(page) {
   return {
     id: 'runs', label: 'The series',
     html: card('runs', `The series: ${title}`,
-      `${runsPlayer(steps, runningTotals(page, nights))}<div class="scroll" id="runs-chart">${wideAndNarrow(svg, narrow.svg)}</div>`
+      `${runsPlayer(steps, totals)}<div class="scroll" id="runs-chart">${svgs}</div>`
       + runsTable(page)
       + (runs.length > 1 ? `<h3>Average attendance by series</h3>${chart}` : ''), '#f58518'),
   };

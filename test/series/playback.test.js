@@ -35,8 +35,8 @@ const controlsOf = (document, id) => {
 };
 
 function runsPage(steps = STEPS, snapshots = SNAPSHOTS) {
-  const marks = steps.map((step, i) => `<circle data-i="${i}"/>`).join('');
-  const page = fakePage(`${runsPlayer(steps, snapshots)}<div id="runs-chart">${marks}</div>`);
+  const marks = steps.map((step, i) => `<circle class="nmark" data-i="${i}" cy="${100 - i * 80}"/>`).join('');
+  const page = fakePage(`<div id="runs">${runsPlayer(steps, snapshots)}<div id="runs-chart"><svg viewBox="0 0 300 120">${marks}</svg></div></div>`);
   sortTables(page.document, page.window);
   playRuns(page.document, page.window, playback, tallyNumber, steps, snapshots);
   page.document.dispatch('DOMContentLoaded');
@@ -71,21 +71,22 @@ test('the slider moves the marks, the totals and both winners tables', () => {
   assert.deepEqual([board('ultimate').length, board('melee')], [5, ['Winner 7']]);
 });
 
-test('one series waits in gray with a nudge on Play, and any move ends both. more than one never waits', () => {
-  const waiting = ({ document }) => ['runs-chart', 'runs-play'].map((id) => document.getElementById(id).classList.contains('waiting'));
-  assert.deepEqual(waiting(runsPage()), [false, false]);
+test('one series is only Play until something moves it, then its chart grows with each event. more than one never waits', () => {
+  const waiting = ({ document }) => document.getElementById('runs').classList.contains('waiting');
+  const grown = ({ document }) => document.querySelector('#runs-chart svg').getAttribute('viewBox');
+  const several = runsPage();
+  assert.deepEqual([waiting(several), grown(several)], [false, '0 0 300 120']);
   const one = () => runsPage(STEPS.slice(0, 2), SNAPSHOTS.slice(0, 2));
   const [played, moved] = [one(), one()];
-  assert.deepEqual([waiting(played), waiting(moved)], [[true, true], [true, true]]);
-  // the numbers beside it are still the newest
-  assert.deepEqual(played.tally(), ['2', '2', '~1,200', '12', '30']);
+  assert.deepEqual([waiting(played), played.now.textContent], [true, 'Watch it grow from #1 to #2']);
   played.play.click();
-  moved.moveTo(0);
-  assert.deepEqual([waiting(played), waiting(moved)], [[false, false], [false, false]]);
+  assert.deepEqual([waiting(played), grown(played), played.tally()[0]], [false, '0 86 300 34', '1']);
   played.page.timer.tick();
-  assert.deepEqual(waiting(played), [false, false]);
+  assert.deepEqual([waiting(played), grown(played), played.tally()[0]], [false, '0 6 300 114', '2']);
+  moved.moveTo(0);
+  assert.equal(waiting(moved), false);
   // a single event has nothing to play
-  assert.deepEqual(waiting(runsPage(STEPS.slice(0, 1), SNAPSHOTS.slice(0, 1))), [false, false]);
+  assert.equal(waiting(runsPage(STEPS.slice(0, 1), SNAPSHOTS.slice(0, 1))), false);
 });
 
 test('attendance shows the whole chart until Play, then reveals it by date and ends back on the whole chart', () => {

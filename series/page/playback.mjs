@@ -46,10 +46,10 @@ const RUN_TOTALS = {
 // what cumulativeSnapshots says by then
 export function runsPlayer(steps, snapshots) {
   const { winners, ...totals } = snapshots.at(-1);
-  return `${controls('runs', steps)}<h3>Running totals, all games</h3>${tally('runs', RUN_TOTALS, totals)}`
+  return `${controls('runs', steps)}<div id="runs-totals"><h3>Running totals, all games</h3>${tally('runs', RUN_TOTALS, totals)}`
     + '<h3>Top winners so far</h3>'
     + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:0 24px">'
-    + `${winnersBoard('Ultimate', winners)}${winnersBoard('Melee', winners)}</div>`
+    + `${winnersBoard('Ultimate', winners)}${winnersBoard('Melee', winners)}</div></div>`
     + inlineScript(call(playRuns, playback, tallyNumber, steps, snapshots));
 }
 
