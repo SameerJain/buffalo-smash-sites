@@ -6,10 +6,9 @@ import { DAY } from '../../src/time.js';
 import { MAIN_BRACKET_RE } from '../shared/brackets.mjs';
 import { writeAtomic } from '../shared/files.mjs';
 import { validateSeries } from '../stats/checks.mjs';
-import { winnerOf } from '../stats/entrants.mjs';
 import { wrapUp } from './cards/wrapped.mjs';
 import { writeDataFiles } from './data-files.mjs';
-import { copyIcons, writeImages } from './images.mjs';
+import { copyIcons } from './images.mjs';
 import { linksFor } from './links.mjs';
 import { loadPage } from './load.mjs';
 import { workOut } from './numbers.mjs';
@@ -20,21 +19,6 @@ import { pageHtml } from './shell.mjs';
 
 // what a browser can hold on to without asking, in seconds: a year for the font and a week for the character icons
 const KEEP = { '/fonts/(.*)': 365 * DAY, '/images/chars/(.*)': 7 * DAY };
-
-function writeReadme(page) {
-  const { cfg, out, crowds, mainNights, offweekIds, tournaments, biggest, mainStandings, meleeBrackets, coverage } = page;
-  writeAtomic(path.join(out, 'README.md'), cfg.readme({
-    events: crowds.length, numbered: mainNights.length, offweeks: offweekIds.size,
-    // the newest night's number, which a new night moves, so nobody has to keep it up by hand
-    highest: (numberRe) => Math.max(0, ...tournaments.map((t) => Number(t.name.match(numberRe)?.[1] ?? 0))),
-    top: {
-      attendees: biggest[0].attendees,
-      name: biggest.map((night) => night.name).join(' and '), date: biggest.map((night) => night.date).join(' and '),
-    },
-    ultEvents: mainStandings.length, meleeEvents: meleeBrackets.length, redemptionEvents: page.redemptionBrackets.filter(winnerOf).length,
-    totalSets: coverage.sets, totalGames: coverage.sampleGames, charCount: page.characters.length, enteredCount: page.entered.length,
-  }));
-}
 
 // says what looks wrong in the saved data, and what got built
 export function report({ out, standings, bracketLists, tournaments, entrantsOf, sums, shown, mainStandings, coverage, winners, characters }) {
@@ -58,10 +42,6 @@ export function buildSite(slug, options) {
   page.wrapped = wrapUp(page);
 
   copyIcons(page);
-  if (!page.dataFolder) {
-    writeImages(page);
-    writeReadme(page);
-  }
   writeDataFiles(page);
   const ub = page.cfg.look === 'ub';
   if (ub) {

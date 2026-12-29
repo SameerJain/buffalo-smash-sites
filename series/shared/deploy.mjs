@@ -32,7 +32,7 @@ export function checkBuilt(folder) {
   if (problems.length) throw new Error(`not deploying ${folder}: ${problems.join(', ')}`);
 }
 
-// how many events a built page counts, from its Events tile. the hub has none
+// how many events a built page counts, from its Events tile
 const eventsOnPage = (html) => {
   const found = html.match(/data-k="metric:events"><span>[^<]*<\/span><b>([\d,]+)</);
   return found ? Number(found[1].replace(/,/g, '')) : null;

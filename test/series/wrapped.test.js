@@ -54,8 +54,8 @@ test('each year gets its own numbers and winners, newest first', () => {
   });
   assert.deepEqual(page.wrapped.map(({ year }) => year), [2026, 2025, 2024]);
   // 6 nights of 3 pairs and 3 of 1, ten sets each
-  assert.match(textOf(bodyOf(page, 2025)), /^9 events · ~3 players · 1 first-timer · 210 Ultimate sets · 3 people per event, 1 more than 2024 /);
-  assert.match(textOf(bodyOf(page, 2026)), /3 people per event, the same as 2025/);
+  assert.match(textOf(bodyOf(page, 2025)), /^9 events · ~3 players · 1 first-timer · 210 Ultimate sets · 3 average avg\. entrants, 1 more than 2024 /);
+  assert.match(textOf(bodyOf(page, 2026)), /3 average avg\. entrants, the same as 2025/);
   const values = Object.entries(tilesOf(bodyOf(page, 2025))).map(([label, { value }]) => [label, value]);
   assert.deepEqual(Object.fromEntries(values), {
     'Most Wins': 'Bo (6 wins)', 'Most events': 'Ana, Bo (9 events)', 'Best newcomer': '&lt;b&gt;Cy&lt;/b&gt; (6 top 8s)',
@@ -71,7 +71,7 @@ test('each year gets its own numbers and winners, newest first', () => {
 test('nobody is new in a series\' first year, and fewer people than the year before says so', () => {
   const page = seriesOf({ 2024: { orders: weeks(8, [1, 2, 3]) }, 2025: { orders: weeks(10, [1, 2]) } });
   assert.doesNotMatch(bodyOf(page, 2024), /first-timer|Best newcomer|than \d{4}/);
-  assert.match(bodyOf(page, 2025), /2 people per event, 1 fewer than 2024/);
+  assert.match(textOf(bodyOf(page, 2025)), /2 average avg\. entrants, 1 fewer than 2024/);
   // and nobody new turned up the second year either
   assert.doesNotMatch(bodyOf(page, 2025), /first-timer|Best newcomer/);
 });
@@ -86,8 +86,8 @@ test('a year without much in it gets nothing, and neither do the short pages', (
 
 test('a year\'s character needs enough games reported, and random isn\'t one', () => {
   const picks = (games) => seriesOf({ 2026: { orders: weeks(10, [1, 2]), characters: [['Fox', 'Falco', games], ['Random Character', 'Falco', games]] } });
-  assert.equal(tilesOf(bodyOf(picks(10), 2026))['Top character'].value, 'Falco (200 games)');
-  assert.equal(tilesOf(bodyOf(picks(1), 2026))['Top character'], undefined);
+  assert.equal(tilesOf(bodyOf(picks(10), 2026))['Most reported character'].value, 'Falco (200 games)');
+  assert.equal(tilesOf(bodyOf(picks(1), 2026))['Most reported character'], undefined);
 });
 
 test('a new event changes the recap through december 31 in Buffalo, and one after that doesn\'t', () => {
@@ -117,7 +117,7 @@ test('the top only has the year ending, and the archive has them all', (t) => {
 test('the top only compares with the year before when more people came', () => {
   const said = (before, after) => {
     const page = seriesOf({ 2024: { orders: weeks(10, before), rounds: 20 }, 2025: { orders: weeks(10, after), rounds: 20 } });
-    return [bodyOf(page, 2025), topOf(page, 2025)].map((html) => textOf(html).match(/per event(.*?than 2024|, the same as 2024)?/)[1]);
+    return [bodyOf(page, 2025), topOf(page, 2025)].map((html) => textOf(html).match(/entrants(.*?than 2024|, the same as 2024)?/)[1]);
   };
   assert.deepEqual(said([1, 2], [1, 2, 3]), [', 1 more than 2024', ', 1 more than 2024']);
   assert.deepEqual(said([1, 2, 3], [1, 2]), [', 1 fewer than 2024', undefined]);

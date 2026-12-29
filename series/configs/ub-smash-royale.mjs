@@ -1,4 +1,3 @@
-import { ubReadme } from './readmes.mjs';
 
 const BOTH_ERAS = 'from before and after the club became the Smash Royale Series';
 const JUST_THESE = 'Every card counts just these.';
@@ -173,5 +172,4 @@ export default {
     { name: 'Melee @ UB Smash Club', season: '2025', re: /melee @ ub/i },
     { name: 'Midweek Melee at UB', season: 'Since fall 2025', re: /midweek melee/i },
   ],
-  readme: ubReadme,
 };

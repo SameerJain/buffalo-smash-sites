@@ -1,4 +1,4 @@
-// who is who. account links and owner-confirmed guest ids are shared by every view and the hub
+// who is who. account links and owner-confirmed guest ids are shared by every view
 import path from 'node:path';
 import { everySeries, readFolders, readJSON, ROOT } from '../shared/files.mjs';
 import { listedPlayers } from './entrants.mjs';

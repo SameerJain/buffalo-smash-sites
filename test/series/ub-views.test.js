@@ -19,7 +19,7 @@ const wordsOf = (view, id) => {
 
 test('every view is built, into a data folder of its own', () => {
   assert.deepEqual(UB_PAGES.map((file) => file.split('/').at(-1)).sort(), views.map((view) => view.file).sort());
-  // royale.html writes the ones the hub reads, straight into data/
+  // royale.html writes its own straight into data/
   const folders = readdirSync(`${UB}/data`, { withFileTypes: true }).filter((entry) => entry.isDirectory());
   assert.equal(folders.length, views.length - 1);
 });
@@ -192,15 +192,3 @@ test('a venue goes by its building, and opens the tournaments played there', () 
   for (const [, key, events] of venues) assert.ok(popups[key].links.length >= Number(events), key);
 });
 
-test('the README names every off-weeks page and says what its numbers count', () => {
-  const context = {
-    events: 12, numbered: 8, offweeks: 4, highest: () => 8, top: { name: 'Example night', attendees: 23, date: '2026-10-01' },
-    ultEvents: 8, meleeEvents: 2, redemptionEvents: 3, totalSets: 40, totalGames: 80, charCount: 6, enteredCount: 31,
-  };
-  const readme = VIEWER['ub-smash-royale'].readme(context);
-  for (const { file } of views.filter((view) => view.nights === 'off')) assert.ok(readme.includes(`\`${file}\``), file);
-  for (const text of [readme, VIEWER['monday-night-smashball'].readme(context)]) {
-    assert.match(text, /Unique lifetime players: ~31, a best guess/);
-    assert.match(text, /Largest Attendance: Example night, 23 attendees, 2026-10-01/);
-  }
-});

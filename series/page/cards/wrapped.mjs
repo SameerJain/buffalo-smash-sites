@@ -17,6 +17,9 @@ const MIN_SETS = 100;
 // hardly anyone reports characters for some games, and a handful of games can't pick one for a whole year
 const MIN_CHARACTER_GAMES = 100;
 
+// a phone gets the short word
+const AVERAGE = '<span class="full">average</span><span class="short">avg.</span>';
+
 const MONTH_DAY = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' });
 
 // a page built through january 10 still wraps the year before
@@ -55,7 +58,7 @@ function awardsOf(page, { brackets, games, pairs, regulars, nights, newcomers })
       link: ({ a, b, aSets, bSets }) => `${personLink(a.id, a.tag)} ${aSets}–${bSets} ${personLink(b.id, b.tag)}`,
     },
     {
-      label: 'Top character', rows: reported >= MIN_CHARACTER_GAMES ? characters : [], by: 'games', unit: ['game'],
+      label: 'Most reported character', rows: reported >= MIN_CHARACTER_GAMES ? characters : [], by: 'games', unit: ['game'],
       name: ({ name }) => name, link: ({ name }) => `${esc(name)}${charHead(game, name)}`,
     },
     { label: 'Most sets played', rows: setsPlayed(pairs), by: 'sets', unit: ['set'], ...person },
@@ -103,7 +106,7 @@ function yearInNumbers(page, { year, avgAtt }, { nights, regulars, newcomers, se
     ...(newcomers.size ? [opensPeople(`wr:${year}:new`, firstTimers, `${firstTimers} · ${year}`, [...newcomers])] : []),
     opens('sets', `${sets.count.toLocaleString('en-US')} ${game} sets`, { links: sets.rows.map((row) => resultLink(row)) }),
   ];
-  const line = (more) => `<p>${facts.join(' · ')} · ${avgAtt} people per event${more ? `, ${compared} ${year - 1}` : ''}</p>`;
+  const line = (more) => `<p>${facts.join(' · ')} · ${avgAtt} ${AVERAGE} entrants${more ? `, ${compared} ${year - 1}` : ''}</p>`;
   // the top of a page only brings up the year before when more people came this year
   return { numbers: line(before), topNumbers: line(change > 0) };
 }

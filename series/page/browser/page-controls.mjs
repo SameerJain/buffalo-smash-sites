@@ -28,11 +28,14 @@ export function wireControls(document, window) {
     };
   }
 
-  // the next event comes off once it's started and Wrapped only shows in its season. the page can be days old, so it checks
+  // the next event comes off once it's over and Wrapped only shows in its season. the page can be days old, so it checks
   const now = Date.now() / 1000;
   for (const part of document.querySelectorAll('[data-until]')) {
     const { from = 0, until } = part.dataset;
     if (now >= Number(from) && now < Number(until)) part.hidden = false;
     else part.remove();
+  }
+  for (const part of document.querySelectorAll('[data-starts]')) {
+    if (now >= Number(part.dataset.starts)) part.textContent = part.dataset.then;
   }
 }

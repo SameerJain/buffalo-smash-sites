@@ -1,4 +1,4 @@
-// the numbers at the top of a page, its running totals and the hub's all come out of one pass, so no two can disagree.
+// the numbers at the top of a page and its running totals come out of one pass, so no two can disagree.
 // that pass counts a date, a bracket, a set source and a person once, however many folders or pages name them
 import path from 'node:path';
 import { cumulativeSnapshots } from './timeline.mjs';

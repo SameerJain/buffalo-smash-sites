@@ -1,4 +1,3 @@
-import { mondayReadme } from './readmes.mjs';
 
 const listOf = (what) => `Every ${what}, with a link to its start.gg page. Click any header to sort.`;
 const onlyGame = (game) => `Only the ${game} brackets at Monday Night SmashBall that have sets on start.gg. `
@@ -71,5 +70,4 @@ export default {
       listNote: listOf('event with a Rivals of Aether bracket that was played'),
     },
   ],
-  readme: mondayReadme,
 };

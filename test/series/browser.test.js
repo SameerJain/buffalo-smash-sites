@@ -206,7 +206,9 @@ test('a chart layer\'s box shows and hides it, and what only shows for a while g
     + '<div class="attchart"><g class="s-avg"></g></div><p class="s-avg"></p>'
     + `<div id="over" data-until="${now - 5}"></div><div id="ahead" data-until="${now + 500}"></div>`
     + `<div id="early" hidden data-from="${now + 50}" data-until="${now + 500}"></div>`
-    + `<div id="inseason" hidden data-from="${now - 50}" data-until="${now + 500}"></div>`);
+    + `<div id="inseason" hidden data-from="${now - 50}" data-until="${now + 500}"></div>`
+    + `<h2 id="started" data-starts="${now - 5}" data-then="Current event">Next event</h2>`
+    + `<h2 id="soon" data-starts="${now + 500}" data-then="Current event">Next event</h2>`);
   wireControls(document, window);
   const box = document.querySelector('.toggles input');
   box.dispatch('change');
@@ -218,6 +220,7 @@ test('a chart layer\'s box shows and hides it, and what only shows for a while g
   assert.equal(document.getElementById('early'), null);
   assert.ok(document.getElementById('ahead'));
   assert.equal(document.getElementById('inseason').hidden, false);
+  assert.deepEqual(['started', 'soon'].map((id) => document.getElementById(id).textContent), ['Current event', 'Next event']);
 });
 
 const POPUP = '<div id="winmodal" style="display:none"><h3 id="winmodal-title"></h3><button id="winmodal-x"></button>'

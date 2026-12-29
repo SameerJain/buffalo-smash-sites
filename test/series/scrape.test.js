@@ -5,7 +5,7 @@ import test from 'node:test';
 import { scrapeExtraGame } from '../../series/scrape/extra-games.mjs';
 import { belongsToSeries, findNextEvent } from '../../series/scrape/discover.mjs';
 import { mergeJsonl, mergeRows, noNights } from '../../series/scrape/night-files.mjs';
-import { scrapeMeleeNight, scrapeOffWeek, scrapeOnWeek } from '../../series/scrape/nights.mjs';
+import { addOffWeek, scrapeMeleeNight, scrapeOneOff } from '../../series/scrape/nights.mjs';
 import { getCharGames, getEvents, searchTournaments, setResults } from '../../series/scrape/scrape.mjs';
 import { readRegistry, readRows } from '../../series/shared/files.mjs';
 import { entrant, event, fakeSeries, MELEE, night, placed, ULT, wonSet } from '../helpers/series-startgg.js';
@@ -103,24 +103,27 @@ test('the next event is the soonest of the series from a known TO with a Smash b
   });
   const found = [
     upcoming(4, 4000), upcoming(3, 3000),
-    // already started, somewhere else, a venue's other game, and a stranger's name that fits the series
-    upcoming(1, 500), upcoming(5, 1500, { venueAddress: 'Elsewhere' }), upcoming(2, 2000),
+    // already over, somewhere else, a venue's other game, and a stranger's name that fits the series
+    upcoming(1, 500, { endAt: 900 }), upcoming(5, 1500, { venueAddress: 'Elsewhere' }), upcoming(2, 2000),
     upcoming(6, 1200, { name: 'Smash Royale FREE PRIZES at scam.example', owner: { slug: 'user/stranger' } }),
   ];
   const known = new Set(['user/to']);
   fakeSeries({ found: () => found, events: (id) => [event(9, 'Main', 0, id === 2 ? { id: 43868 } : ULT)] });
   assert.deepEqual(await findNextEvent(cfg, 1000, known), {
-    id: 3, name: 'Smash Royale 3', slug: 'tournament/3', startAt: 3000, isOnline: false, venueName: null,
+    id: 3, name: 'Smash Royale 3', slug: 'tournament/3', startAt: 3000, endAt: 3000 + 6 * 3600, isOnline: false, venueName: null,
     venueAddress: '45 Lee Rd, Clemens Hall', city: null, addrState: null,
   });
+  // one that's still going comes before the next one
+  found.push(upcoming(7, 800, { endAt: 1100 }));
+  assert.equal((await findNextEvent(cfg, 1000, known)).id, 7);
   // nobody known means nothing shows, however good it looks
   assert.equal(await findNextEvent(cfg, 1000), null);
 });
 
-test('an on week saves its main bracket, redemption and melee, and who came to the rest', async () => {
+test('a night saves its main bracket, redemption and melee, and who came to the rest', async () => {
   fakeSeries({ standings: () => placed(1), entrants: () => [entrant(1)], sets: () => [] });
   const out = noNights();
-  assert.equal(await scrapeOnWeek(night(100, 1000, [
+  assert.equal(await scrapeOneOff(night(100, 1000, [
     event(1, 'Ultimate Singles', 40), event(2, 'Redemption Bracket', 18), event(3, 'The Bull Pen'), event(4, 'Melee Singles', 9, MELEE),
     event(5, 'Nickelodeon All-stars', 8, { id: 999 }),
   ]), out), true);
@@ -133,9 +136,8 @@ test('an on week saves its main bracket, redemption and melee, and who came to t
   );
   // a tiny online night still crowned someone, and a redemption bracket that size has a winner too
   const tiny = noNights();
-  await scrapeOnWeek(night(101, 1000, [event(13, 'Ultimate Singles', 4), event(14, 'Redemption', 3), event(17, 'Redemption', 1)]), tiny);
+  await scrapeOneOff(night(101, 1000, [event(13, 'Ultimate Singles', 4), event(14, 'Redemption', 3), event(17, 'Redemption', 1)]), tiny);
   assert.deepEqual(eventIdsOf(tiny.standings), [13, 14]);
-  assert.equal(await scrapeOnWeek(night(102, 1000, [event(12, 'Ultimate Doubles', 8)]), tiny), false);
 });
 
 test('an off week saves who came and its winner, and only a real singles bracket joins the rivalries', async () => {
@@ -146,8 +148,7 @@ test('an off week saves who came and its winner, and only a real singles bracket
     201: [event(8, 'Ultimate Doubles', 13), event(9, 'Melee Singles', 5, MELEE)],
     // a redemption bracket's results are only worth saving when it has some
     202: [event(10, 'Ultimate Singles', 20), event(11, 'Redemption', 4), event(12, 'Redemption 2', 4)],
-  })) assert.equal(await scrapeOffWeek(night(Number(id), 1000, events), out), true);
-  assert.deepEqual(out.offNights.map((each) => [each.id, each.events]), [[200, undefined], [201, undefined], [202, undefined]]);
+  })) assert.equal(await addOffWeek(night(Number(id), 1000, events), out), true);
   assert.deepEqual(out.offAttendance.map((row) => row.eventIds), [[6], [8], [10, 11, 12]]);
   // each one's winner goes by its main bracket, whatever the format
   assert.deepEqual([out.offChars, out.offStandings, out.melee, out.standings, out.nights].map(eventIdsOf), [
@@ -159,7 +160,7 @@ test('a night of melee is its own kind, and saves its brackets however small', a
   fakeSeries({ standings: () => placed(1), entrants: () => [entrant(1)], sets: () => [] });
   const out = noNights();
   // nothing of ultimate to count, the way melee-only club nights stay out of the off weeks
-  assert.equal(await scrapeOffWeek(night(300, 1000, [event(11, 'Melee', 8, MELEE)]), out), false);
+  assert.equal(await addOffWeek(night(300, 1000, [event(11, 'Melee', 8, MELEE)]), out), false);
   assert.equal(await scrapeMeleeNight(night(303, 1000, [event(17)]), out), false);
   assert.deepEqual(out, noNights());
   const events = [event(15, 'Melee Singles', 4, MELEE), event(16, 'Melee Doubles', 0, MELEE)];
@@ -171,7 +172,7 @@ test('an entry a TO added so a bracket would run isn\'t anybody', async () => {
   const named = (name) => ({ name, participants: [{ player: { id: 5, gamerTag: name } }] });
   fakeSeries({ standings: () => placed(1), entrants: () => ['Real', 'filler', 'Filler 2'].map(named), sets: () => [] });
   const out = noNights();
-  await scrapeOnWeek(night(1, 1000, [event(1), event(2, 'Amateur Bracket')]), out);
+  await scrapeOneOff(night(1, 1000, [event(1), event(2, 'Amateur Bracket')]), out);
   assert.deepEqual(out.side[0].entrants.map((each) => each.name), ['Real']);
 });
 

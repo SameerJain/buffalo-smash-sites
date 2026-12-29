@@ -76,7 +76,7 @@ test('a small series builds a whole page, its images and its deploy files', (t) 
   assert.match(html, /of sets include character data/);
   assert.match(html, /Other side events[\s\S]*<i>unknown<\/i>/);
   assert.match(html, /id="map"[\s\S]*Biggest city/);
-  for (const file of ['images/attendance.svg', 'images/chars/1-fox-2.png', 'vercel.json', 'README.md', 'data/winners.csv'])
+  for (const file of ['images/chars/1-fox-2.png', 'vercel.json', 'data/winners.csv'])
     assert.ok(existsSync(path.join(root, 'out', file)), file);
   assert.match(said.join('\n'), /viewer built/);
 });

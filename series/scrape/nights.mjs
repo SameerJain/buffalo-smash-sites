@@ -1,5 +1,4 @@
-// how a night gets scraped into the files it's saved as. the refresh and the UB backfill both go through here, so a night saves
-// the same whichever found it. each of these takes a night with its events and the lists to add to, and is false when the night
+// how a night gets scraped into the files it's saved as. each of these takes a night with its events and the lists to add to, and is false when the night
 // has nothing to save
 import { MELEE, ULTIMATE } from '../../src/startgg/queue.js';
 import { MAIN_BRACKET_RE, OFFWEEK_SINGLES_RE } from '../shared/brackets.mjs';
@@ -33,12 +32,6 @@ async function scrapeMainBracket(night, main, out) {
 
 const namedMain = (night) => night.events.find((event) => inGame(event, ULTIMATE) && MAIN_BRACKET_RE.test(event.name));
 
-export async function scrapeOnWeek(night, out) {
-  const main = namedMain(night);
-  if (main) await scrapeMainBracket(night, main, out);
-  return Boolean(main);
-}
-
 // another group's event at UB, saved like a night of the club's. they call their brackets all sorts of things
 export async function scrapeOneOff(night, out) {
   const main = namedMain(night) ?? offWeekMain(night.events);
@@ -63,10 +56,13 @@ export async function scrapeSeriesNight(night, cfg, out) {
   await addMelee(night, out);
 }
 
+// a house-rule bracket can keep singles in its name, and stays out of the rivalries like the ones that don't
+const isRealSingles = (event) => OFFWEEK_SINGLES_RE.test(event.name) && !/gentleman|anything/i.test(event.name);
+
 // an off week keeps who was there, never its brackets' standings or character stats. a redemption bracket that reported results
 // is the one exception, so its winner can join the redemption ranking, and its singles bracket's sets go in a file of their own
 // for the rivalries. a night with no ultimate isn't one, since melee-only club nights stay out
-export async function addOffWeek(night, out, isSingles) {
+export async function addOffWeek(night, out) {
   const counted = night.events.filter((event) => inGame(event, ULTIMATE));
   if (!counted.length) return false;
   const entrants = [];
@@ -76,7 +72,7 @@ export async function addOffWeek(night, out, isSingles) {
       const top = await getTop8(event.id);
       if (top.length) out.standings.push(standingsRow(night, event, top));
     }
-    if (isSingles(event)) out.offChars.push(await charRow(night, event));
+    if (isRealSingles(event)) out.offChars.push(await charRow(night, event));
   }
   // what its winner goes by on a page that counts off weeks in every card
   const main = offWeekMain(night.events);
@@ -87,19 +83,8 @@ export async function addOffWeek(night, out, isSingles) {
     eventIds: counted.map((event) => event.id),
     events: counted.map((event) => event.name),
     entrants,
-    // tells the set backfill this night's melee is in
-    meleeCheckedAt: Math.floor(Date.now() / 1000),
   });
   return true;
-}
-
-// a house-rule bracket can keep singles in its name, and stays out of the rivalries like the ones that don't
-const isRealSingles = (event) => OFFWEEK_SINGLES_RE.test(event.name) && !/gentleman|anything/i.test(event.name);
-
-export async function scrapeOffWeek({ events, ...night }, out) {
-  const counted = await addOffWeek({ ...night, events }, out, isRealSingles);
-  if (counted) out.offNights.push(night);
-  return counted;
 }
 
 // a night of melee and nothing else. every bracket's top 8 and entrants, and the biggest one's sets

@@ -2,7 +2,6 @@
 // saves it all
 import path from 'node:path';
 import { DAY } from '../../src/time.js';
-import { OFFWEEK_SINGLES_RE } from '../shared/brackets.mjs';
 import { utcDay } from '../stats/dates.mjs';
 import { isNamed, kindOf, searchSeries } from './discover.mjs';
 import { openMisc } from './misc-brackets.mjs';
@@ -34,7 +33,7 @@ function openSeries(dir, cfg, nowSec) {
     },
     'off week': async (night) => {
       await misc.capture(night);
-      const counted = await addOffWeek(night, fresh, (event) => OFFWEEK_SINGLES_RE.test(event.name));
+      const counted = await addOffWeek(night, fresh);
       if (counted) fresh.offNights.push(night);
       return counted;
     },

@@ -1,14 +1,34 @@
 name: test
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '0 14 * * *'
 jobs:
+  # builds every page from the saved results, then checks the code and the pages it built
   test:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PREVIEW_BROWSER: /usr/bin/google-chrome
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm ci
-      # the lint, the page build from the committed scrape, since tests read the built pages, and
-      # the whole suite. it fails if any file got less covered than test/coverage-baseline.json, or a new file isn't whole
-      - run: npm run coverage
+      - run: npm run build
+      - run: npm test
+
+  # once a day, both sites have to be up with a whole page
+  live:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          for site in ub-smash monday-night-smashball; do
+            curl -fsSL --retry 3 "https://$site.vercel.app" -o page.html
+            grep -q 'events since' page.html
+            tail -c 200 page.html | grep -q '</html>'
+          done

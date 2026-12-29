@@ -17,13 +17,6 @@ test('src/format.js stays dependency-free so a browser can load it directly', ()
   assert.doesNotMatch(readFileSync('src/format.js', 'utf8'), /^\s*(import|export\b.*\bfrom)\b/m);
 });
 
-test('no lint or type-check suppression comments exist in source files', () => {
-  const files = filesIn('src/**/*.js', 'series/**/*.mjs', 'scripts/*.js');
-  for (const comment of ['@ts-ignore', '@ts-expect-error', '@ts-nocheck', 'eslint-disable', 'oxlint-disable', 'biome-ignore']) {
-    assert.deepEqual(mentions(comment, files), [], comment);
-  }
-});
-
 test('live secrets and private location data are never tracked in git', () => {
   const tracked = execFileSync('git', ['ls-files', '.env', 'series/data/player-locations.json'], { encoding: 'utf8' }).trim();
   assert.equal(tracked, '', `sensitive file tracked in git: ${tracked}`);

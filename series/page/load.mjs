@@ -21,7 +21,7 @@ export const isOnline = (t) => Boolean(t.isOnline);
 // a view is one of cfg.views, or the only one a series without views has. everyEvent brings in the nights from before a
 // rebrand and has every card count off weeks, place keeps only its online or offline nights, and folder reads a separate
 // set of nights instead of the series' own. dataFolder is where a view's data goes, and the one without one is the series'
-// own page, which also writes the images and the README, so those always match it
+// own page
 const DEFAULTS = {
   root: ROOT, game: 'Ultimate', htmlFile: 'index.html', dataFolder: null, countOffweeks: true, offweeksOnly: false,
   everyEvent: false, place: 'both', folder: null, slim: false, nasbOnly: false,

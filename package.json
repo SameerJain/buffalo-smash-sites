@@ -6,9 +6,8 @@
     "node": ">=22.9"
   },
   "scripts": {
-    "check": "node scripts/check.js",
+    "build": "node series/build-all.mjs",
     "test": "node --test",
-    "coverage": "node scripts/coverage.js",
     "format": "prettier --write ."
   },
   "devDependencies": {

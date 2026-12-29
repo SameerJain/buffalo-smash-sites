@@ -169,3 +169,18 @@ rect.clickable:hover {
 #attended.hide-few tr[data-events='2'] {
   display: none !important;
 }
+
+/* a word that has a short form for phones */
+.short {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .full {
+    display: none;
+  }
+
+  .short {
+    display: inline;
+  }
+}

@@ -1,6 +1,5 @@
 // builds this folder's pages with series/page/site.mjs, one for each game in the toggle at the top. the options are in
-// series/page/load.mjs. index.html (Ultimate) has no data folder of its own, so it's the one whose data/, images/ and
-// README the hub reads
+// series/page/load.mjs.
 import { buildSite } from '../../page/site.mjs';
 
 const PAGES = [

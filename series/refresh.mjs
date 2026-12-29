@@ -30,7 +30,7 @@ import { dueNow, openState, printStatus } from './shared/refresh-state.mjs';
 import { asScript } from './shared/script.mjs';
 
 const STATE_FILE = path.join(ROOT, 'series/refresh-state.json');
-const LOCK_FILE = path.join(ROOT, 'series/refresh.lock');
+export const LOCK_FILE = path.join(ROOT, 'series/refresh.lock');
 const BUILD_TIMEOUT_MS = 20 * 60_000;
 // a finished bracket doesn't change, so an extra game's nights only get asked again for a week, not the 45 days smash gets
 const EXTRA_GAME_RECHECK_DAYS = 7;

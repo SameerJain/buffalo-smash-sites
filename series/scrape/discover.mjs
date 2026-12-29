@@ -9,6 +9,9 @@ import { getEvents, searchTournaments } from './scrape.mjs';
 // TOs rarely post a local further out than this
 const NEXT_EVENT_DAYS = 60;
 
+// start.gg can have no end time, or one that's before the start. then it gets 6 hours
+export const endOf = ({ startAt, endAt }) => (endAt > startAt ? endAt : startAt + DAY / 4);
+
 const NEW_YORK_RE = /^(?:ny|new york)$/i;
 const UB_TOWN_RE = /^(?:buffalo|amherst|williamsville)$/i;
 
@@ -60,17 +63,18 @@ export function kindOf(night, cfg) {
   return cfg.oneOffNameRe && !isNamed(night, cfg.offWeekNameRe) ? 'one-off' : 'off week';
 }
 
-// the soonest event still to come. a venue hosts other games too, so it needs a Smash bracket, and one with no brackets up yet
+// the event going on now, or the soonest one to come. a venue hosts other games too, so it needs a Smash bracket, and one with no brackets up yet
 // waits for the next run. anyone can make a tournament with any name at any venue, and this sits at the top of every page, so
 // it has to be from someone who's run the series on start.gg. a new TO's first event just gets no card
 export async function findNextEvent(cfg, nowSec, knownOwners = new Set()) {
-  const found = await searchSeries(cfg, nowSec, nowSec + NEXT_EVENT_DAYS * DAY);
-  const upcoming = found.filter((tournament) => tournament.startAt > nowSec && knownOwners.has(tournament.owner?.slug))
+  const found = await searchSeries(cfg, nowSec - 2 * DAY, nowSec + NEXT_EVENT_DAYS * DAY);
+  const upcoming = found.filter((tournament) => endOf(tournament) > nowSec && knownOwners.has(tournament.owner?.slug))
     .sort(byStart);
-  for (const { id, name, slug, startAt, isOnline, venueName, venueAddress, city, addrState } of upcoming) {
+  for (const next of upcoming) {
+    const { id, name, slug, startAt, isOnline, venueName, venueAddress, city, addrState } = next;
     if (!(await getEvents(id)).some(isSmash)) continue;
     return {
-      id, name, slug, startAt, isOnline: Boolean(isOnline),
+      id, name, slug, startAt, endAt: endOf(next), isOnline: Boolean(isOnline),
       venueName: venueName ?? null, venueAddress: venueAddress ?? null, city: city ?? null, addrState: addrState ?? null,
     };
   }

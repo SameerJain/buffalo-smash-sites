@@ -2,15 +2,16 @@ node_modules/
 .env
 .vscode/
 
-# maps and notes for coding agents, kept on this PC
-graphify-out/
-
 # what the refresh writes for this machine only
 series/refresh.log
 series/refresh.lock
 series/refresh-state.json
 series/.previews/
-series/sites/*/data/
+
+# the built sites. node series/build-all.mjs makes them
+series/sites/*/*
+!series/sites/*/build.mjs
+!series/sites/*/favicon.svg
 
 # which Vercel project each site deploys to
 .vercel/

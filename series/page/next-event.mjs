@@ -1,4 +1,5 @@
-// the series' next event: its name, when and where, and a way to sign up
+// the series' next event, or the one going on now: its name, when and where, and its page on start.gg
+import { endOf } from '../scrape/discover.mjs';
 import { esc } from './page.mjs';
 
 function placeOf({ isOnline, venueName, venueAddress, city, addrState }, homeNames) {
@@ -10,10 +11,10 @@ function placeOf({ isOnline, venueName, venueAddress, city, addrState }, homeNam
   return [venue && `<b>${esc(venue)}</b>`, address && `<a href="${esc(map)}">${esc(address)}</a>`].filter(Boolean).join('<br>');
 }
 
-// no link means no card, and one that's started comes off when the page opens, since a page can sit for two days between
-// builds
+// no link means no card. a page can sit for two days between builds, so the browser changes the words once the event starts
+// and takes the card off once it ends
 export function nextEventCard(next, { now = Date.now() / 1000, tz = 'America/New_York', homeNames = {} } = {}) {
-  if (!next?.slug || !(next.startAt > now)) return '';
+  if (!next?.slug || !(endOf(next) > now)) return '';
   const inWords = (options) => new Intl.DateTimeFormat('en-US', { timeZone: tz, ...options }).format(next.startAt * 1000);
   const facts = {
     Date: inWords({ weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }),
@@ -21,8 +22,9 @@ export function nextEventCard(next, { now = Date.now() / 1000, tz = 'America/New
     Location: placeOf(next, homeNames),
   };
   const rows = Object.entries(facts).filter(([, value]) => value).map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`);
-  return `<div class="card nextevent" data-until="${Number(next.startAt)}"><h2>Next event</h2>`
+  const once = (words) => `data-starts="${Number(next.startAt)}" data-then="${words}"`;
+  return `<div class="card nextevent" data-until="${Number(endOf(next))}"><h2 ${once('Current event')}>Next event</h2>`
     + `<p class="nextevent-name">${esc(next.name)}</p>`
     + `<dl class="nextevent-facts">${rows.join('')}</dl>`
-    + `<a class="nextevent-go" href="https://www.start.gg/${esc(next.slug)}">Register on start.gg</a></div>`;
+    + `<a class="nextevent-go" ${once('See brackets on start.gg')} href="https://www.start.gg/${esc(next.slug)}">Register on start.gg</a></div>`;
 }
