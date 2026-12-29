@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
+import { organizersOf } from '../../series/page/cards/about.mjs';
+import { tempFolder } from '../helpers/temp-folder.js';
 import { socialLinks } from '../../series/page/page.mjs';
 import { loadPlayerAliases } from '../../series/stats/players.mjs';
 import { BUILT, cardOf, MNSB, numberIn, popupsOf, readMarkup, readPage, readSaved, rowsOf, textOf, tilesOf, UB } from '../helpers/built-pages.js';
@@ -291,5 +293,17 @@ test('each game\'s page lists only its own doubles', () => {
     const card = cardOf(readPage(`${MNSB}/${view}.html`), 'doubles');
     assert.ok(card.includes(`<h3>${own} doubles</h3>`), view);
     assert.ok(!card.includes(`<h3>${other} doubles</h3>`), view);
+  }
+});
+
+test('About says what a page covers and links the TOs behind it, most events first', (t) => {
+  const dir = tempFolder(t, {
+    'organizers.json': { 1: 'A', 2: '<b>B</b>', 3: '<b>B</b>', 4: null }, 'organizer-profiles.json': { A: 'user/a' },
+  });
+  assert.deepEqual(organizersOf([1, 1, 1, 2, 3, 4, 5], dir), ['&lt;b&gt;B&lt;/b&gt;', '<a href="https://www.start.gg/user/a">A</a>']);
+  for (const file of BUILT) {
+    const about = cardOf(readPage(file), 'about');
+    assert.match(textOf(about), /start\.gg.* The TOs? who ran these events on start\.gg (is|are) /, file);
+    assert.match(about, /start\.gg (?:is|are) .*<a href="https:\/\/www\.start\.gg\/user\//, file);
   }
 });

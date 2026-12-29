@@ -1,4 +1,5 @@
 // which cards a page has and the order they come in, for the page and its side menu
+import { aboutCard } from './cards/about.mjs';
 import { doublesCard } from './cards/doubles.mjs';
 import { allEventsCard } from './cards/all-events.mjs';
 import { attendanceCard, crowdsCard, recentCard, seasonCard } from './cards/attendance.mjs';
@@ -11,15 +12,9 @@ import { runsCard } from './cards/runs.mjs';
 import { winnersCard } from './cards/winners.mjs';
 import { archiveCard, SCHOOL_YEAR, YEAR } from './cards/wrapped.mjs';
 import { nasbCard, miscCard } from './cards/nasb.mjs';
-import { card } from './page.mjs';
 
 const doublesSection = ({ shownDoubles }) => shownDoubles.length > 0
   && { id: 'doubles', label: 'Doubles', html: doublesCard(shownDoubles) };
-const aboutCard = () => ({
-  id: 'about', label: 'About',
-  html: card('about', 'Where the numbers come from',
-    '<p>Competitive History and Data Analysis from Start.gg based off of specific tournament series</p>'),
-});
 
 // most interesting first for a casual reader, the competitive deep cuts last. a card with nothing to show gives back nothing
 const SECTIONS = [

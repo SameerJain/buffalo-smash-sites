@@ -125,21 +125,61 @@
   display: contents;
 }
 
-/* one year at a time, on its own teal panel so it doesn't read as more of the all-time numbers */
+/* one year at a time, on its own colored panel so it doesn't read as more of the all-time numbers */
 .wrapyear {
   --fg: #fff;
-  --muted: #b7d9d8;
+  --muted: rgb(255 255 255 / 76%);
   --line: rgb(255 255 255 / 20%);
-  --accent: #8df0e0;
 
   color: var(--fg);
-  background: #00565b;
+  background: var(--panel);
   padding: 24px 28px 16px;
   margin: 0 0 16px;
 }
 
 body.dark .wrapyear {
-  background: #053f43;
+  background: color-mix(in srgb, var(--panel) 72%, #000);
+}
+
+/* a pair of colors a year, going around again after 8. y2 is 2026 */
+.y0 {
+  --panel: #8a2a22;
+  --accent: #ffc4a8;
+}
+
+.y1 {
+  --panel: #6e2254;
+  --accent: #ffb8de;
+}
+
+.y2 {
+  --panel: #00565b;
+  --accent: #8df0e0;
+}
+
+.y3 {
+  --panel: #2c561f;
+  --accent: #cdf08a;
+}
+
+.y4 {
+  --panel: #2c3a8f;
+  --accent: #a9d8ff;
+}
+
+.y5 {
+  --panel: #8a3d0a;
+  --accent: #ffd3a6;
+}
+
+.y6 {
+  --panel: #4b2e83;
+  --accent: #d5c2ff;
+}
+
+.y7 {
+  --panel: #0b4c78;
+  --accent: #ffb9a3;
 }
 
 .card .wrapyear h2,

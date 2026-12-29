@@ -19,6 +19,9 @@ export default {
   analytics: true,
   extras: ['melee', 'sides'],
   sinceNote: 'The first Monday Night SmashBall on start.gg.',
+  about: [
+    'Every number here comes from start.gg. This is Monday Night SmashBall, a Buffalo local at Heart of the Game, from #1 to today.',
+  ],
   numbersNote: 'This is every Monday Night SmashBall on start.gg. Each game or format at an event is its own bracket, which is why '
     + 'there are more brackets than events. Sets and games come from the Ultimate and Melee brackets. '
     + 'Click a number to see what\'s in it.',

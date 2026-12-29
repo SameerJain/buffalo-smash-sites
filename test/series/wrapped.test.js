@@ -121,14 +121,15 @@ test('the top only compares with the year before when more people came', () => {
   assert.deepEqual(said([1, 2], [1, 2]), [', the same as 2024', undefined]);
 });
 
-test('UB sets each year in a box that says which year it is', (t) => {
+test('UB sets each year in a box of its own color that says which year it is', (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2025, 11, 20) });
   const page = seriesOf({ 2024: { orders: weeks(8, [1, 2]), rounds: 20 }, 2025: { orders: weeks(12, [1, 2]) } });
   assert.doesNotMatch(thisYearCard(page, YEAR) + archiveCard(YEAR)(page).html, /wrapyear/);
   page.cfg.look = 'ub';
   assert.match(textOf(thisYearCard(page, YEAR)), /^S &amp; T 2025 Wrapped Only 2025 · 12 events/);
   assert.ok(thisYearCard(page, YEAR).includes(topOf(page, 2025)));
-  const years = archiveCard(YEAR)(page).html.split('<div class="wrapyear">').slice(1).map(textOf);
+  const years = archiveCard(YEAR)(page).html.split(/<div class="wrapyear y\d">/).slice(1).map(textOf);
+  assert.deepEqual(archiveCard(YEAR)(page).html.match(/wrapyear y\d/g), ['wrapyear y1', 'wrapyear y0']);
   assert.deepEqual(years.map((text) => text.slice(0, 22)), ['2025 Wrapped 12 events', '2024 Wrapped 8 events ']);
 });
 

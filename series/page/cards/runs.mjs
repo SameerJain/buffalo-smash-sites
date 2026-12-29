@@ -1,7 +1,7 @@
 // each numbered series the students have run, with the numbers going back to the start every time a new one begins
 import path from 'node:path';
 import { count } from '../../../src/format.js';
-import { readJSON, readRows } from '../../shared/files.mjs';
+import { readRows } from '../../shared/files.mjs';
 import { dstr } from '../../stats/dates.mjs';
 import { listedPlayers } from '../../stats/entrants.mjs';
 import { barList, wideAndNarrow } from '../charts.mjs';
@@ -9,29 +9,20 @@ import { isMeleeRun, numberChart, runColor } from '../history.mjs';
 import { nightLink } from '../links.mjs';
 import { card, dateHtml, esc, scrollTable } from '../page.mjs';
 import { ALL_OF_IT } from '../../stats/totals.mjs';
-import { profileLink } from '../people.mjs';
+import { organizersOf } from './about.mjs';
 import { runsPlayer } from '../playback.mjs';
 import { cumulativeSnapshots } from '../../stats/timeline.mjs';
 
 const numbersOf = ({ lowest, highest }) => (lowest === highest ? `#${lowest}` : `#${lowest} to #${highest}`);
 
-// the three who owned most of a run's nights on start.gg
-function organizersOf(run, organizers, profiles) {
-  const nights = Object.groupBy(run.nights.map((night) => organizers[night.id]).filter(Boolean), (tag) => tag);
-  return Object.entries(nights).sort(([, a], [, b]) => b.length - a.length).slice(0, 3)
-    .map(([tag]) => profileLink(profiles[tag], tag)).join(', ');
-}
-
 function runsTable({ runs, dir, opensNew }) {
-  const organizers = readJSON(path.join(dir, 'organizers.json'), {});
-  const profiles = readJSON(path.join(dir, 'organizer-profiles.json'), {});
   const rows = runs.map((run, i) => {
     const { name, season, nights, avgAttendance, peak, from } = run;
     const popup = { title: `${name}, ${season} · ${count(nights.length, 'event')}`, links: nights.map(nightLink) };
     const swatch = `<span class="swatch ${isMeleeRun(name) ? 'square' : 'round'}" style="background:${runColor(i, name)}"></span>`;
     return `<tr><td>${swatch} ${esc(name)}</td><td>${esc(season)}</td><td>${opensNew(`run:${i}`, nights.length, popup)}</td>`
       + `<td>${numbersOf(run)}</td><td>${Math.round(avgAttendance)}</td><td>${peak}</td><td>${dateHtml(from)}</td>`
-      + `<td>${organizersOf(run, organizers, profiles)}</td></tr>`;
+      + `<td>${organizersOf(nights.map((night) => night.id), dir).slice(0, 3).join(', ')}</td></tr>`;
   });
   return scrollTable('<th class="tx">Series</th><th class="wr">Season</th><th class="lo">Events</th><th>Numbers</th><th>Avg att.</th>'
     + '<th class="lo">Peak</th><th class="lo">First event</th><th class="lo">Run on start.gg by</th>', rows.join('\n'));

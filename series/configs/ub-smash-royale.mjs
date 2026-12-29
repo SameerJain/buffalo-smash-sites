@@ -46,6 +46,13 @@ export default {
   academic: true,
   sinceNote: 'The first UB tournament on start.gg. UB ran Smash events before that, going back to Smash 64 in 1999, '
     + "and those aren't counted here.",
+  about: [
+    'Every number on this page comes from start.gg. UB has been running Smash on and off since the original Smash 64 came out in 1999, '
+      + 'long before start.gg existed, so this only covers the start.gg years and not the whole history of the club. It starts at '
+      + 'UB Smash Ultimate Singles Fall 2019 #6 on 2019-10-30, the first UB event on start.gg.',
+    'New events get added every 2 days. If it has Royale in the name it\'s an on week, and if it\'s named like a club event it\'s an '
+      + 'off week. Melee-only events go to Melee and any other UB event goes to Misc. Events. It doesn\'t matter who ran it.',
+  ],
   numbersNote: 'This is every UB event on start.gg: Ultimate, Melee, NASB and the casual ones on the Misc. page. Two tournaments on the '
     + 'same date count as one event. Each game or format at an event is its own bracket, which is why there are more brackets than '
     + 'events. Click a number to see what\'s in it.',
@@ -147,11 +154,22 @@ export default {
       note: 'One-off tournaments other groups ran at UB, like SGA, UBCon and other student groups. They aren\'t on weeks or off weeks, '
         + 'and there are no attendance charts here.',
       listNote: listOf('Every one-off'),
+      about: [
+        'Everything here comes from start.gg. This page has the saved casual Ultimate tournaments at UB.',
+        'The tournament tables cover SGA events, UBCon, Lambda Theta Phi, UB Esports Welcome Week and the joint student-group '
+          + 'tournament. A bracket being listed doesn\'t mean it actually ran.',
+        'These casual tournaments don\'t count toward the competitive Ultimate or Melee views, and there are no attendance charts here.',
+      ],
     },
     {
       file: 'nasb.html', events: 'nasb',
       note: 'Only the Nickelodeon All-Star Brawl side brackets from UB club events. Every number here counts just these, and none of '
         + 'them count toward Ultimate or Melee.',
+      about: [
+        'The Nickelodeon All-Star Brawl (NASB) side brackets from UB club events on start.gg. They never count toward Ultimate or '
+          + 'Melee stats.',
+        'A bracket being listed doesn\'t mean it actually ran, and entrant counts are sign-ups, not who showed up.',
+      ],
     },
   ],
   // the runs of numbered nights, in the order they get to claim one. the names of the 2021 to 2023 club nights don't say which run
