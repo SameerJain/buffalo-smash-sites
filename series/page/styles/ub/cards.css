@@ -125,21 +125,21 @@
   display: contents;
 }
 
-/* one year at a time, on its own dark panel so it doesn't read as more of the all-time numbers */
+/* one year at a time, on its own teal panel so it doesn't read as more of the all-time numbers */
 .wrapyear {
   --fg: #fff;
-  --muted: #b9bfca;
+  --muted: #b7d9d8;
   --line: rgb(255 255 255 / 20%);
-  --accent: #ffd24a;
+  --accent: #8df0e0;
 
   color: var(--fg);
-  background: #14171d;
+  background: #00565b;
   padding: 24px 28px 16px;
   margin: 0 0 16px;
 }
 
 body.dark .wrapyear {
-  background: color-mix(in srgb, var(--brand) 42%, #0b0c0e);
+  background: #053f43;
 }
 
 .card .wrapyear h2,
