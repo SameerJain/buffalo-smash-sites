@@ -12,4 +12,4 @@ for (const { build } of Object.values(registry)) {
   if (status !== 0) throw new Error(`build failed: ${build}`);
 }
 if (LINK_PREVIEWS) renderAllPreviews(registry, ROOT);
-console.log('all built. redeploy with: node series/refresh.mjs --deploy-only');
+console.log('all built. to rebuild and deploy: node series/refresh.mjs --deploy-only');

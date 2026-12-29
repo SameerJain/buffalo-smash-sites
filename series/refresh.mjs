@@ -4,7 +4,7 @@
 //   --now         -> run regardless of schedule (optionally one slug)
 //   --dry-run     -> print the plan, change nothing, fetch nothing
 //   --no-deploy   -> refresh and rebuild, but skip the Vercel deploy
-//   --deploy-only -> deploy the current build as-is (no scrape, no rebuild)
+//   --deploy-only -> rebuild from what's saved and deploy (no scrape)
 //   --force       -> deploy even though the build counts far fewer events than the live site
 //   --status      -> print what the last runs did and whether anything's failing
 // schedules are in series.json as { everyDays, tz }. a Windows task ticks this every few hours and each series runs on the
@@ -130,7 +130,7 @@ const LOOKUPS = [
 // code, so a failure of any one series still lets the others run
 export async function main(args, deps = {}) {
   const {
-    registry = readRegistry(), stateFile = STATE_FILE, run = runSeries, ship = deploy, steps = LOOKUPS, network = waitForNetwork,
+    registry = readRegistry(), stateFile = STATE_FILE, run = runSeries, rebuild = build, ship = deploy, steps = LOOKUPS, network = waitForNetwork,
   } = deps;
   const only = args.find((arg) => !arg.startsWith('--'));
   if (only && !registry[only]) {
@@ -166,6 +166,8 @@ export async function main(args, deps = {}) {
     for (const [name, work] of steps) await tryTo('players', name, work);
   };
   const redeploy = async ({ slug, cfg }) => {
+    // pages built somewhere else can have an old player map, since the locations file isn't in git
+    if (!dryRun) rebuild(slug, cfg);
     state.worked(slug, await ship(slug, cfg, { dryRun, noDeploy, before: liveEvents(slug) }));
   };
   const refresh = async ({ slug, cfg }) => {
@@ -181,7 +183,7 @@ export async function main(args, deps = {}) {
   let failed = false;
   for (const plan of plans) {
     if (!deployOnly) console.log(`[${plan.slug}] schedule: ${plan.due ? 'DUE' : 'skip'} (${plan.why})`);
-    // the data's saved and the page is built, so a deploy that failed last tick only needs the deploy
+    // the data's saved, so a deploy that failed last tick only needs the build and deploy
     const isPending = state.of(plan.slug).pendingDeploy && !dryRun && !noDeploy;
     // one series failing leaves the other's page to go ahead
     try {

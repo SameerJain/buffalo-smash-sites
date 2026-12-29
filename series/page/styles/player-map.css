@@ -23,6 +23,26 @@
   border-radius: 2px !important;
 }
 
+/* leaflet's own are always white, which hides the text in dark mode, and too small for a thumb. its styles load after these */
+.player-map .pmap .leaflet-bar a,
+.player-map .pmap .leaflet-control-attribution,
+.player-map .pmap .leaflet-popup-content-wrapper,
+.player-map .pmap .leaflet-popup-tip {
+  background: var(--card);
+  color: var(--fg);
+}
+
+.player-map .pmap .leaflet-control-attribution a {
+  color: inherit;
+}
+
+.player-map .pmap .leaflet-bar a {
+  width: 40px;
+  height: 40px;
+  line-height: 40px;
+  border-color: var(--line);
+}
+
 .player-map .leaflet-container:focus,
 .player-map .pmap-pin:focus,
 .player-map path.leaflet-interactive:focus {

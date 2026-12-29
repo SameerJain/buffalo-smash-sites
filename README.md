@@ -47,10 +47,9 @@ node series/refresh.mjs --status
 
 To keep the sites current by themselves, have Windows Task Scheduler or cron run `series/refresh.mjs` without `--now` every 6 hours. It checks each series every 2 days and does nothing in between. Run it on one computer only, since two would save over each other.
 
-Deploying needs access to the two Vercel projects. Pushing to GitHub doesn't change the sites. After changing the code, build and then deploy both:
+Deploying needs access to the two Vercel projects. Pushing to GitHub doesn't change the sites. After changing the code, rebuild and deploy both:
 
 ```sh
-node series/build-all.mjs
 node series/refresh.mjs --deploy-only
 ```
 

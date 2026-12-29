@@ -19,7 +19,7 @@ function openTick(t, state = {}, deps = {}) {
   const dir = tempFolder(t, { 'state.json': state });
   const stateFile = path.join(dir, 'state.json');
   const said = quiet(t);
-  const calls = { run: [], ship: [], lookups: 0 };
+  const calls = { run: [], built: [], ship: [], lookups: 0 };
   const lookUp = async () => { calls.lookups++; };
   const all = {
     registry: { a: CFG, b: CFG }, stateFile, network: async () => true,
@@ -29,6 +29,7 @@ function openTick(t, state = {}, deps = {}) {
       options.onBuilt({ newTournaments: 1, refreshed: 2 });
       return { newTournaments: 1, refreshed: 2, events: 10 };
     },
+    rebuild: (slug) => { calls.built.push(slug); },
     ship: async (slug, cfg, options) => {
       calls.ship.push([slug, options.before]);
       return 5;
@@ -65,7 +66,7 @@ test('a series comes due every 2 calendar days, whatever time the ticks land', (
 test('a tick with everything due runs each series and saves it all, a failed lookup or not', async (t) => {
   const { tick, calls, saved, log } = openTick(t);
   assert.equal(await tick(), 0);
-  assert.deepEqual(calls, { run: ['a', 'b'], ship: [], lookups: 4 });
+  assert.deepEqual(calls, { run: ['a', 'b'], built: [], ship: [], lookups: 4 });
   const { a: { lastRun, ...rest } } = saved();
   assert.ok(lastRun >= justNow);
   assert.deepEqual(rest, { newTournaments: 1, refreshed: 2, pendingDeploy: false, events: 10 });
@@ -147,11 +148,11 @@ test('a dry run plans it all and saves nothing, a failure included', async (t) =
   assert.deepEqual([saved(), calls.ship], [{}, []]);
 });
 
-test('--deploy-only deploys what\'s built with nothing scraped, and --force lets one through that lost events', async (t) => {
+test('--deploy-only rebuilds from what\'s saved and deploys it with nothing scraped, and --force lets one through that lost events', async (t) => {
   const { tick, calls, saved, deps } = openTick(t, { a: { pendingDeploy: true, events: 4 } });
   assert.equal(await tick('--deploy-only'), 0);
   assert.equal(await tick('--deploy-only', '--force', 'a'), 0);
-  assert.deepEqual([calls.run, calls.ship], [[], [['a', 4], ['b', null], ['a', null]]]);
+  assert.deepEqual([calls.run, calls.built, calls.ship], [[], ['a', 'b', 'a'], [['a', 4], ['b', null], ['a', null]]]);
   assert.deepEqual(saved().a, { pendingDeploy: false, events: 5 });
   // one failing leaves the rest to go, and a build with no count of its own keeps the last
   deps.ship = async (slug) => {
