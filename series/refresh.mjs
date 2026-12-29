@@ -167,7 +167,11 @@ export async function main(args, deps = {}) {
   };
   const redeploy = async ({ slug, cfg }) => {
     // pages built somewhere else can have an old player map, since the locations file isn't in git
-    if (!dryRun) rebuild(slug, cfg);
+    if (!dryRun) {
+      // so one that fails here goes again next tick
+      state.built(slug, { pendingDeploy: true });
+      rebuild(slug, cfg);
+    }
     state.worked(slug, await ship(slug, cfg, { dryRun, noDeploy, before: liveEvents(slug) }));
   };
   const refresh = async ({ slug, cfg }) => {

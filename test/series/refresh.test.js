@@ -160,7 +160,7 @@ test('--deploy-only rebuilds from what\'s saved and deploys it with nothing scra
     throw new Error('b broke');
   };
   assert.equal(await tick('--deploy-only'), 1);
-  assert.deepEqual([saved().a.events, saved().b.failures], [5, 1]);
+  assert.deepEqual([saved().a.events, saved().b.failures, saved().b.pendingDeploy], [5, 1, true]);
 });
 
 test('with no token it stops right away, and with no network it waits for the next tick', async (t) => {
