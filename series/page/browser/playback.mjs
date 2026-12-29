@@ -84,6 +84,7 @@ export function playRuns(document, window, playback, tallyNumber, steps, snapsho
       const [, , width, height] = svg.getAttribute('viewBox').split(' ').map(Number);
       return { svg, width, height, dots: svg.querySelectorAll('.nmark') };
     });
+    const ending = document.getElementById('runs-end');
     const alone = steps.length > 1 && steps.every(([series]) => series === steps[0][0]);
     const element = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
 
@@ -109,6 +110,7 @@ export function playRuns(document, window, playback, tallyNumber, steps, snapsho
         svg.setAttribute('viewBox', `0 ${top} ${width} ${height - top}`);
         svg.setAttribute('height', String(height - top));
       }
+      if (ending) ending.hidden = step < steps.length - 1;
       for (const mark of marks) mark.style.display = Number(mark.dataset.i) <= step ? '' : 'none';
       const [series, number, date, people, isNew, color] = steps[step];
       const swatch = document.createElement('span');

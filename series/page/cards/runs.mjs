@@ -13,6 +13,8 @@ import { organizersOf } from './about.mjs';
 import { runsPlayer } from '../playback.mjs';
 import { cumulativeSnapshots } from '../../stats/timeline.mjs';
 
+const LUCI_CLIP = 'https://www.twitch.tv/716esports/clip/FrozenPopularPelicanBigBrother-051n3cAnUZ2GC_hs';
+
 const numbersOf = ({ lowest, highest }) => (lowest === highest ? `#${lowest}` : `#${lowest} to #${highest}`);
 
 function runsTable({ runs, dir, opensNew }) {
@@ -48,6 +50,8 @@ export function runsCard(page) {
   const players = runs.length === 1 ? totals.map((by) => by.uniqueEntrants) : null;
   // bigger dots on the phone one, since they get tapped
   const svgs = wideAndNarrow(numberChart(runs, { players }), numberChart(runs, { width: 380, height: 300, dot: 5, players }));
+  // a joke for luci, who asked why one series had a graph. it only shows on the last event
+  const ending = players ? `<p id="runs-end" hidden><a href="${LUCI_CLIP}">Are you happy now Luci?</a></p>` : '';
   for (const night of nights) addPopup(`n:${night.id}`, {
     title: `${night.series} #${night.number}`, links: [{ ...nightLink(night), d: dstr(night.startAt) }],
   });
@@ -62,7 +66,7 @@ export function runsCard(page) {
   return {
     id: 'runs', label: 'The series',
     html: card('runs', `The series: ${title}`,
-      `${runsPlayer(steps, totals)}<div class="scroll" id="runs-chart">${svgs}</div>`
+      `${runsPlayer(steps, totals)}<div class="scroll" id="runs-chart">${svgs}${ending}</div>`
       + runsTable(page)
       + (runs.length > 1 ? `<h3>Average attendance by series</h3>${chart}` : ''), '#f58518'),
   };

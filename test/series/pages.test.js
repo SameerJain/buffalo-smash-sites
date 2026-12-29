@@ -296,10 +296,11 @@ test('each game\'s page lists only its own doubles', () => {
   }
 });
 
-test('the series chart draws event numbers for several series and total entrants for one, and says so', () => {
-  for (const [site, label] of [[MNSB, 'Total entrants'], [UB, 'Event number']]) {
+test('the series chart draws event numbers for several series and unique players for one, and says so', () => {
+  for (const [site, label] of [[MNSB, 'Unique lifetime players'], [UB, 'Event number']]) {
     const card = cardOf(readPage(`${site}/index.html`), 'runs');
     for (const side of ['Date', label]) assert.equal(card.split(`>${side}</text>`).length, 3, `${side}, wide and narrow`);
+    assert.equal(card.includes('id="runs-end" hidden'), site === MNSB);
   }
 });
 

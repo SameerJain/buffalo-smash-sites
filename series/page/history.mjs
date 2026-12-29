@@ -121,7 +121,7 @@ function numberGrid({ width, height, margin, x, y, from, to, highest, players })
     + `<text x="${x(startAt)}" y="${height - margin.bottom + 18}" font-size="11" text-anchor="middle" fill="#666">${year}</text>`);
   const [midX, midY] = [(margin.left + width - margin.right) / 2, (margin.top + height - margin.bottom) / 2];
   // a chart that grows from the bottom has its name down there, so it's never cut in half
-  const side = players ? { at: height - margin.bottom, anchor: 'start', label: 'Total entrants' } : { at: midY, anchor: 'middle', label: 'Event number' };
+  const side = players ? { at: height - margin.bottom, anchor: 'start', label: 'Unique lifetime players' } : { at: midY, anchor: 'middle', label: 'Event number' };
   const labels = `<text x="${midX}" y="${height - 6}" font-size="12" text-anchor="middle" fill="#666">Date</text>`
     + `<text transform="translate(14 ${side.at}) rotate(-90)" font-size="12" text-anchor="${side.anchor}" fill="#666">${side.label}</text>`;
   return `<rect width="${width}" height="${height}" fill="var(--card,#fff)"/>${levels.join('')}${years.join('')}${labels}`;
@@ -157,7 +157,7 @@ export function numberChart(runs, { width = 900, height = 320, dot = 3.5, player
       ? `rect x="${px(cx - dot)}" y="${px(cy - dot)}" width="${dot * 2}" height="${dot * 2}"`
       : `circle cx="${px(cx)}" cy="${px(cy)}" r="${dot}"`;
     return `<${shape} class="dot nmark" data-i="${night.i}" data-k="n:${night.id}" data-x="${dstr(night.startAt)}"`
-      + ` data-y="${players ? `#${night.number}, ~${night.level} total entrants` : `#${night.number}`}" fill="${night.color}"/>`;
+      + ` data-y="${players ? `#${night.number}, ~${night.level} unique lifetime players` : `#${night.number}`}" fill="${night.color}"/>`;
   });
   const svg = `<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" `
     + `aria-label="${players ? 'How many different players had come by each event' : 'The number on each event by date, dropping back down with each new series'}">`

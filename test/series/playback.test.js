@@ -36,7 +36,7 @@ const controlsOf = (document, id) => {
 
 function runsPage(steps = STEPS, snapshots = SNAPSHOTS) {
   const marks = steps.map((step, i) => `<circle class="nmark" data-i="${i}" cy="${100 - i * 80}"/>`).join('');
-  const page = fakePage(`<div id="runs">${runsPlayer(steps, snapshots)}<div id="runs-chart"><svg viewBox="0 0 300 120">${marks}</svg></div></div>`);
+  const page = fakePage(`<div id="runs">${runsPlayer(steps, snapshots)}<div id="runs-chart"><svg viewBox="0 0 300 120">${marks}</svg><p id="runs-end" hidden></p></div></div>`);
   sortTables(page.document, page.window);
   playRuns(page.document, page.window, playback, tallyNumber, steps, snapshots);
   page.document.dispatch('DOMContentLoaded');
@@ -76,13 +76,14 @@ test('one series is only Play until something moves it, then its chart grows wit
   const grown = ({ document }) => document.querySelector('#runs-chart svg').getAttribute('viewBox');
   const several = runsPage();
   assert.deepEqual([waiting(several), grown(several)], [false, '0 0 300 120']);
+  const ending = ({ document }) => !document.getElementById('runs-end').hidden;
   const one = () => runsPage(STEPS.slice(0, 2), SNAPSHOTS.slice(0, 2));
   const [played, moved] = [one(), one()];
   assert.deepEqual([waiting(played), played.now.textContent], [true, 'Watch it grow from #1 to #2']);
   played.play.click();
-  assert.deepEqual([waiting(played), grown(played), played.tally()[0]], [false, '0 86 300 34', '1']);
+  assert.deepEqual([waiting(played), grown(played), played.tally()[0], ending(played)], [false, '0 86 300 34', '1', false]);
   played.page.timer.tick();
-  assert.deepEqual([waiting(played), grown(played), played.tally()[0]], [false, '0 6 300 114', '2']);
+  assert.deepEqual([waiting(played), grown(played), played.tally()[0], ending(played)], [false, '0 6 300 114', '2', true]);
   moved.moveTo(0);
   assert.equal(waiting(moved), false);
   // a single event has nothing to play
