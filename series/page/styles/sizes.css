@@ -206,3 +206,20 @@
     padding: 7px 8px;
   }
 }
+
+/* the boxes at the top sit close together, so the first section isn't a long scroll away */
+.seasonal .card,
+.card#numbers,
+.viewswitch {
+  margin: 16px 0;
+}
+
+.seasonal .wrapyear:last-child,
+#numbers p {
+  margin-bottom: 0;
+}
+
+#numbers p {
+  margin-top: 10px;
+  line-height: 1.4;
+}

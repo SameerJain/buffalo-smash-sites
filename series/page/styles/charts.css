@@ -10,7 +10,37 @@ svg [fill='#9467bd'] {
   fill: var(--accent);
 }
 
-/* on attendance over time every event is faint, the average is the line to read, and the trends sit behind both */
+/* on attendance over time each layer has one color, for its line, its label and its box. attendance is the page's own, and
+   a page whose own is close to one of these swaps that one for blue or green */
+#att {
+  --average: light-dark(#b45309, #fbbf24);
+  --whole: light-dark(#a21caf, #e599f7);
+  --yearly: light-dark(#0f766e, #2dd4bf);
+  --most: light-dark(#dc2626, #f87171);
+}
+
+[data-view='ultimate'] #att {
+  --yearly: light-dark(#1d4ed8, #60a5fa);
+}
+
+[data-view='royale'] #att {
+  --yearly: light-dark(#15803d, #4ade80);
+}
+
+[data-view='melee'] #att {
+  --whole: light-dark(#1d4ed8, #60a5fa);
+}
+
+[data-view='sf6'] #att {
+  --whole: light-dark(#1d4ed8, #60a5fa);
+  --most: light-dark(#15803d, #4ade80);
+}
+
+[data-view='rivals'] #att {
+  --average: light-dark(#1d4ed8, #60a5fa);
+}
+
+/* every event is faint, so the lines over it read */
 .attchart .s-raw polyline:not(.hit) {
   stroke-opacity: 0.35;
 }
@@ -19,28 +49,52 @@ svg [fill='#9467bd'] {
   fill-opacity: 0.55;
 }
 
-.attchart .s-avg:not(.hit) {
-  stroke: var(--fg);
+#att .s-avg:not(.hit) {
+  stroke: var(--average);
 }
 
-.attchart .s-whole:not(.hit),
-.attchart .s-year line:not(.hit) {
-  stroke: var(--muted);
+#att .s-whole:not(.hit) {
+  stroke: var(--whole);
 }
 
-.attchart .s-year polygon,
-body[data-view] .attchart text[fill='#9467bd'],
-body[data-view] .attchart text[fill='#2ca02a'] {
-  fill: var(--muted);
+#att .s-year line:not(.hit) {
+  stroke: var(--yearly);
 }
 
-.attchart [fill='#e45756'],
-body[data-view] .attchart text[fill='#f28e2b'] {
-  fill: var(--fg);
-}
-
-body[data-view] .attchart text[fill='#4c78a8'] {
+#att .attchart text[fill='#4c78a8'] {
   fill: var(--accent);
+}
+
+#att .attchart [fill='#f28e2b'] {
+  fill: var(--average);
+}
+
+#att .attchart [fill='#9467bd'] {
+  fill: var(--whole);
+}
+
+#att .attchart [fill='#2ca02a'] {
+  fill: var(--yearly);
+}
+
+#att .attchart [fill='#e45756'] {
+  fill: var(--most);
+}
+
+#att [data-t='s-raw'] {
+  accent-color: var(--accent);
+}
+
+#att [data-t='s-avg'] {
+  accent-color: var(--average);
+}
+
+#att [data-t='s-whole'] {
+  accent-color: var(--whole);
+}
+
+#att [data-t='s-year'] {
+  accent-color: var(--yearly);
 }
 
 .bars {
