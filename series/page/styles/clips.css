@@ -3,12 +3,12 @@
   display: flex;
   align-items: center;
   justify-self: start;
-  gap: 8px;
-  margin-top: 14px;
+  gap: 6px;
+  margin-top: 10px;
   font: inherit;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 700;
-  padding: 8px 16px;
+  padding: 5px 12px;
   border: 0;
   border-radius: 2px;
   background: #fff;
@@ -21,8 +21,8 @@
 }
 
 #clips-open svg {
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
   fill: var(--brand);
 }
 
