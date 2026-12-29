@@ -25,11 +25,11 @@ test('a clip link plays from its own site, and anything else stops the build', (
 
 const saved = (count) => Array.from({ length: count }, (_, i) => ({ title: `Clip ${i}`, url: `https://www.twitch.tv/x/clip/${i}`, views: count - i }));
 
-test('a site has at most 32 clips: the most viewed on Twitch, then the ones picked by hand, with none there twice', () => {
-  for (const [slug, { picked }] of Object.entries(PICKS)) {
+test('a site has at most 32 clips: the first ones, the most viewed on Twitch, then the ones picked by hand, with none there twice', () => {
+  for (const [slug, { first, picked }] of Object.entries(PICKS)) {
     const clips = clipsFor(slug, 'https://x.test', saved(40));
     assert.equal(clips.length, 32, slug);
-    assert.deepEqual(clips.map(({ url }) => url), [...saved(32 - picked.length), ...picked].map(({ url }) => url), slug);
+    assert.deepEqual(clips.map(({ url }) => url), [...first, ...saved(32 - first.length - picked.length), ...picked].map(({ url }) => url), slug);
     const { researchDir, url } = readRegistry()[slug];
     const own = clipsFor(slug, url, readJSON(path.join(ROOT, researchDir, CLIPS_FILE), []));
     assert.equal(new Set(own.map((clip) => clip.url)).size, own.length, slug);
@@ -41,6 +41,10 @@ test('a clip on the last list goes after the other Twitch ones, and a hidden one
   const [late] = PICKS['ub-smash-royale'].last, [hidden] = PICKS['monday-night-smashball'].hide;
   const urlsOf = (slug, url) => clipsFor(slug, undefined, [{ title: 'Top', url, views: 99 }, ...saved(2)]).map((clip) => clip.url);
   assert.equal(urlsOf('ub-smash-royale', late).indexOf(late), 2);
+  // one that's first isn't there again among the most viewed
+  const [{ url: opener }] = PICKS['monday-night-smashball'].first;
+  const clips = urlsOf('monday-night-smashball', opener);
+  assert.deepEqual([clips.indexOf(opener), clips.lastIndexOf(opener)], [0, 0]);
   assert.ok(!urlsOf('monday-night-smashball', hidden).includes(hidden));
 });
 

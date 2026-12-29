@@ -29,12 +29,13 @@ export function playable({ title = '', url }, host) {
 const MOST = 32;
 // saved is what the refresh found on Twitch, most viewed first
 export function clipsFor(slug, siteUrl, saved = []) {
-  const { picked = [], last = [], hide = [] } = PICKS[slug] ?? {};
-  const top = saved.filter(({ url }) => !hide.includes(url)).slice(0, MOST - picked.length);
-  const [late, first] = [true, false].map((isLast) => top.filter(({ url }) => last.includes(url) === isLast));
+  const { first = [], picked = [], last = [], hide = [] } = PICKS[slug] ?? {};
+  const placed = [...hide, ...first.map(({ url }) => url)];
+  const top = saved.filter(({ url }) => !placed.includes(url)).slice(0, MOST - first.length - picked.length);
+  const [late, others] = [true, false].map((isLast) => top.filter(({ url }) => last.includes(url) === isLast));
   // a new site has no address until it's been deployed once
   const host = siteUrl ? new URL(siteUrl).host : 'localhost';
-  return [...first, ...late, ...picked].map((clip) => playable(clip, host));
+  return [...first, ...others, ...late, ...picked].map((clip) => playable(clip, host));
 }
 
 // what the page's policy has to let in for these

@@ -40,6 +40,7 @@ The Clips window holds 32 clips. Most pick themselves: every refresh looks at th
 You control the rest in `series/configs/clips.mjs`:
 
 - `picked` is clips chosen by hand, like the ones from X. They go after the Twitch ones. To add one, copy a line and paste the link of a Twitch clip or an X post with a video. Add a `title` if you want one above the clip.
+- `first` is clips that open the list, however many views they have. They're written like the `picked` ones, with a `title`.
 - `last` moves a Twitch clip to the end of the Twitch ones.
 - `hide` keeps a Twitch clip off the site. Nobody checks new clips before they show up, so look through them now and then.
 

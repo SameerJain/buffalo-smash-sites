@@ -6,10 +6,14 @@
 // picked: clips chosen by hand, after the ones from Twitch. to add one, copy a line and paste the clip's link.
 //   links that work: https://www.twitch.tv/CHANNEL/clip/... and https://x.com/NAME/status/... for a post with a video.
 //   a title: 'like this' next to the url shows above the clip. the ones from X have none for now
+// first: clips that open the list however many views they have, written like the picked ones
 // last: Twitch clips that go after the other Twitch ones, however many views they have
 // hide: Twitch clips that never show
 export default {
   'monday-night-smashball': {
+    first: [
+      { title: 'She was pissed', url: 'https://www.twitch.tv/716esports/clip/FrozenPopularPelicanBigBrother-051n3cAnUZ2GC_hs' },
+    ],
     // the clips of the week 716Esports posts on X
     picked: [
       { url: 'https://x.com/716Smash/status/2047392477074637209' }, // Kabayeezy, clip of the season
@@ -30,6 +34,7 @@ export default {
     ],
   },
   'ub-smash-royale': {
+    first: [],
     // from the club's page on X
     picked: [
       { url: 'https://x.com/ubsgasmashclub/status/1696730275919642812' }, // MRW dies of awesome
