@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
+import { VIEWER } from '../../series/configs.mjs';
 import { organizersOf } from '../../series/page/cards/about.mjs';
 import { tempFolder } from '../helpers/temp-folder.js';
 import { socialLinks } from '../../series/page/page.mjs';
@@ -300,7 +301,7 @@ test('the series chart draws event numbers for several series and unique players
   for (const [site, label] of [[MNSB, 'Unique lifetime players'], [UB, 'Event number']]) {
     const card = cardOf(readPage(`${site}/index.html`), 'runs');
     for (const side of ['Date', label]) assert.equal(card.split(`>${side}</text>`).length, 3, `${side}, wide and narrow`);
-    assert.equal(card.includes('id="runs-end" hidden'), site === MNSB);
+    assert.equal(card.includes('id="runs-end" hidden'), Boolean(VIEWER[site.split('/').at(-1)].suppressLuci));
   }
 });
 

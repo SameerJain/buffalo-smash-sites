@@ -136,17 +136,24 @@ function characterNumbers({ charRows, crowds, period, cfg }) {
   };
 }
 
+// 74 MB and the same for every page, so a build only reads it once
+const histories = new Map();
+function savedHistory(root) {
+  if (!histories.has(root)) histories.set(root, readJSON(path.join(root, 'series/data/global-player-history.json')));
+  return histories.get(root);
+}
+
 // head-to-heads go by every finished set's winner and score, and the night's date rides along for first and last met
 function competitionNumbers(page) {
   const { root, slim, playedRows, mainStandings, playedLists, period, people } = page;
-  const history = readJSON(path.join(root, 'series/data/global-player-history.json'));
+  const history = slim ? null : savedHistory(root);
   const favouriteResults = byGame(page, mainStandings, (rows) => favourites(rows, playedLists)).sort(byStart);
   return {
     rivalries: rivalriesOf(page, playedRows),
     top8Players: byGame(page, mainStandings, (rows) => top8Rates(rows, playedLists)).sort((a, b) => b.top8Rate - a.top8Rate || b.entered - a.entered),
     top8Years: byGame(page, mainStandings, (rows) => top8Trend(rows, playedLists, period.of).players),
     favouriteResults, winSpread: winSpread(favouriteResults, period.of),
-    globalUpsets: history && !slim
+    globalUpsets: history
       ? rankGlobalUpsets(playedRows, { ...history, aliases: Object.fromEntries(people.folded), guessed: [...people.guessed.keys()] }) : null,
   };
 }

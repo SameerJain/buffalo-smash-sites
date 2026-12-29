@@ -47,9 +47,22 @@ node series/refresh.mjs --status
 
 To keep the sites current by themselves, have Windows Task Scheduler or cron run `series/refresh.mjs` without `--now` every 6 hours. It checks each series every 2 days and does nothing in between. Run it on one computer only, since two would save over each other.
 
-Deploying needs access to the two Vercel projects. To have a push to master go live by itself, run `series/deploy-on-push.mjs` every few minutes the same way, on the same computer. It waits for GitHub's tests to pass, pulls the change, then rebuilds and deploys both sites. A push that fails the tests stays off them. To deploy by hand:
+Deploying needs access to the two Vercel projects. To have a push to master go live by itself, run this once in the folder that deploys:
 
 ```sh
+git config core.hooksPath .githooks
+```
+
+Each push from that computer then waits for GitHub's tests to pass, pulls the change, and rebuilds and deploys both sites in the background. A push that fails the tests stays off them. What it did is in `series/refresh.log`.
+
+```sh
+# push without waiting for the tests
+SKIP_TESTS=1 git push
+
+# the same for something already pushed
+npm run deploy -- --skip-tests
+
+# rebuild and deploy what's in this folder
 node series/refresh.mjs --deploy-only
 ```
 

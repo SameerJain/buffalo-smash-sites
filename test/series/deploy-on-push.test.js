@@ -29,7 +29,7 @@ function openRepo(t) {
   const said = quiet(t);
   return {
     live, push, deployed, said,
-    tick: (result) => run([], live, { tests: async () => result, deploy: () => { deployed.push(['first', 'second', 'third'].filter((name) => existsSync(path.join(live, name))).at(-1)); return 0; } }),
+    tick: (result, { args = [], wait = async () => {} } = {}) => run(args, live, { wait, tests: async () => (Array.isArray(result) ? result.shift() : result), deploy: () => { deployed.push(['first', 'second', 'third'].filter((name) => existsSync(path.join(live, name))).at(-1)); return 0; } }),
   };
 }
 
@@ -39,9 +39,7 @@ test('a push goes live once, after GitHub\'s tests pass, with its code pulled fi
   await tick('success');
   assert.deepEqual(deployed, ['first']);
   push('second');
-  await tick(null);
-  assert.deepEqual(deployed, ['first']);
-  await tick('success');
+  await tick([null, null, 'success']);
   await tick('success');
   assert.deepEqual(deployed, ['first', 'second']);
 });
@@ -62,9 +60,14 @@ test('a push waits for a refresh that\'s going', async (t) => {
   const { live, tick, deployed } = openRepo(t);
   const lock = path.join(live, 'series/refresh.lock');
   writeFileSync(lock, JSON.stringify({ pid: process.pid, at: Date.now() }));
-  await tick('success');
-  assert.deepEqual(deployed, []);
-  rmSync(lock);
-  await tick('success');
+  await tick('success', { wait: async () => { assert.deepEqual(deployed, []); rmSync(lock); } });
   assert.deepEqual([deployed, existsSync(lock)], [['first'], false]);
+});
+
+test('--skip-tests deploys without asking GitHub, even a push whose tests failed', async (t) => {
+  const { tick, deployed } = openRepo(t);
+  await tick('failure');
+  assert.deepEqual(deployed, []);
+  await tick('failure', { args: ['--skip-tests'] });
+  assert.deepEqual(deployed, ['first']);
 });

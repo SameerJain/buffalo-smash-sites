@@ -19,6 +19,7 @@ export default {
   },
   // vercel web analytics, which also has to be enabled on the monday-night-smashball project
   analytics: true,
+  suppressLuci: true,
   extras: ['melee', 'sides'],
   sinceNote: 'The first Monday Night SmashBall on start.gg.',
   about: [

@@ -1,2 +1,4 @@
 # saved results, so GitHub counts the code and folds these in a diff
 series/data/** linguist-generated
+# git runs these with sh, which needs plain line endings
+.githooks/* text eol=lf

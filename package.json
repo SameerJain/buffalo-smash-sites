@@ -8,6 +8,7 @@
   "scripts": {
     "build": "node series/build-all.mjs",
     "test": "node --test",
+    "deploy": "node series/deploy-on-push.mjs",
     "format": "prettier --write ."
   },
   "devDependencies": {

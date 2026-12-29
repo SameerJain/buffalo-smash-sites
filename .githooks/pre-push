@@ -1,0 +1,12 @@
+#!/bin/sh
+# a push to master puts both sites live, in the background. SKIP_TESTS=1 git push doesn't wait for GitHub's tests.
+# turn it on once per computer with: git config core.hooksPath .githooks
+live=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
+# git points these at the folder the push came from, which can be a worktree
+unset $(git rev-parse --local-env-vars)
+while read -r _ _ remote _; do
+  [ "$remote" = refs/heads/master ] || continue
+  (cd "$live" && node series/deploy-on-push.mjs ${SKIP_TESTS:+--skip-tests} >> series/refresh.log 2>&1 < /dev/null &)
+  echo "deploying both sites in the background, see series/refresh.log"
+done
+exit 0

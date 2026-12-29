@@ -10,7 +10,8 @@
 // schedules are in series.json as { everyDays, tz }. a Windows task ticks this every few hours and each series runs on the
 // first tick once that many days have gone by. deploys upload the built folders straight to Vercel, so a new night reaches the
 // pages with no commit or push
-import { spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { secondsNow } from '../src/time.js';
@@ -81,10 +82,11 @@ async function scrapeExtras(slug, dir, cfg, recentIds) {
 }
 
 // the build runs the data checks too
-function build(slug, cfg) {
+async function build(slug, cfg) {
   console.log(`[${slug}] rebuild: node ${cfg.build}`);
-  const res = spawnSync(process.execPath, [path.resolve(ROOT, cfg.build)], { cwd: ROOT, stdio: 'inherit', timeout: BUILD_TIMEOUT_MS });
-  if (res.status !== 0) throw new Error(`build failed for ${slug}${res.error ? `: ${res.error.message}` : ''}`);
+  const child = spawn(process.execPath, [path.resolve(ROOT, cfg.build)], { cwd: ROOT, stdio: 'inherit', timeout: BUILD_TIMEOUT_MS });
+  const [code, signal] = await once(child, 'exit');
+  if (code !== 0) throw new Error(`build failed for ${slug}${signal ? `: stopped by ${signal}` : ''}`);
 }
 
 // one series: scrape, rebuild and deploy. researchDir and build resolve from the repo root, so an absolute path works too.
@@ -98,7 +100,7 @@ export async function runSeries(slug, cfg, { dryRun, noDeploy, lastRunMs = null,
   } else {
     await scrapeExtras(slug, dir, cfg, recentIds);
     await beforeBuild?.();
-    build(slug, cfg);
+    await build(slug, cfg);
     onBuilt?.(stats);
   }
   const events = await deploy(slug, cfg, { dryRun, noDeploy, before });
@@ -170,7 +172,7 @@ export async function main(args, deps = {}) {
     if (!dryRun) {
       // so one that fails here goes again next tick
       state.built(slug, { pendingDeploy: true });
-      rebuild(slug, cfg);
+      await rebuild(slug, cfg);
     }
     state.worked(slug, await ship(slug, cfg, { dryRun, noDeploy, before: liveEvents(slug) }));
   };
@@ -185,7 +187,7 @@ export async function main(args, deps = {}) {
   };
 
   let failed = false;
-  for (const plan of plans) {
+  const runPlan = async (plan) => {
     if (!deployOnly) console.log(`[${plan.slug}] schedule: ${plan.due ? 'DUE' : 'skip'} (${plan.why})`);
     // the data's saved, so a deploy that failed last tick only needs the build and deploy
     const isPending = state.of(plan.slug).pendingDeploy && !dryRun && !noDeploy;
@@ -197,7 +199,10 @@ export async function main(args, deps = {}) {
       state.failed(plan.slug, err);
       failed = true;
     }
-  }
+  };
+  // with nothing to scrape the sites have nothing to share, so they go up side by side
+  if (deployOnly) await Promise.all(plans.map(runPlan));
+  else for (const plan of plans) await runPlan(plan);
   if (!deployOnly && !isDue && !failed) console.log('nothing due. use --now to force, --dry-run to preview.');
   return failed ? 1 : 0;
 }
