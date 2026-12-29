@@ -105,15 +105,15 @@ export function seriesSwitcher(current, registry) {
   return `<p class="series-switch">More: ${links.join(' · ')}</p>`;
 }
 
-// where to find the people behind a series, as { label, links: { name: address } } from its config. logos puts each
-// platform's mark before its name. a platform with several channels has { channel: address } and opens a small popup of them
+// where to find the people behind a series, as { label, links: { name: address } } from its config. each goes behind
+// its platform's mark. a platform with several channels has { channel: address } and opens a small popup of them
 const logoOf = (url) => `<svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="${LOGOS[new URL(url).hostname]}"/></svg>`;
 export function socialLinks(social) {
   if (!social) return '';
   const link = (name, url, logo = '') => `<a class="series-link" href="${esc(url)}">${logo}${esc(name)}</a>`;
   const links = Object.entries(social.links).map(([name, to]) => {
     const channels = typeof to === 'string' ? null : Object.entries(to);
-    const logo = social.logos ? logoOf(channels ? channels[0][1] : to) : '';
+    const logo = logoOf(channels ? channels[0][1] : to);
     if (!channels) return link(name, to, logo);
     return `<button class="series-link" popovertarget="channels">${logo}${esc(name)}</button>`
       + `<span popover id="channels">${channels.map((channel) => link(...channel)).join('')}</span>`;

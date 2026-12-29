@@ -13,9 +13,9 @@
   font: inherit;
   font-size: 13px;
   padding: 5px 16px;
-  border: 1px solid #f58518;
+  border: 1px solid var(--brand);
   border-radius: 2px;
-  background: #f58518;
+  background: var(--brand);
   color: #fff;
   font-weight: 600;
   cursor: pointer;
@@ -24,6 +24,7 @@
 #runs-slider,
 .playrange {
   flex: 1 1 180px;
+  accent-color: var(--accent);
   min-width: 120px;
 }
 
@@ -127,8 +128,8 @@ textarea {
 }
 
 .seg-toggle.on {
-  background: #f28e2b;
-  border-color: #f28e2b;
+  background: var(--brand);
+  border-color: var(--brand);
   color: #fff;
   font-weight: 600;
 }
@@ -156,7 +157,7 @@ textarea {
 }
 
 .seg button.on {
-  background: #f28e2b;
+  background: var(--brand);
   color: #fff;
   font-weight: 600;
 }

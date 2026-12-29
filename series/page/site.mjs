@@ -44,15 +44,12 @@ export function buildSite(slug, options) {
 
   copyIcons(page);
   writeDataFiles(page);
-  const ub = page.cfg.look === 'ub';
-  if (ub) {
-    page.listsFile = `lists/${page.htmlFile.replace('.html', '.json')}`;
-    mkdirSync(path.join(page.out, 'lists'), { recursive: true });
-  }
+  page.listsFile = `lists/${page.htmlFile.replace('.html', '.json')}`;
+  mkdirSync(path.join(page.out, 'lists'), { recursive: true });
   // before the lists are saved, since a card can still add to them while the page is put together
-  const html = withPolicy(pageHtml(page), { analytics: page.cfg.analytics ? page.series.url : null, lists: ub });
-  if (ub) writeAtomic(path.join(page.out, page.listsFile), JSON.stringify(popupLists(page.popups)));
+  const html = withPolicy(pageHtml(page), { analytics: page.cfg.analytics ? page.series.url : null });
+  writeAtomic(path.join(page.out, page.listsFile), JSON.stringify(popupLists(page.popups)));
   writeAtomic(path.join(page.out, page.htmlFile), html);
-  writeDeployFiles(page.out, SERIES_HEADER_POLICY, IMAGES_POLICY, ub ? KEEP : {});
+  writeDeployFiles(page.out, SERIES_HEADER_POLICY, IMAGES_POLICY, KEEP);
   report(page);
 }

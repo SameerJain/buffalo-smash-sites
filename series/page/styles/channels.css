@@ -3,7 +3,7 @@ button.series-link {
   font: inherit;
   background: none;
   border: 0;
-  padding: 0;
+  padding-inline: 0;
   color: var(--accent);
   text-decoration: underline;
   cursor: pointer;

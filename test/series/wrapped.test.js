@@ -100,9 +100,9 @@ test('a new event changes the recap through december 31 in Buffalo, and one afte
 test('the top only has the year ending, and the archive has them all', (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2025, 11, 20) });
   const page = seriesOf({ 2024: { orders: weeks(8, [1, 2]), rounds: 20 }, 2025: { orders: weeks(12, [1, 2]) } });
-  assert.match(thisYearCard(page, YEAR), /<h2>S &amp; T 2025 Wrapped/);
-  assert.ok(thisYearCard(page, YEAR).includes(topOf(page, 2025)) && !thisYearCard(page, YEAR).includes('2024 Wrapped'));
-  assert.deepEqual([...archiveCard(YEAR)(page).html.matchAll(/<h3>(\d+)/g)].map(([, year]) => year), ['2025', '2024']);
+  assert.match(thisYearCard(page, YEAR), /<h2>S &amp; T <b>2025<\/b> Wrapped/);
+  assert.ok(thisYearCard(page, YEAR).includes(topOf(page, 2025)) && !thisYearCard(page, YEAR).includes('2024</b> Wrapped'));
+  assert.deepEqual([...archiveCard(YEAR)(page).html.matchAll(/<h3><b>(\d+)/g)].map(([, year]) => year), ['2025', '2024']);
   // a page built on january 10 still opens with 2025, under the dates it already had. the 11th starts the next year
   const inDecember = thisYearCard(page, YEAR);
   t.mock.timers.setTime(Date.UTC(2026, 0, 11, 4, 59));
@@ -121,11 +121,9 @@ test('the top only compares with the year before when more people came', () => {
   assert.deepEqual(said([1, 2], [1, 2]), [', the same as 2024', undefined]);
 });
 
-test('UB sets each year in a box of its own color that says which year it is', (t) => {
+test('each year sits in a box of its own color that says which year it is', (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2025, 11, 20) });
   const page = seriesOf({ 2024: { orders: weeks(8, [1, 2]), rounds: 20 }, 2025: { orders: weeks(12, [1, 2]) } });
-  assert.doesNotMatch(thisYearCard(page, YEAR) + archiveCard(YEAR)(page).html, /wrapyear/);
-  page.cfg.look = 'ub';
   assert.match(textOf(thisYearCard(page, YEAR)), /^S &amp; T 2025 Wrapped Only 2025 · 12 events/);
   assert.ok(thisYearCard(page, YEAR).includes(topOf(page, 2025)));
   const years = archiveCard(YEAR)(page).html.split(/<div class="wrapyear y\d">/).slice(1).map(textOf);
@@ -151,7 +149,7 @@ test('a school year\'s Wrapped runs from august to july, next to the calendar ye
   assert.match(top, /^S &amp; T 2025–26 Academic Year Wrapped .*12 events .*1 more than 2024–25/);
   assert.equal(page.popups.get('wr:2025–26:events').links.length, 12);
   assert.match(textOf(bodyOf(page, 2025)), /^17 events/);
-  assert.deepEqual([...archiveCard(SCHOOL_YEAR)(page).html.matchAll(/<h3>([^<]+)/g)].map(([, year]) => year), ['2025–26', '2024–25']);
+  assert.deepEqual([...archiveCard(SCHOOL_YEAR)(page).html.matchAll(/<h3><b>([^<]+)/g)].map(([, year]) => year), ['2025–26', '2024–25']);
 });
 
 test('a built page keeps Wrapped hidden, right before About, with each year\'s events in its list', () => {

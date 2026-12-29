@@ -44,6 +44,10 @@ body.dark {
     margin: -8px;
   }
 
+  .series-link {
+    padding-block: 7px;
+  }
+
   small {
     font-size: max(11px, 0.83em);
   }

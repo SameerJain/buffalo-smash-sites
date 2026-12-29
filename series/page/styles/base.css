@@ -1,11 +1,72 @@
 /* what every page starts from: text, tables, cards, the menu and the pills */
+@font-face {
+  font-family: Archivo;
+  src: url(fonts/archivo.woff2) format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
 body {
-  font-family: Arial, Helvetica, sans-serif;
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 16px;
+  font-family: Archivo, Arial, Helvetica, sans-serif;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+  margin: 0;
   color: var(--fg);
   background: var(--bg);
+}
+
+h1,
+h2,
+h3,
+h4,
+.sectionhead,
+.nextevent-name {
+  font-stretch: 80%;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: 25px;
+  font-weight: 650;
+  margin: 0 0 12px;
+}
+
+h3 {
+  font-size: 19px;
+  font-weight: 650;
+  margin: 32px 0 8px;
+}
+
+h4 {
+  font-size: 16px;
+  font-weight: 650;
+  margin: 16px 0 4px;
+}
+
+h2 small {
+  font-size: 15px;
+  font-weight: 400;
+}
+
+svg {
+  font-family: inherit;
+}
+
+a {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+::selection {
+  background: var(--brand);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 table {
@@ -17,13 +78,19 @@ table {
 
 th,
 td {
-  border: 1px solid var(--line);
-  padding: 4px 8px;
+  border-bottom: 1px solid var(--line);
+  padding: 5px 12px 5px 0;
   text-align: left;
 }
 
 th {
-  background: var(--head);
+  border-bottom-color: var(--fg);
+  font-weight: 650;
+  vertical-align: bottom;
+}
+
+tr:hover > td {
+  background-color: var(--head);
 }
 
 th:hover {
@@ -53,16 +120,19 @@ body[data-view].dark svg line:not([class]) {
 }
 
 .card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  padding: 12px;
-  margin: 16px 0;
+  margin: 20px 0 44px;
   overflow: hidden;
+  /* a page has tens of thousands of elements, so a card is only laid out once it's near the screen */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 700px;
+}
+
+p {
+  max-width: 80ch;
 }
 
 small {
-  color: #888;
+  color: var(--muted);
 }
 
 .scroll {
@@ -130,9 +200,6 @@ nav a {
 }
 
 #toolbar {
-  position: fixed;
-  top: 10px;
-  left: 10px;
   z-index: 70;
   display: flex;
   gap: 6px;

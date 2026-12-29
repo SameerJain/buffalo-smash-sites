@@ -20,19 +20,18 @@ const inlineScriptCount = (html) => [...html.matchAll(/<script\b(?![^>]*\bsrc\s*
 
 // the exact Leaflet files rather than all of unpkg, which serves every package on npm. analytics is the site's own
 // address when it has vercel analytics on. that comes from the config and not the page, since a tag could say anything
-// lists is for a page that reads its popups' lists from a file on the site
-export function pagePolicy(html, { analytics = null, lists = false } = {}) {
+export function pagePolicy(html, { analytics = null } = {}) {
   const map = html.includes(OUTSIDE.js);
   const scripts = [
     ...inlineScriptHashes(html),
     ...(map ? [OUTSIDE.js] : []),
     ...(analytics ? [`${analytics}${ANALYTICS_PATH}script.js`] : []),
   ];
-  const connects = [...(analytics ? [`${analytics}${ANALYTICS_PATH}`] : []), ...(lists ? ["'self'"] : [])];
   return [
     "default-src 'none'",
     `script-src ${scripts.join(' ') || "'none'"}`,
-    ...(connects.length ? [`connect-src ${connects.join(' ')}`] : []),
+    // 'self' is the file of lists behind the popups
+    `connect-src ${analytics ? `${analytics}${ANALYTICS_PATH} ` : ''}'self'`,
     // thousands of style="" attributes, and a style can't run anything
     `style-src 'unsafe-inline'${map ? ` ${OUTSIDE.css}` : ''}`,
     // data: is the favicon

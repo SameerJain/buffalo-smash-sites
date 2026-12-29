@@ -7,10 +7,10 @@ import { numbersCard } from './cards/numbers.mjs';
 import { inSeason, SCHOOL_YEAR, thisYearCard, YEAR } from './cards/wrapped.mjs';
 import { nextEventCard } from './next-event.mjs';
 import { esc, seriesSwitcher, socialLinks } from './page.mjs';
-import { ANALYTICS_TAGS, listsScript, PAGE_SCRIPTS, popupScript } from './scripts.mjs';
+import { ANALYTICS_TAGS, listsScript, PAGE_SCRIPTS } from './scripts.mjs';
 import { sectionsOf } from './sections.mjs';
 import { shareTags } from './share.mjs';
-import { pageCss } from './styles.mjs';
+import { PAGE_CSS } from './styles.mjs';
 import { optionsOf, tintOf, viewBox } from './view-box.mjs';
 
 const POPUP = '<div id="winmodal" role="dialog" aria-modal="true" aria-labelledby="winmodal-title" '
@@ -38,9 +38,9 @@ function head(page) {
   // the tags go before the css, since a link preview can stop reading a page this long
   return '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
     + `${tintOf(view) ? `<meta name="theme-color" content="${tintOf(view)}">` : ''}
-<title>${esc(title)}</title>${tags}${iconLink}${cfg.analytics ? ANALYTICS_TAGS : ''}${
-  cfg.look === 'ub' ? '<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>' : ''}
-<style>${pageCss(cfg)}</style>`;
+<title>${esc(title)}</title>${tags}${iconLink}${cfg.analytics ? ANALYTICS_TAGS : ''}
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<style>${PAGE_CSS}</style>`;
 }
 
 const placed = ({ seasonal }, html) => (seasonal ? inSeason(html, seasonal) : html);
@@ -53,7 +53,7 @@ function menu(sections, viewing) {
 }
 
 export function pageHtml(page) {
-  const { cfg, slug, registry, series, dir, view, popups, listsFile } = page;
+  const { cfg, slug, registry, series, dir, view, listsFile } = page;
   const next = nextEventCard(readJSON(path.join(dir, 'next-event.json')), { tz: series.schedule?.tz, homeNames: cfg.homeNames });
   // the whole-history totals read before the view options that narrow them, so the numbers card sits above the controls and
   // not in the sections. the menu keeps its link, which lands on the card up top
@@ -73,6 +73,6 @@ ${sections.map((section) => placed(section,
 </body>
 ${PAGE_SCRIPTS}
 ${POPUP}
-${listsFile ? listsScript(listsFile) : popupScript(popups)}
+${listsScript(listsFile)}
 </html>`;
 }

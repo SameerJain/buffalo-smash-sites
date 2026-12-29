@@ -5,6 +5,7 @@
 
 .matrix th,
 .matrix td {
+  border: 1px solid var(--line);
   padding: 2px 4px;
 }
 
@@ -12,12 +13,14 @@
   position: sticky;
   left: 0;
   z-index: 2;
+  background: var(--bg);
 }
 
 .matrix table tr:first-child th {
   position: sticky;
   top: 0;
   z-index: 1;
+  background: var(--bg);
 }
 
 .matrix table tr:first-child th:first-child {

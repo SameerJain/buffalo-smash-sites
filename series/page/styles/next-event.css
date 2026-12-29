@@ -1,14 +1,12 @@
 /* the next event, at the top of every page */
 .nextevent {
+  background: var(--head);
   padding: 18px 20px;
 }
 
 .nextevent h2 {
   margin: 0;
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-weight: 600;
+  font-size: 15px;
 }
 
 .nextevent-name {
@@ -27,10 +25,8 @@
 }
 
 .nextevent-facts dt {
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #888;
+  font-size: 13px;
+  color: var(--muted);
 }
 
 .nextevent-facts dd {
@@ -46,6 +42,6 @@ body[data-view] a.nextevent-go {
   font-weight: 600;
   text-decoration: none;
   border-radius: 2px;
-  background: var(--accent, #4c78a8);
-  color: var(--card);
+  background: var(--brand);
+  color: #fff;
 }

@@ -146,7 +146,7 @@ export function wrapUp(page, { period, rowsOf }) {
   }).filter(Boolean).reverse();
 }
 
-// UB's pages set each year in a box of its own that says which year it is, so it can't pass for all-time stats
+// each year sits in a box of its own that says which year it is, so it can't pass for all-time stats
 const yearBox = (n, html) => `<div class="wrapyear y${n % 8}">${html}</div>`;
 
 export function thisYearCard(page, recap) {
@@ -154,15 +154,11 @@ export function thisYearCard(page, recap) {
   if (!wrapped) return '';
   const { n, year, topHtml } = wrapped;
   const viewing = optionsOf(page).map(({ chosen }) => chosen).join(' · ');
-  if (page.cfg.look === 'ub') {
-    return inSeason(card(null, '', yearBox(n, `<h2>${esc(page.cfg.short)} <b>${year}</b> ${recap.title}</h2>`
-      + `<p class="wraponly">${esc(`Only ${year} · ${viewing}`)}</p>${topHtml}`)), recap);
-  }
-  return inSeason(card(null, `${esc(page.cfg.short)} ${year} ${recap.title} <small>${esc(viewing)}</small>`, topHtml), recap);
+  return inSeason(card(null, '', yearBox(n, `<h2>${esc(page.cfg.short)} <b>${year}</b> ${recap.title}</h2>`
+    + `<p class="wraponly">${esc(`Only ${year} · ${viewing}`)}</p>${topHtml}`)), recap);
 }
 
-export const archiveCard = ({ id, title, every }) => ({ cfg, wrapped }) => wrapped[id]?.length > 0 && {
+export const archiveCard = ({ id, title, every }) => ({ wrapped }) => wrapped[id]?.length > 0 && {
   id, label: every,
-  html: card(id, every, wrapped[id].map(({ n, year, html }) => (
-    cfg.look === 'ub' ? yearBox(n, `<h3><b>${year}</b> ${title}</h3>${html}`) : `<h3>${year}</h3>${html}`)).join('')),
+  html: card(id, every, wrapped[id].map(({ n, year, html }) => yearBox(n, `<h3><b>${year}</b> ${title}</h3>${html}`)).join('')),
 };

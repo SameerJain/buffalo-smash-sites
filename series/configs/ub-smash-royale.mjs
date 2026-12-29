@@ -13,8 +13,6 @@ const STUDENT_UNION_NIGHTS = [180082, 181357, 183062, 184187, 186087, 194153, 19
 
 export default {
   title: 'UB Smash',
-  // its own styles, in series/page/styles/ub/
-  look: 'ub',
   formalTitle: 'University at Buffalo Competitive Smash Brothers History and Data Analysis on Start.gg',
   favicon: 'favicon.svg',
   // addresses that name a street, not a building. UB Playing Melee's own start.gg pages say they're in the Student Union. a night
@@ -32,7 +30,6 @@ export default {
   // the club's own accounts, the channel its X page names, and the server UB's esports page sends people to. discord.gg/ubesports is all over the web and dead
   social: {
     label: 'Follow',
-    logos: true,
     links: {
       Instagram: 'https://www.instagram.com/ubsmashclub/',
       X: 'https://x.com/ubsgasmashclub',

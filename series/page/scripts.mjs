@@ -56,15 +56,4 @@ export function popupLists(popups) {
   return { links, popups: compact };
 }
 
-export function popupScript(lists) {
-  const { links, popups } = popupLists(lists);
-  return inlineScript(
-    `const WINLINKS = ${scriptJson(links)};`,
-    `const WININFO = ${scriptJson(popups)};`,
-    `(${wirePopup})(document, window, WININFO, WINLINKS);`,
-    `(${chartTips})(document, window, WININFO);`,
-  );
-}
-
-// the same, for a page with its lists in a file
 export const listsScript = (file) => inlineScript(call(loadLists, file, wirePopup, chartTips));

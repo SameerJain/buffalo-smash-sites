@@ -1,39 +1,55 @@
 /* where the menu sits at each width, and what keeps still behind a popup */
-@media (min-width: 641px) {
+/* the menu keeps a column of its own beside the cards, and the band at the top runs edge to edge over both */
+@media (min-width: 1024px) {
   body {
-    box-sizing: border-box;
-    max-width: 1308px;
-    padding-left: 208px;
+    display: grid;
+    grid-template-columns: minmax(16px, 1fr) 176px minmax(0, 1084px) minmax(16px, 1fr);
+    align-content: start;
   }
 
-  body.nav-hidden {
-    padding-left: 16px;
+  body > *,
+  .seasonal > * {
+    grid-column: 3;
+    min-width: 0;
+  }
+
+  .pagehead {
+    grid-area: 1 / 1 / auto / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+  }
+
+  .pagehead > * {
+    grid-column: 2 / 4;
+  }
+
+  #toolbar,
+  nav.side {
+    grid-area: 2 / 2 / span 200 / auto;
+    align-self: start;
+    position: sticky;
   }
 
   #toolbar {
-    left: max(10px, calc(50% - 646px));
+    top: 16px;
+    margin-top: 20px;
   }
 
   nav.side {
+    top: 60px;
+    margin: 64px 24px 24px 0;
     flex-direction: column;
     flex-wrap: nowrap;
-    scrollbar-width: thin;
-    position: fixed;
-    left: max(8px, calc(50% - 646px));
-    top: 56px;
-    width: 150px;
-    max-height: calc(100vh - 72px);
+    max-height: calc(100vh - 76px);
     overflow: hidden auto;
-    box-sizing: border-box;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 2px;
-    padding: 10px 12px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
   }
 
   nav.side a {
     display: block;
-    margin: 0 0 8px;
+    margin: 0;
+    padding: 3px 0;
     flex: none;
   }
 
@@ -44,29 +60,27 @@
   nav.side a.navtop {
     display: none;
   }
-}
 
-@media (max-width: 640px) {
-  body {
-    padding: 44px 8px 8px;
+  /* a section with one card has a link that says it all, so only the bigger sections keep their name */
+  nav.side .navhead:has(+ a + .navhead),
+  nav.side .navhead:has(+ a:last-child) {
+    display: none;
   }
 
-  h1 {
-    font-size: 22px;
+  nav.side .navhead:has(+ a + .navhead) + a,
+  nav.side .navhead + a:last-child {
+    margin-top: 12px;
   }
 
-  table {
-    font-size: 12px;
+  body.nav-hidden {
+    grid-template-columns: minmax(16px, 1fr) 0 minmax(0, 1084px) minmax(16px, 1fr);
   }
 
-  th,
-  td {
-    padding: 3px 6px;
-  }
-
-  .card {
-    padding: 8px;
-    margin: 12px 0;
+  body.nav-hidden #toolbar {
+    position: fixed;
+    top: auto;
+    bottom: 12px;
+    left: 12px;
   }
 }
 

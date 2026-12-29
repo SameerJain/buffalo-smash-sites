@@ -1,33 +1,58 @@
-/* the title, the box of views under it and its number tiles */
-.series-switch {
-  font-size: 13px;
-  margin: 6px 0 0;
-  color: #888;
+/* the band at the top, then the box of views and the number tiles */
+.pagehead {
+  background: var(--brand);
+  color: #fff;
+  padding: 28px 0 20px;
+}
+
+body.dark .pagehead {
+  background: color-mix(in srgb, var(--brand) 55%, #0b0c0e);
 }
 
 .pagehead h1 {
-  font-weight: 600;
-  font-size: 30px;
-  line-height: 1.2;
-  margin: 8px 0 4px;
+  font-weight: 700;
+  font-stretch: 75%;
+  font-size: clamp(30px, 3.7vw, 50px);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  max-width: 21em;
+  margin: 0 0 12px;
 }
 
 .lede {
-  font-size: 15px;
+  font-size: 16px;
   margin: 0;
-  color: #666;
+  max-width: none;
 }
 
-body.dark .lede {
-  color: #aaa;
+.series-switch {
+  font-size: 14px;
+  margin: 6px 0 0;
+}
+
+body[data-view] .series-switch :is(a, button) {
+  color: #fff;
+}
+
+.logo {
+  width: 15px;
+  height: 15px;
+  margin-right: 5px;
+  vertical-align: -2px;
+  fill: currentcolor;
+}
+
+.series-switch .pill {
+  background: none;
+  padding: 0;
+  font-size: inherit;
+  font-weight: 650;
 }
 
 .viewswitch {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  padding: 12px 14px;
-  margin: 14px 0;
+  background: var(--head);
+  padding: 16px 20px;
+  margin: 20px 0 32px;
 }
 
 .viewrow {
@@ -39,10 +64,8 @@ body.dark .lede {
 }
 
 .viewlabel {
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #888;
+  font-size: 13px;
+  color: var(--muted);
   width: 56px;
   flex: none;
 }
@@ -50,7 +73,7 @@ body.dark .lede {
 .viewseg {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
   flex: 1 1 auto;
 }
 
@@ -59,21 +82,18 @@ body.dark .lede {
   display: block;
   font-size: 13px;
   padding: 6px 12px;
-  border: 1px solid var(--line);
-  border-radius: 2px;
   color: var(--fg);
   text-decoration: none;
   line-height: 1.25;
 }
 
 .viewseg a:hover {
-  border-color: #4c78a8;
-  background: var(--head);
+  background: var(--headhov);
 }
 
 .viewseg .on {
-  background: #4c78a8;
-  border-color: #4c78a8;
+  /* the page writes a color on the chosen one, for sites that tint only that */
+  background: var(--brand) !important;
   color: #fff;
   font-weight: 600;
 }
@@ -85,24 +105,24 @@ body.dark .lede {
 }
 
 .viewseg .on small {
-  color: #e6edf5;
+  color: inherit;
 }
 
 .viewtiles {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
-  gap: 8px;
-  margin: 12px 0 8px;
+  gap: 0 20px;
+  margin: 12px 0;
 }
 
 .viewtile {
   font: inherit;
   text-align: left;
   color: var(--fg);
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  padding: 8px 10px;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--line);
+  padding: 8px 0;
   min-width: 0;
 }
 
@@ -110,14 +130,17 @@ button.viewtile {
   cursor: pointer;
 }
 
-button.viewtile:hover {
-  background: var(--head);
+button.viewtile:hover b {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }
 
 .viewtile span {
   display: block;
-  font-size: 12px;
-  color: var(--fg);
+  font-size: 13px;
+  color: var(--muted);
 }
 
 .sourcecell {
@@ -139,12 +162,20 @@ button.viewtile:hover {
 
 .viewtile b {
   display: block;
-  font-size: 15px;
+  font-size: 17px;
+  font-weight: 650;
+  font-stretch: 85%;
   overflow-wrap: anywhere;
 }
 
+.numbertiles .viewtile {
+  border-top-color: var(--fg);
+}
+
 .numbertiles .viewtile b {
-  font-size: 22px;
+  font-size: 42px;
+  font-stretch: 70%;
+  line-height: 1.1;
 }
 
 .viewnote {

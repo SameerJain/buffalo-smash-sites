@@ -38,33 +38,29 @@ test('a page says event and never night, outside the names TOs gave them', () =>
   }
 });
 
-test('UB has its own look and the font it needs, and MNSB has neither', () => {
+test('every page has the font it needs and keeps the lists behind its popups in a file of their own', () => {
   for (const file of BUILT) {
     const page = readPage(file);
-    const ub = file.startsWith(UB);
-    assert.equal(page.includes('@font-face'), ub, file);
-    assert.equal(page.includes("font-src 'self'"), ub, file);
-    assert.equal(page.includes('<link rel="preload" href="fonts/archivo.woff2"'), ub, file);
-    // the lists behind the popups are half the page, so UB's are in a file next to it
-    assert.equal(page.includes('const WINLINKS'), !ub, file);
+    assert.ok(page.includes("font-src 'self'") && page.includes('<link rel="preload" href="fonts/archivo.woff2"'), file);
+    // the lists are half the page
+    assert.ok(!page.includes('const WINLINKS'), file);
   }
-  assert.ok(existsSync(`${UB}/fonts/archivo.woff2`));
-  assert.ok(!existsSync(`${MNSB}/fonts`));
+  for (const site of [UB, MNSB]) assert.ok(existsSync(`${site}/fonts/archivo.woff2`), site);
 });
 
 const SOCIAL = {
   ub: /Follow: Instagram · X · Twitch ?ubesportsblue ?megachadssb · YouTube · UB Esports Discord$/, mnsb: /Follow: 716 Smash Discord · X · Twitch ?716esports ?winters_HQ$/,
 };
-test('every page links where to find people, UB with each platform\'s logo', () => {
+test('every page links where to find people, with each platform\'s logo', () => {
   for (const file of BUILT) {
     const header = readPage(file).match(/<header class="pagehead">[\s\S]*?<\/header>/)[0];
-    assert.equal(header.split('<svg class="logo"').length - 1, file.startsWith(UB) ? 5 : 0, file);
+    assert.equal(header.split('<svg class="logo"').length - 1, file.startsWith(UB) ? 5 : 3, file);
     assert.match(textOf(header), file.startsWith(UB) ? SOCIAL.ub : SOCIAL.mnsb, file);
     // twitch is a button, and what it opens goes by the same id
     assert.match(header, /popovertarget="channels">.*Twitch<\/button><span popover id="channels"><a /, file);
   }
   assert.equal(socialLinks(undefined), '');
-  assert.match(socialLinks({ label: 'A & B', links: { '<b>': 'https://x.example/?a&b' } }), /A &amp; B: <a [^>]*\?a&amp;b">&lt;b&gt;</);
+  assert.match(socialLinks({ label: 'A & B', links: { '<b>': 'https://x.com/?a&b' } }), /A &amp; B: <a [^>]*\?a&amp;b"><svg .*<\/svg>&lt;b&gt;</);
 });
 
 test('confirmed accounts are one person on both series', () => {

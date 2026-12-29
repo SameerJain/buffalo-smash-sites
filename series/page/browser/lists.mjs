@@ -1,4 +1,4 @@
-// the lists behind the popups are half of a big page, so a page can keep them in a file of their own. they come once the
+// the lists behind the popups are half of a big page, so they're in a file of their own. they come once the
 // page is up, or on the first click if that's sooner
 export function loadLists(document, window, file, wirePopup, chartTips) {
   const popups = {};

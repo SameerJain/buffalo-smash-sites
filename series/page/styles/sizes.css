@@ -127,6 +127,10 @@
     margin: 14px 0 32px;
   }
 
+  .nextevent {
+    padding: 14px;
+  }
+
   .card h2 {
     font-size: 21px;
   }
