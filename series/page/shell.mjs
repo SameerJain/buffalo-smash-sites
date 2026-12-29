@@ -10,7 +10,7 @@ import { esc, seriesSwitcher } from './page.mjs';
 import { ANALYTICS_TAGS, PAGE_SCRIPTS, popupScript } from './scripts.mjs';
 import { sectionsOf } from './sections.mjs';
 import { shareTags } from './share.mjs';
-import { PAGE_CSS } from './styles.mjs';
+import { pageCss } from './styles.mjs';
 import { optionsOf, tintOf, viewBox } from './view-box.mjs';
 
 const POPUP = '<div id="winmodal" role="dialog" aria-modal="true" aria-labelledby="winmodal-title" '
@@ -39,7 +39,7 @@ function head(page) {
   return '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
     + `${tintOf(view) ? `<meta name="theme-color" content="${tintOf(view)}">` : ''}
 <title>${esc(title)}</title>${tags}${iconLink}${cfg.analytics ? ANALYTICS_TAGS : ''}
-<style>${PAGE_CSS}</style>`;
+<style>${pageCss(cfg)}</style>`;
 }
 
 const placed = ({ seasonal }, html) => (seasonal ? inSeason(html) : html);

@@ -1,0 +1,104 @@
+/* where the menu sits at each width, and what keeps still behind a popup */
+/* the menu keeps a column of its own beside the cards, and the band at the top runs edge to edge over both */
+@media (min-width: 1024px) {
+  body {
+    display: grid;
+    grid-template-columns: minmax(16px, 1fr) 176px minmax(0, 1084px) minmax(16px, 1fr);
+    align-content: start;
+  }
+
+  body > *,
+  .seasonal > * {
+    grid-column: 3;
+    min-width: 0;
+  }
+
+  .pagehead {
+    grid-area: 1 / 1 / auto / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+  }
+
+  .pagehead > * {
+    grid-column: 2 / 4;
+  }
+
+  #toolbar,
+  nav.side {
+    grid-area: 2 / 2 / span 200 / auto;
+    align-self: start;
+    position: sticky;
+  }
+
+  #toolbar {
+    top: 16px;
+    margin-top: 20px;
+  }
+
+  nav.side {
+    top: 60px;
+    margin: 64px 24px 24px 0;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    max-height: calc(100vh - 76px);
+    overflow: hidden auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+  }
+
+  nav.side a {
+    display: block;
+    margin: 0;
+    padding: 3px 0;
+    flex: none;
+  }
+
+  nav.side .navhead {
+    flex: none;
+  }
+
+  nav.side a.navtop {
+    display: none;
+  }
+
+  /* a section with one card has a link that says it all, so only the bigger sections keep their name */
+  nav.side .navhead:has(+ a + .navhead),
+  nav.side .navhead:has(+ a:last-child) {
+    display: none;
+  }
+
+  nav.side .navhead:has(+ a + .navhead) + a,
+  nav.side .navhead + a:last-child {
+    margin-top: 12px;
+  }
+
+  body.nav-hidden {
+    grid-template-columns: minmax(16px, 1fr) 0 minmax(0, 1084px) minmax(16px, 1fr);
+  }
+
+  body.nav-hidden #toolbar {
+    position: fixed;
+    top: auto;
+    bottom: 12px;
+    left: 12px;
+  }
+}
+
+/* nothing behind a popup moves, and a scroll that reaches the end of its list stops there */
+html {
+  scrollbar-gutter: stable;
+}
+
+html.popup-open,
+html.popup-open body {
+  overflow: hidden;
+}
+
+#winmodal {
+  touch-action: none;
+}
+
+#winmodal > div {
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}

@@ -1,0 +1,151 @@
+/* bar lists, character icons and the two sizes of a line chart */
+/* the drawings have plain blue and purple in them, which a page swaps for its own color */
+svg [stroke='#4c78a8'],
+svg [stroke='#9467bd'] {
+  stroke: var(--accent);
+}
+
+svg [fill='#4c78a8'],
+svg [fill='#9467bd'] {
+  fill: var(--accent);
+}
+
+/* on attendance over time every event is faint, the average is the line to read, and the trends sit behind both */
+.attchart .s-raw polyline:not(.hit) {
+  stroke-opacity: 0.35;
+}
+
+.attchart .s-raw .dot {
+  fill-opacity: 0.55;
+}
+
+.attchart .s-avg:not(.hit) {
+  stroke: var(--fg);
+}
+
+.attchart .s-whole:not(.hit),
+.attchart .s-year line:not(.hit) {
+  stroke: var(--muted);
+}
+
+.attchart .s-year polygon,
+body[data-view] .attchart text[fill='#9467bd'],
+body[data-view] .attchart text[fill='#2ca02a'] {
+  fill: var(--muted);
+}
+
+.attchart [fill='#e45756'],
+body[data-view] .attchart text[fill='#f28e2b'] {
+  fill: var(--fg);
+}
+
+body[data-view] .attchart text[fill='#4c78a8'] {
+  fill: var(--accent);
+}
+
+.bars {
+  font-size: 13px;
+  margin: 4px 0 12px;
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: var(--lw) minmax(0, 1fr);
+  align-items: center;
+  column-gap: 8px;
+  margin: 0 0 5px;
+}
+
+.bar-l {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bar-t {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.bar-f {
+  display: block;
+  flex: none;
+  height: 18px;
+  width: var(--w);
+  min-width: 2px;
+}
+
+/* the history card's bars keep theirs, since there a color says which series it is */
+:not(#runs) > .scroll .bar-f,
+.morebars .bar-f {
+  background: var(--accent) !important;
+}
+
+.bar-h {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 26px;
+  width: max(var(--w), var(--hit, 44px));
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.bar-h:hover {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.bar-v {
+  white-space: nowrap;
+}
+
+.rostergrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.rostergrid span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.rostergrid .chead {
+  height: 32px;
+  margin: 0;
+}
+
+.chead {
+  height: 1.3em;
+  width: auto;
+  display: inline;
+  vertical-align: -0.25em;
+  margin-left: 4px;
+}
+
+body.dark .scroll img.chead {
+  filter: none;
+}
+
+.chart-narrow {
+  display: none;
+}
+
+.nw {
+  white-space: nowrap;
+}
+
+tr.few td {
+  color: var(--muted);
+}
+
+.stat {
+  font-size: 15px;
+}

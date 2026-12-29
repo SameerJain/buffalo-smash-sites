@@ -1,0 +1,93 @@
+/* the colors of a page. each kind of view names one, and its lines, tints and dark mode all come from that */
+:root {
+  --bg: #fff;
+  --card: #fff;
+  --fg: #16181d;
+  --muted: #5b616b;
+  --line: #d9dce1;
+  --head: #f2f3f5;
+  --headhov: #e4e6ea;
+  --accent: #286297;
+  --brand: #286297;
+}
+
+body.dark {
+  --bg: #121417;
+  --card: #121417;
+  --fg: #eceef1;
+  --muted: #a3a9b3;
+  --line: #343941;
+  --head: #1d2025;
+  --headhov: #292d34;
+  --accent: #93b7ff;
+}
+
+body[data-view] {
+  --brand: var(--accent);
+  --line: color-mix(in srgb, var(--brand) 18%, #dcdee2);
+  --head: color-mix(in srgb, var(--brand) 7%, #fff);
+  --headhov: color-mix(in srgb, var(--brand) 14%, #fff);
+}
+
+body[data-view].dark {
+  --bg: color-mix(in srgb, var(--accent) 5%, #101215);
+  --card: var(--bg);
+  --line: color-mix(in srgb, var(--accent) 16%, #2c3037);
+  --head: color-mix(in srgb, var(--accent) 11%, #14161a);
+  --headhov: color-mix(in srgb, var(--accent) 20%, #14161a);
+}
+
+body[data-view='all'] {
+  --accent: #005bbb;
+}
+
+body[data-view='all'].dark {
+  --accent: #8fc1ff;
+  --brand: #005bbb;
+}
+
+body[data-view='royale'] {
+  --accent: #0a7490;
+}
+
+body[data-view='royale'].dark {
+  --accent: #7fdbec;
+  --brand: #0a7490;
+}
+
+body[data-view='melee'] {
+  --accent: #7c3aed;
+}
+
+body[data-view='melee'].dark {
+  --accent: #d0a3ff;
+  --brand: #7c3aed;
+}
+
+body[data-view='oneoffs'] {
+  --accent: #87610a;
+}
+
+body[data-view='oneoffs'].dark {
+  --accent: #f3d66c;
+  --brand: #87610a;
+}
+
+body[data-view='nasb'] {
+  --accent: #c2410c;
+}
+
+body[data-view='nasb'].dark {
+  --accent: #fb923c;
+  --brand: #c2410c;
+}
+
+body[data-view] a,
+body[data-view] nav.side a.active {
+  color: var(--accent);
+}
+
+/* the accents written on the cards are for pages with no theme of their own */
+body[data-view] .card {
+  border-top: 0 !important;
+}

@@ -51,7 +51,7 @@ export function buildSite(slug, options) {
   Object.assign(page, popupsFor(page));
   page.wrapped = wrapUp(page);
 
-  copyIcons(page.out);
+  copyIcons(page);
   if (!page.dataFolder) {
     writeImages(page);
     writeReadme(page);

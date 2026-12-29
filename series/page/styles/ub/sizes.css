@@ -1,0 +1,186 @@
+/* what changes with the size of the screen. a menu beside the cards needs 1024px, so anything narrower gets it as a bar */
+@media (min-width: 1440px) {
+  body {
+    grid-template-columns: minmax(16px, 1fr) 208px minmax(0, 1200px) minmax(16px, 1fr);
+  }
+
+  body.nav-hidden {
+    grid-template-columns: minmax(16px, 1fr) 0 minmax(0, 1200px) minmax(16px, 1fr);
+  }
+}
+
+@media (max-width: 1023px) {
+  body {
+    --edge: 28px;
+
+    padding: 0 var(--edge) 24px;
+    overflow-x: clip;
+  }
+
+  .pagehead {
+    margin: 0 calc(-1 * var(--edge)) 24px;
+    padding: 28px var(--edge) 24px;
+  }
+
+  #navtoggle {
+    display: none;
+  }
+
+  #toolbar {
+    position: static;
+    justify-content: flex-end;
+    margin: 0 0 8px;
+  }
+
+  /* stays at the top of the screen and scrolls sideways, since the page is long */
+  nav.side,
+  body.nav-hidden nav.side {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 4px;
+    overflow-x: auto;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    margin: 0 calc(-1 * var(--edge)) 8px;
+    padding: 4px calc(var(--edge) - 8px);
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    scrollbar-width: none;
+  }
+
+  nav.side a {
+    flex: none;
+    margin: 0;
+    padding: 11px 8px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .navhead,
+  .navnow {
+    display: none;
+  }
+
+  .navtop {
+    display: block;
+    font-weight: 600;
+  }
+
+  .card,
+  .viewswitch {
+    scroll-margin-top: 60px;
+  }
+
+  .viewseg a,
+  .viewseg span,
+  .seg button,
+  .seg-toggle,
+  .rowsbtn,
+  #toolbar button,
+  #runs-play,
+  .playbtn {
+    min-height: 40px;
+    box-sizing: border-box;
+  }
+}
+
+/* seven numbers across is too tight to read on a tablet or small laptop, so they go four and three */
+@media (min-width: 641px) and (max-width: 1279px) {
+  .numbertiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  body {
+    --edge: 14px;
+  }
+
+  .pagehead {
+    margin-bottom: 16px;
+    padding-top: 20px;
+    padding-bottom: 18px;
+  }
+
+  .pagehead h1 {
+    font-size: clamp(26px, 8.4vw, 36px);
+  }
+
+  .card {
+    padding: 0;
+    margin: 14px 0 32px;
+  }
+
+  .card h2 {
+    font-size: 21px;
+  }
+
+  .card h3 {
+    font-size: 17px;
+  }
+
+  .sectionhead {
+    font-size: 31px;
+    margin: 12px 0 0;
+  }
+
+  .viewtiles {
+    gap: 0 12px;
+  }
+
+  .viewtile {
+    padding: 6px 0;
+  }
+
+  .viewtile span {
+    font-size: 12px;
+  }
+
+  .viewtile b {
+    font-size: 15px;
+  }
+
+  .numbertiles .viewtile b {
+    font-size: 32px;
+  }
+
+  th,
+  td {
+    padding: 4px 8px 4px 0;
+  }
+}
+
+/* the narrowest phones */
+@media (max-width: 359px) {
+  .viewtiles,
+  .tally {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .viewtiles > :last-child:nth-child(3n + 1) {
+    grid-column: auto;
+  }
+
+  .viewtiles > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* a phone on its side has little height, so the band and the bar give most of it to the page */
+@media (max-height: 480px) and (max-width: 1023px) {
+  .pagehead {
+    padding-top: 14px;
+    padding-bottom: 12px;
+  }
+
+  .pagehead h1 {
+    font-size: 26px;
+    max-width: none;
+  }
+
+  nav.side a {
+    padding: 7px 8px;
+  }
+}

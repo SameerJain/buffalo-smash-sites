@@ -4,7 +4,7 @@ import { esc } from './page.mjs';
 
 // the selected pill is tinted by game, so the events row reads at a glance. other rows stay blue
 const TINTS = {
-  all: '#1e40af', royale: '#0284c7', ultimate: '#166534', melee: '#7c3aed', sf6: '#b0185c', rivals: '#a8560a', oneoffs: '#b45309',
+  all: '#005bbb', royale: '#0a7490', ultimate: '#166534', melee: '#7c3aed', sf6: '#b0185c', rivals: '#a8560a', oneoffs: '#87610a',
   nasb: '#c2410c',
 };
 export const tintOf = (view) => TINTS[view?.events];

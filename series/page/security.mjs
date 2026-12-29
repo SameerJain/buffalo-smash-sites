@@ -35,6 +35,7 @@ export function pagePolicy(html, { analytics = null } = {}) {
     `style-src 'unsafe-inline'${map ? ` ${OUTSIDE.css}` : ''}`,
     // data: is the favicon
     `img-src 'self' data:${map ? ` ${new URL(OUTSIDE.tiles.split('{')[0]).origin}` : ''}`,
+    ...(html.includes('@font-face') ? ["font-src 'self'"] : []),
     "base-uri 'none'",
     "form-action 'none'",
   ].join('; ');

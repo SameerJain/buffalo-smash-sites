@@ -61,6 +61,17 @@ test('corners stay pointy, and only real circles and map pins are round', () => 
   }
 });
 
+test('UB has its own look and the font it needs, and MNSB has neither', () => {
+  for (const file of BUILT) {
+    const page = readPage(file);
+    const ub = file.startsWith(UB);
+    assert.equal(page.includes('@font-face'), ub, file);
+    assert.equal(page.includes("font-src 'self'"), ub, file);
+  }
+  assert.ok(existsSync(`${UB}/fonts/archivo.woff2`));
+  assert.ok(!existsSync(`${MNSB}/fonts`));
+});
+
 test('the menu lists every card on a page in the order they come, under the same sections', () => {
   for (const file of BUILT) {
     const page = readPage(file);

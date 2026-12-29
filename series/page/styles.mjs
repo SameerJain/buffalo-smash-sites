@@ -14,6 +14,12 @@ export const styles = (...names) => names
   .join('');
 
 // a later file wins, so the phone and touch rules come after what they change
-export const PAGE_CSS = styles(
+const PAGE_CSS = styles(
   'themes', 'base', 'matrix', 'layout', 'header', 'sections', 'controls', 'charts', 'cards', 'phone', 'touch', 'next-event',
 );
+// UB has a look of its own in styles/ub/, on top of the phone and touch rules every site shares
+const UB_CSS = styles(
+  'ub/themes', 'ub/base', 'ub/matrix', 'ub/layout', 'ub/header', 'ub/sections', 'ub/controls', 'ub/charts', 'ub/cards', 'ub/next-event',
+  'phone', 'touch', 'ub/sizes',
+);
+export const pageCss = ({ look }) => (look === 'ub' ? UB_CSS : PAGE_CSS);
