@@ -89,3 +89,11 @@ test('a UB page keeps the lists behind its popups in a file of their own', (t) =
   assert.ok(opened.length > 1 && opened.every((key) => popups[key]), opened.find((key) => !popups[key]));
   assert.ok(popups['metric:events'].links.every((number) => links[number].u));
 });
+
+test('a player popup links to their start.gg account when they have one', (t) => {
+  const { root } = build(t, { 'notes/player-slugs.json': { 1: 'user/aaa', 2: null } }, 'ub-smash-royale');
+  const { popups } = JSON.parse(readFileSync(path.join(root, 'out/lists/index.json'), 'utf8'));
+  const items = Object.values(popups).flatMap((p) => p.items ?? []).join('\n');
+  assert.match(items, /href="https:\/\/www\.start\.gg\/user\/aaa"[^>]*>Start\.gg profile<\/a>/);
+  assert.doesNotMatch(items, /start\.gg\/user\/(bbb|null|undefined)/);
+});

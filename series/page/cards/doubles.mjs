@@ -17,30 +17,33 @@ function eventRow(row) {
     + `<td>${winner}</td><td>${top8 || 'Placements not saved'}</td><td>${sets}</td></tr>`;
 }
 
-function teamRow(team, rows) {
+function teamRow(team, rows, people) {
   const played = rows.filter((row) => team.eventIds.includes(row.eventId));
   const events = played.map((row) => resultLink(row, `${dateOf(row)} · ${row.eventName}`)).join('<br>');
-  return `<tr><td>${esc(team.name)}</td><td>${team.wins}</td><td>${team.events}</td>`
+  const name = people && team.players?.length
+    ? team.players.map((p) => people.personLink(p.id, p.tag ?? p.id)).join(' / ')
+    : esc(team.name);
+  return `<tr><td>${name}</td><td>${team.wins}</td><td>${team.events}</td>`
     + `<td>${team.setWins}–${team.setLosses}</td><td>${team.recordedSets}</td><td>${events}</td></tr>`;
 }
 
-function partnerRows(rows) {
+function partnerRows(rows, people) {
   const partners = new Map();
   for (const row of rows) for (const winner of row.winners) for (const { id, tag } of winner.players) {
-    if (!partners.has(id)) partners.set(id, { tag, wins: [] });
+    if (!partners.has(id)) partners.set(id, { id, tag, wins: [] });
     partners.get(id).wins.push(row);
   }
   return [...partners.values()].sort((a, b) => b.wins.length - a.wins.length || String(a.tag).localeCompare(String(b.tag)))
-    .map(({ tag, wins }) => {
+    .map(({ id, tag, wins }) => {
       const teams = wins.map((row) => resultLink(row, `${dateOf(row)} · ${row.winners[0].name}`)).join('<br>');
-      return `<tr><td>${esc(tag)}</td><td>${wins.length}</td><td>${teams}</td></tr>`;
+      return `<tr><td>${people?.personLink(id, tag) ?? esc(tag)}</td><td>${wins.length}</td><td>${teams}</td></tr>`;
     }).join('');
 }
 
 // the two games share nothing, so each gets its own tables. rows come in date order
-function gameTables(game, rows) {
-  const teams = doublesTeams(rows).map((team) => teamRow(team, rows)).join('');
-  const partners = partnerRows(rows);
+function gameTables(game, rows, people) {
+  const teams = doublesTeams(rows).map((team) => teamRow(team, rows, people)).join('');
+  const partners = partnerRows(rows, people);
   return `<h3>${game} doubles</h3>`
     + scrollTable('<th>Date</th><th class="tx">Tournament</th><th class="lo">Event</th><th class="tx">Winning team</th>'
       + '<th class="lo">Top 8</th><th class="lo">Sets</th>', rows.map(eventRow).join(''))
@@ -51,10 +54,10 @@ function gameTables(game, rows) {
       + scrollTable('<th class="tx">Player</th><th>Doubles wins</th><th class="wr">Winning teams</th>', partners));
 }
 
-export function doublesCard(rows) {
+export function doublesCard(rows, people) {
   const tables = ['Ultimate', 'Melee'].map((game) => {
     const inGame = rows.filter((row) => row.game === game);
-    return inGame.length ? gameTables(game, inGame) : '';
+    return inGame.length ? gameTables(game, inGame, people) : '';
   }).join('');
   return card('doubles', 'Doubles',
     '<p><small>Doubles never counts toward singles records. Team records leave out DQs, but the set counts include them.</small></p>'

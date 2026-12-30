@@ -13,8 +13,8 @@ import { winnersCard } from './cards/winners.mjs';
 import { archiveCard, SCHOOL_YEAR, YEAR } from './cards/wrapped.mjs';
 import { nasbCard, miscCard } from './cards/nasb.mjs';
 
-const doublesSection = ({ shownDoubles }) => shownDoubles.length > 0
-  && { id: 'doubles', label: 'Doubles', html: doublesCard(shownDoubles) };
+const doublesSection = ({ shownDoubles, people }) => shownDoubles.length > 0
+  && { id: 'doubles', label: 'Doubles', html: doublesCard(shownDoubles, people) };
 
 // most interesting first for a casual reader, the competitive deep cuts last. a card with nothing to show gives back nothing
 const SECTIONS = [

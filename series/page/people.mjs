@@ -22,5 +22,7 @@ export function loadPeople(root) {
     // a person's name goes to the account they use most. the popup choosing between accounts links each one's own
     personLink: (id, tag) => profileLink(mainProfiles.get(String(foldId(id))) ?? ownProfile(id), tag),
     accountLink: (id, tag) => profileLink(ownProfile(id), tag),
+    // the account this id played on, for a popup about that account's own results
+    accountSlug: (id) => ownProfile(id),
   };
 }
