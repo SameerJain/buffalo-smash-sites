@@ -1,6 +1,6 @@
 /* the player map, its pins and the buttons over it */
 .player-map .pmap {
-  height: 460px;
+  height: clamp(280px, 55svh, 460px); /* short enough on a phone to scroll past */
   border: 1px solid var(--line, #ddd);
   border-radius: 2px;
   background: var(--head, #f2f2f2);

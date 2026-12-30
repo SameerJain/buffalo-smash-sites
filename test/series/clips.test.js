@@ -78,7 +78,7 @@ test('the clips command adds a link or a video once, and moves or hides one', (t
   const files = readdirSync(path.join(root, 'data/clips')), file = files.find((name) => name.endsWith('.mp4'));
   assert.match(file, /^[0-9a-f]{16}\.mp4$/);
   const [first, second] = withClips((db) => clipsOf(db, 'mine'), path.join(root, 'clips.db'));
-  assert.deepEqual([first.made, files.includes(first.picture), second.source, second.picture], ['2025-04-23', true, 'Twitch', '']);
+  assert.deepEqual([first.made, files.includes(first.picture), second.platform, second.picture], ['2025-04-23', true, 'Twitch', '']);
   assert.deepEqual(said, [`1  mine  normal  Big hit  ${file}`, `2  mine  hidden  (no title)  ${twitch('a')}`]);
   run('list', 'mine');
   assert.throws(() => encode('a', 'b', () => ({ status: 1 })), /couldn't turn a/);
@@ -240,9 +240,9 @@ test('full screen fills the page even where the browser says no, and leaving it 
 
 test('the list goes to a clip, marks the one playing, and sorts without stopping it', () => {
   const clips = clipsFor('https://x.test', [
-    row('a', { title: 'Old', views: 9, made: '2023-01-02', source: 'Twitch', picture: 'a.webp' }),
-    row('b', { title: '', views: 1, made: '2025-03-04', source: 'Discord clips' }), row('c', { title: '', made: '2024-05-06', source: 'Twitch' }),
-    row('', { title: '', url: 'https://x.com/a/status/7', source: 'X' }),
+    row('a', { title: 'Old', views: 9, made: '2023-01-02', platform: 'Twitch', picture: 'a.webp' }),
+    row('b', { title: '', views: 1, made: '2025-03-04', platform: 'Discord' }), row('c', { title: '', made: '2024-05-06', platform: 'Twitch' }),
+    row('', { title: '', url: 'https://x.com/a/status/7', platform: 'X' }),
   ]);
   const { document, window } = fakePage(clipsButton(clips) + clipsBox(clips));
   const byId = (id) => document.getElementById(id);
@@ -252,15 +252,15 @@ test('the list goes to a clip, marks the one playing, and sorts without stopping
   const sort = (value) => byId('clip-sort').dispatch('change', { target: { value } });
   byId('clips-open').click();
   assert.deepEqual(names(), ['Old', 'Mar 4, 2025', 'May 6, 2024', 'Clip']);
-  assert.deepEqual(byId('clip-list').querySelectorAll('small').map((each) => each.textContent).slice(0, 2), ['Jan 2, 2023 · 9 views · Twitch', '1 view · Discord clips']);
+  assert.deepEqual(byId('clip-list').querySelectorAll('small').map((each) => each.textContent).slice(0, 2), ['Jan 2, 2023 · 9 views · Twitch', '1 view · Discord']);
   byId('clip-list').querySelectorAll('button')[2].click();
   const [frame] = byId('clip-player').children;
   assert.deepEqual([now(), byId('clip-count').textContent], ['May 6, 2024', '3 of 4']);
   sort('made');
   assert.deepEqual([names(), now(), byId('clip-count').textContent], [['Mar 4, 2025', 'May 6, 2024', 'Old', 'Clip'], 'May 6, 2024', '2 of 4']);
   assert.deepEqual(byId('clip-player').children.map((each) => each === frame), [true]);
-  sort('source');
-  assert.deepEqual(names(), ['[Discord clips]', 'Mar 4, 2025', '[Twitch]', 'May 6, 2024', 'Old', '[X]', 'Clip']);
+  sort('platform');
+  assert.deepEqual(names(), ['[Discord]', 'Mar 4, 2025', '[Twitch]', 'May 6, 2024', 'Old', '[X]', 'Clip']);
   // the X one is up after Old, so it loads now
   byId('clip-next').click();
   assert.deepEqual([now(), byId('clip-player').children.length], ['Old', 2]);

@@ -69,7 +69,7 @@ export function playClips(document, window, clips) {
       const views = clip.views ? `${clip.views} ${clip.views === 1 ? 'view' : 'views'}` : '';
       words.append(
         make('b', clip.title || dayOf(clip) || 'Clip'),
-        make('small', [clip.title && dayOf(clip), views, clip.source].filter(Boolean).join(' · ')),
+        make('small', [clip.title && dayOf(clip), views, clip.platform].filter(Boolean).join(' · ')),
       );
       button.append(picture, words);
       button.onclick = () => play(order.indexOf(clip));
@@ -87,7 +87,7 @@ export function playClips(document, window, clips) {
   const SORTS = {
     views: () => 0, // they come that way, with the ones we put first and last in their places
     made: newest,
-    source: (a, b) => a.source.localeCompare(b.source) || newest(a, b),
+    platform: (a, b) => a.platform.localeCompare(b.platform) || newest(a, b),
   };
   function sortBy(name) {
     const playing = order[current];
@@ -95,8 +95,8 @@ export function playClips(document, window, clips) {
     current = order.indexOf(playing);
     list.replaceChildren(
       ...order.flatMap((clip, i) => {
-        const starts = name === 'source' && clip.source !== order[i - 1]?.source;
-        return starts ? [make('li', clip.source, 'clip-source'), rows.get(clip)] : [rows.get(clip)];
+        const starts = name === 'platform' && clip.platform !== order[i - 1]?.platform;
+        return starts ? [make('li', clip.platform, 'clip-platform'), rows.get(clip)] : [rows.get(clip)];
       }),
     );
   }

@@ -1,6 +1,6 @@
 // adds, lists, moves and hides the clips behind the Clips button
 // usage: node series/clips.mjs list [series]
-//        node series/clips.mjs add <series> <Twitch or X link, or a video file> [--title "..."] [--url link] [--made 2026-01-31] [--source "Discord clips"] [--note "..."]
+//        node series/clips.mjs add <series> <Twitch or X link, or a video file> [--title "..."] [--url link] [--made 2026-01-31] [--platform Discord] [--note "..."]
 //        node series/clips.mjs first|normal|last|hidden <number>
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -36,7 +36,7 @@ export function takePicture(from, to, run = spawnSync) {
 
 export function main(args, { file = CLIPS_DB, folder = VIDEOS, registry = readRegistry(), make = encode, draw = takePicture, log = console.log } = {}) {
   const { values, positionals: [command, target, source] } = parseArgs({
-    args, allowPositionals: true, options: { title: { type: 'string' }, url: { type: 'string' }, note: { type: 'string' }, made: { type: 'string' }, source: { type: 'string' } },
+    args, allowPositionals: true, options: { title: { type: 'string' }, url: { type: 'string' }, note: { type: 'string' }, made: { type: 'string' }, platform: { type: 'string' } },
   });
   const known = (series) => {
     if (!registry[series]) throw new Error(`series is one of ${Object.keys(registry).join(', ')}`);
@@ -53,7 +53,7 @@ export function main(args, { file = CLIPS_DB, folder = VIDEOS, registry = readRe
     if (command !== 'add' || !source) throw new Error('say list, add <series> <link or file>, or first, normal, last or hidden and a clip number');
     const clip = { series: known(target), ...values };
     if (!existsSync(source)) clip.url = source;
-    if (clip.url) clip.source ??= playable(clip, 'localhost').site;
+    if (clip.url) clip.platform ??= playable(clip, 'localhost').site;
     if (clip.made && !/^\d{4}-\d\d-\d\d$/.test(clip.made)) throw new Error('--made is a day like 2026-01-31');
     if (existsSync(source)) {
       clip.original = hashOf(source);

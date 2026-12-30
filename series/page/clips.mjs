@@ -21,8 +21,8 @@ const PLAYERS = [
 ];
 
 // our own copy when there is one, since it starts faster and can load ahead
-export function playable({ title = '', url = null, video = null, made = '', source = '', picture = '', views = 0 }, host) {
-  const about = { title, made, source, views, picture: picture && `clips/${picture}` };
+export function playable({ title = '', url = null, video = null, made = '', platform = '', picture = '', views = 0 }, host) {
+  const about = { title, made, platform, views, picture: picture && `clips/${picture}` };
   for (const { site, link, play } of PLAYERS) {
     const id = link.exec(url)?.[1];
     if (id) return video ? { ...about, url, site, video: `clips/${video}` } : { ...about, url, site, src: play(id, host) };
@@ -74,7 +74,7 @@ export function clipsBox(clips) {
 <div id="clip-player"></div>
 <div class="cliprow" id="clip-moves"><button id="clip-back" aria-label="Previous clip">${icon(ARROW_LEFT)}</button><button id="clip-count" title="Double-click to go to a clip by its number"></button><input id="clip-number" inputmode="numeric" autocomplete="off" aria-label="Clip number" hidden><button id="clip-next" aria-label="Next clip">${icon(ARROW_RIGHT)}</button><a id="clip-link" href="${esc(clips[0].url ?? '')}"></a></div>
 <div id="clip-side">
-<label>Sort by <select id="clip-sort"><option value="views">Most viewed</option><option value="made">Newest</option><option value="source">Where it's from</option></select></label>
+<label>Sort by <select id="clip-sort"><option value="views">Most viewed</option><option value="made">Newest</option><option value="platform">Platform</option></select></label>
 <ol id="clip-list"></ol>
 </div>
 </div>
