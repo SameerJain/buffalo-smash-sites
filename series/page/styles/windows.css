@@ -129,12 +129,39 @@
   column-gap: 24px;
 }
 
-.stages svg {
+/* three across on a computer, two on a phone */
+.window .stages {
+  grid-template-columns: repeat(auto-fill, minmax(min(45%, 200px), 1fr));
+}
+
+.stages img {
   display: block;
   width: 100%;
-  margin-bottom: 4px;
-  stroke: var(--accent);
-  stroke-width: 2.5;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 6px;
+}
+
+/* the picture keeps its own column, so the names line up. most are shot on white, so the box is white in dark mode too */
+.window .pictured {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  align-content: center;
+  column-gap: 14px;
+}
+
+.pictured img {
+  grid-row: span 2;
+  align-self: center;
+  width: 96px;
+  height: 72px;
+  object-fit: contain;
+  background: #fff;
+}
+
+.pictured a,
+.pictured b {
+  align-self: end;
+  justify-self: start;
 }
 
 .stages b {

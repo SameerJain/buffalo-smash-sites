@@ -9,13 +9,10 @@ import { esc } from './page.mjs';
 const PHOTOS = fileURLToPath(new URL('../data/photos/', import.meta.url));
 
 const link = ({ name, url }) => `<a href="${esc(url)}">${esc(name)}</a>`;
-const row = (each) => `<li>${each.url ? link(each) : `<b>${esc(each.name)}</b>`}${each.note ? `<small>${esc(each.note)}</small>` : ''}</li>`;
+const image = (pic) => (pic ? `<img src="photos/${esc(pic.file)}" alt="" loading="lazy">` : '');
+const row = (each) => `<li${each.pic ? ' class="pictured"' : ''}>${image(each.pic)}${each.url ? link(each) : `<b>${esc(each.name)}</b>`}${each.note ? `<small>${esc(each.note)}</small>` : ''}</li>`;
 const list = (tag, items) => `<${tag}>${items.map((item) => `<li>${item}</li>`).join('')}</${tag}>`;
-const line = (x, width, y) => `<path d="M${x - width / 2} ${y}h${width}"/>`;
-
-// drawn from its platforms, since the game's own pictures aren't ours to use
-const stage = ({ name, about, platforms }) => `<li><svg viewBox="-4 0 108 44" aria-hidden="true">${line(50, 100, 40)}`
-  + `${platforms.map(([x, width, up]) => line(x, width, 40 - up)).join('')}</svg><b>${esc(name)}</b><small>${esc(about)}</small></li>`;
+const stage = ({ name, about, pic }) => `<li>${image(pic)}<b>${esc(name)}</b><small>${esc(about)}</small></li>`;
 
 const ranking = ({ season, names, from, url }) => `<li><h4>${esc(season)}</h4>${list('ol', names.map(esc))}`
   + `<small>From ${url ? link({ name: from, url }) : esc(from)}</small></li>`;
@@ -34,17 +31,32 @@ const PARTS = {
 };
 const partHtml = (part) => Object.entries(PARTS).map(([kind, html]) => (part[kind] ? html(part[kind]) : '')).join('');
 
+const pictured = (parts) => parts.flatMap(({ links = [], stages = [] }) => [...links, ...stages]).filter(({ pic }) => pic);
+
+// who made the small pictures, once per place they're from, since a credit under each would bury the list
+function creditsHtml(parts) {
+  const groups = Object.values(Object.groupBy(pictured(parts), ({ pic }) => `${pic.by} ${pic.url}`));
+  const credits = groups.map((group) => {
+    const { by, from, url, license } = group[0].pic;
+    return `${group.map(({ name }) => esc(name)).join(', ')}: ${esc(by)}, from ${link({ name: from, url })}${license ? `, ${link(license)}` : ''}`;
+  });
+  return groups.length ? `<h3>Picture credits</h3>${list('ul', credits)}` : '';
+}
+
 export const windowButtons = (windows = []) => windows
   .map(({ id, button }) => `<button popovertarget="${id}">${esc(button)}</button>`).join('');
 
 export const windowBoxes = (windows = []) => windows.map(({ id, title, parts }) => `<div popover class="window" id="${id}" role="dialog" aria-labelledby="${id}-title">
 <div class="windowtop"><h2 id="${id}-title">${esc(title)}</h2><button popovertarget="${id}" popovertargetaction="hide" class="cross" aria-label="Close" autofocus>${icon(CROSS)}</button></div>
-${parts.map(partHtml).join('\n')}
+${parts.map(partHtml).join('\n')}${creditsHtml(parts)}
 </div>`).join('\n');
 
 // puts the photos the windows show in the built site, and takes out ones they don't show anymore
 export function copyPhotos({ out, cfg }, from = PHOTOS) {
-  const shown = (cfg.windows ?? []).flatMap(({ parts }) => parts.flatMap(({ photos = [] }) => photos.map(({ file }) => file)));
+  const shown = (cfg.windows ?? []).flatMap(({ parts }) => [
+    ...parts.flatMap(({ photos = [] }) => photos),
+    ...pictured(parts).map(({ pic }) => pic),
+  ]).map(({ file }) => file);
   const to = path.join(out, 'photos');
   mkdirSync(to, { recursive: true });
   for (const file of readdirSync(to)) if (!shown.includes(file)) rmSync(path.join(to, file));

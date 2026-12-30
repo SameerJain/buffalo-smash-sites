@@ -1,11 +1,36 @@
 // what the buttons at the top of UB Smash open, in order. HANDOVER.md says how to change them.
-// a part can have a heading, text, list, links, stages, ranks and photos, and they show in that order. a link without a url
+// a part can have a heading, text, list, links, stages, ranks and photos, and they show in that order. a link can have a pic. a link without a url
 // is just its name and note
 import { ruleset } from './ruleset.mjs';
 
 const EVENT = 'https://www.start.gg/tournament/';
 const video = (id, name) => ({ name, url: `https://www.youtube.com/watch?v=${id}` });
 const DISCORD = 'https://discord.com/invite/ub-student-gaming-association-484515928009211904';
+
+const FALL_2024 = {
+  file: 'pr-fall-2024.webp', about: 'The Fall 2024 UB rankings', by: 'geovenera', from: 'UB Smash Club on X, January 16, 2025',
+  url: 'https://x.com/ubsgasmashclub/status/1880106859899810182',
+};
+const FALL_2023 = {
+  file: 'pr-fall-2023.webp', about: 'The Fall 2023 UB rankings', by: 'drip_pacman', from: 'UB Smash Club on X, February 3, 2024',
+  url: 'https://x.com/ubsgasmashclub/status/1753950398266658923',
+};
+const MELEE_BANNER = {
+  file: 'melee-at-ub.webp', about: 'The banner for Melee @ UB Smash Club #1, February 2025', by: 'UB Smash Club', from: 'start.gg',
+  url: `${EVENT}melee-ub-smash-club-1-the-return`,
+};
+const CAMPUS = {
+  file: 'north-campus.webp', about: 'North Campus, where events are held', by: 'Andre Carrotflower', from: 'Wikimedia Commons, made smaller',
+  url: 'https://commons.wikimedia.org/wiki/File:%22North_Campus_Old_and_New%22,_University_at_Buffalo,_Amherst,_New_York_-_20230214.jpg',
+  license: { name: 'CC BY-SA 4.0', url: 'https://creativecommons.org/licenses/by-sa/4.0/' },
+};
+
+// a small picture beside an item, from data/photos/gear-*.webp
+const pic = (file, by, from, url, license) => ({ file: `gear-${file}.webp`, by, from, url, license });
+const wiki = (file, by) => pic(file, by, 'SmashWiki', 'https://www.ssbwiki.com/Controller');
+const commons = (file, by, title, license) => pic(file, by, 'Wikimedia Commons', `https://commons.wikimedia.org/wiki/File:${title}.jpg`, license);
+const eightBitDo = (file, page) => pic(file, '8BitDo', '8bitdo.com', `https://www.8bitdo.com/${page}`);
+const POWERA = 'https://www.powera.com/c/nintendo/nintendo-switch/controllers/nintendo-switch-gamecube-style-controllers/';
 
 const GUIDE = {
   id: 'guide',
@@ -35,6 +60,7 @@ const GUIDE = {
       text: [
         'In fall 2026, events were Fridays in Clemens 120, with doors at 7:00 PM and bracket at 7:30 PM. The day and room can change each semester, so check the newest event.',
       ],
+      photos: [CAMPUS],
     },
     {
       heading: 'On weeks and off weeks',
@@ -76,25 +102,7 @@ const PHOTOS = {
   title: 'Photos and graphics',
   parts: [
     {
-      photos: [
-        {
-          file: 'pr-fall-2024.webp', about: 'The Fall 2024 UB rankings', by: 'geovenera', from: 'UB Smash Club on X, January 16, 2025',
-          url: 'https://x.com/ubsgasmashclub/status/1880106859899810182',
-        },
-        {
-          file: 'pr-fall-2023.webp', about: 'The Fall 2023 UB rankings', by: 'drip_pacman', from: 'UB Smash Club on X, February 3, 2024',
-          url: 'https://x.com/ubsgasmashclub/status/1753950398266658923',
-        },
-        {
-          file: 'melee-at-ub.webp', about: 'The banner for Melee @ UB Smash Club #1, February 2025', by: 'UB Smash Club', from: 'start.gg',
-          url: `${EVENT}melee-ub-smash-club-1-the-return`,
-        },
-        {
-          file: 'north-campus.webp', about: 'North Campus, where events are held', by: 'Andre Carrotflower', from: 'Wikimedia Commons, made smaller',
-          url: 'https://commons.wikimedia.org/wiki/File:%22North_Campus_Old_and_New%22,_University_at_Buffalo,_Amherst,_New_York_-_20230214.jpg',
-          license: { name: 'CC BY-SA 4.0', url: 'https://creativecommons.org/licenses/by-sa/4.0/' },
-        },
-      ],
+      photos: [FALL_2024, FALL_2023, MELEE_BANNER, CAMPUS],
     },
     {
       heading: 'More',
@@ -187,6 +195,7 @@ const RANKINGS = {
           from: 'UB Esports Discord, February 4, 2022',
         },
       ],
+      photos: [FALL_2024, FALL_2023],
     },
     { text: ["Fall 2022, Spring 2023 and everything after Spring 2025 are missing because we couldn't find where they were posted. If you have one, send it to the club."] },
   ],
@@ -199,6 +208,7 @@ const MELEE = {
   parts: [
     {
       text: ['A lot of club events have Melee. Bring a GameCube controller, and ask in the Discord if there will be setups that week.'],
+      photos: [MELEE_BANNER],
       links: [
         { name: 'UB Melee stats', url: 'melee.html', note: 'every UB Melee bracket on this site' },
         { name: 'UB Esports Discord', url: DISCORD, note: 'ask in the Smash chat' },
@@ -233,30 +243,30 @@ const GEAR = {
     {
       heading: 'Controllers',
       links: [
-        { name: 'Pro Controller', url: 'https://www.nintendo.com/us/store/products/pro-controller/', note: 'Wireless or by USB cable, no adapter. The Switch 2 version only works on a Switch 2.' },
-        { name: 'Wired GameCube controller', url: 'https://www.ssbwiki.com/GameCube_controller', note: 'Plugs into a GameCube or an older Wii, and needs an adapter for anything else. Nintendo ones are mostly sold used.' },
-        { name: 'WaveBird', note: "Nintendo's wireless GameCube controller. No rumble, and its receiver needs the same adapter as a wired one." },
-        { name: 'GameCube controller for Switch 2', note: 'Wireless, from Nintendo. Only works on a Switch 2.' },
-        { name: 'PowerA GameCube-style', url: 'https://www.powera.com/', note: 'Shaped like a GameCube controller, but connects straight to a Switch. The triggers are plain buttons.' },
-        { name: 'Joy-Cons', note: 'Work as a pair or one sideways. The sticks can start to drift.' },
-        { name: '8BitDo Ultimate', url: 'https://www.8bitdo.com/ultimate-bluetooth-controller/', note: 'Wireless, with a charging dock.' },
-        { name: '8BitDo Pro 2', url: 'https://www.8bitdo.com/pro2/', note: 'Wireless.' },
-        { name: 'HORI', url: 'https://stores.horiusa.com/', note: 'Wired and wireless Switch controllers.' },
-        { name: 'Xbox and PlayStation controllers', note: 'Need a USB adapter on a Switch.' },
-        { name: 'B0XX', url: 'https://b0xx.com/', note: 'Buttons in place of sticks. Ask a TO before you use an all-button controller in bracket, since rules on them change.' },
-        { name: 'Frame1', url: 'https://frame1.gg/', note: 'Another all-button controller.' },
-        { name: 'PhobGCC', url: 'https://github.com/PhobGCC', note: 'A custom GameCube controller board with sticks that read by magnet, so they wear out slower. You can build one or buy one from a modder.' },
+        { name: 'Pro Controller', pic: wiki('pro-controller', 'Nintendo'), url: 'https://www.nintendo.com/us/store/products/pro-controller/', note: 'Wireless or by USB cable, no adapter. The Switch 2 version only works on a Switch 2.' },
+        { name: 'Wired GameCube controller', pic: wiki('gamecube-controller', 'maker not listed'), url: 'https://www.ssbwiki.com/GameCube_controller', note: 'Plugs into a GameCube or an older Wii, and needs an adapter for anything else. Nintendo ones are mostly sold used.' },
+        { name: 'WaveBird', pic: commons('wavebird', 'Evan-Amos', 'Nintendo-GameCube-Wavebird-Silver'), note: "Nintendo's wireless GameCube controller. No rumble, and its receiver needs the same adapter as a wired one." },
+        { name: 'GameCube controller for Switch 2', pic: wiki('switch-2-gamecube', 'Nintendo'), note: 'Wireless, from Nintendo. Only works on a Switch 2.' },
+        { name: 'PowerA GameCube-style', pic: pic('powera', 'PowerA', 'powera.com', POWERA), url: POWERA, note: 'Shaped like a GameCube controller, but connects straight to a Switch. The triggers are plain buttons.' },
+        { name: 'Joy-Cons', pic: wiki('joy-con', 'Nintendo'), note: 'Work as a pair or one sideways. The sticks can start to drift.' },
+        { name: '8BitDo Ultimate', pic: eightBitDo('8bitdo-ultimate', 'ultimate-bluetooth-controller/'), url: 'https://www.8bitdo.com/ultimate-bluetooth-controller/', note: 'Wireless, with a charging dock.' },
+        { name: '8BitDo Pro 2', pic: eightBitDo('8bitdo-pro-2', 'pro2/'), url: 'https://www.8bitdo.com/pro2/', note: 'Wireless.' },
+        { name: 'HORI', pic: wiki('hori', 'HORI'), url: 'https://stores.horiusa.com/', note: 'Wired and wireless Switch controllers. The one pictured, the Split Pad Pro, clips onto the sides of the Switch.' },
+        { name: 'Xbox and PlayStation controllers', pic: commons('playstation', 'Evan-Amos', 'DualShock_4'), note: 'Need a USB adapter on a Switch.' },
+        { name: 'B0XX', pic: wiki('b0xx', 'B0XX'), url: 'https://b0xx.com/', note: 'Buttons in place of sticks. Ask a TO before you use an all-button controller in bracket, since rules on them change.' },
+        { name: 'Frame1', pic: wiki('frame1', 'Frame1'), url: 'https://frame1.gg/', note: 'Another all-button controller.' },
+        { name: 'PhobGCC', pic: pic('phobgcc', 'the PhobGCC project', 'GitHub', 'https://github.com/PhobGCC/PhobGCC-doc', { name: 'CC BY-SA 4.0', url: 'https://creativecommons.org/licenses/by-sa/4.0/' }), url: 'https://github.com/PhobGCC', note: 'A custom GameCube controller board with sticks that read by magnet, so they wear out slower. You can build one or buy one from a modder.' },
       ],
     },
     {
       heading: 'Adapters',
       links: [
-        { name: 'Four-port GameCube adapter', url: 'https://www.mayflash.com/', note: 'Made by Nintendo and Mayflash. Plugs into a Switch dock or a computer. Use both of its cables, since one is for rumble. On a Mayflash, set the switch on it to console or PC.' },
-        { name: 'Input Integrity', url: 'https://www.input-integrity.com/', note: 'A small GameCube adapter built for low input lag.' },
-        { name: '8BitDo GBros', url: 'https://8bitdo.com/gbros', note: 'Makes one wired GameCube controller wireless. It can be hard to find in stock.' },
-        { name: '8BitDo USB Wireless Adapter 2', url: 'https://www.8bitdo.com/usb-wireless-adapter-2/', note: 'Connects Xbox, PlayStation and other Bluetooth controllers to a Switch.' },
+        { name: 'Four-port GameCube adapter', pic: wiki('gamecube-adapter', 'Nintendo'), url: 'https://www.mayflash.com/', note: 'Made by Nintendo and Mayflash. Plugs into a Switch dock or a computer. Use both of its cables, since one is for rumble. On a Mayflash, set the switch on it to console or PC.' },
+        { name: 'Input Integrity', pic: pic('input-integrity', 'Input Integrity', 'input-integrity.com', 'https://www.input-integrity.com/'), url: 'https://www.input-integrity.com/', note: 'A small GameCube adapter built for low input lag.' },
+        { name: '8BitDo GBros', pic: eightBitDo('8bitdo-gbros', 'gbros'), url: 'https://8bitdo.com/gbros', note: 'Makes one wired GameCube controller wireless. It can be hard to find in stock.' },
+        { name: '8BitDo USB Wireless Adapter 2', pic: eightBitDo('8bitdo-usb', 'usb-wireless-adapter-2/'), url: 'https://www.8bitdo.com/usb-wireless-adapter-2/', note: 'Connects Xbox, PlayStation and other Bluetooth controllers to a Switch.' },
         { name: 'USB-C to USB adapter', note: "For a wired controller when the Switch isn't in its dock." },
-        { name: 'LAN adapter', note: 'Wired internet for online play. The Switch OLED and Switch 2 docks already have the port.' },
+        { name: 'LAN adapter', pic: commons('lan-adapter', 'Hayden Schiff', 'TP-Link_UE300_ethernet_USB_adapter_HS1', { name: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' }), note: 'Wired internet for online play. The Switch OLED and Switch 2 docks already have the port.' },
       ],
     },
     {

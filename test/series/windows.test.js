@@ -14,15 +14,15 @@ const photo = { file: 'a.webp', about: 'A <b>', by: 'Someone & co', from: 'X', u
 
 test('a window prints each kind of part, with nothing in it able to be html', () => {
   const parts = [
-    { heading: 'H <i>', text: ['one'], list: ['two'], links: [{ name: 'L', url: 'https://a.test/?a&"b', note: 'why' }, { name: 'M', url: 'm.html' }, { name: 'N' }] },
-    { stages: [{ name: 'Flat', about: 'None', platforms: [] }, { name: 'Tall', about: 'One', platforms: [[50, 20, 10]] }] },
+    { heading: 'H <i>', text: ['one'], list: ['two'], links: [{ name: 'L', url: 'https://a.test/?a&"b', note: 'why' }, { name: 'M', url: 'm.html' }, { name: 'N', pic: { ...photo, file: 'n.webp' } }] },
+    { stages: [{ name: 'Flat', about: 'None', pic: { ...photo, license: { name: 'CC0', url: 'https://cc.test/0' } } }, { name: 'Tall', about: 'One' }] },
     { ranks: [{ season: 'Fall', names: ['<s>', 'B'], from: 'a post' }, { season: 'Spring', names: ['C'], from: 'X', url: 'https://x.com/b' }] },
     { photos: [photo, { ...photo, license: { name: 'CC BY', url: 'https://cc.test/' } }] },
   ];
   const html = windowBoxes([{ id: 'w', button: 'W', title: 'T', parts }]);
   assert.doesNotMatch(html, /<i>|<s>|A <b>/);
-  assert.match(html, /<li><a href="https:\/\/a\.test\/\?a&amp;&quot;b">L<\/a><small>why<\/small><\/li><li><a href="m\.html">M<\/a><\/li><li><b>N<\/b><\/li>/);
-  assert.match(html, /M40 30h20/);
+  assert.match(html, /<li><a href="https:\/\/a\.test\/\?a&amp;&quot;b">L<\/a><small>why<\/small><\/li><li><a href="m\.html">M<\/a><\/li><li class="pictured"><img src="photos\/n\.webp" alt="" loading="lazy"><b>N<\/b><\/li>/);
+  assert.match(html, /<li>N, Flat: Someone &amp; co, from <a href="https:\/\/x\.com\/a">X<\/a>/);
   assert.match(html, /From a post<.*From <a href="https:\/\/x\.com\/b">X<\/a>/);
   assert.match(html, /By Someone &amp; co, from <a href="https:\/\/x\.com\/a">X<\/a><\/small>.*, <a href="https:\/\/cc\.test\/">CC BY<\/a>/);
   assert.deepEqual([windowBoxes(), windowButtons()], ['', '']);
@@ -46,7 +46,8 @@ test('every link is https or a page of the site, and every photo says who made i
     for (const { url } of parts.flatMap(({ links = [], ranks = [], photos = [] }) => [...links, ...ranks, ...photos])) {
       if (url) assert.ok(url.startsWith('https://') || existsSync(`${site}/${url}`), url);
     }
-    for (const { file, about, by, from, url } of parts.flatMap(({ photos = [] }) => photos)) {
+    const pics = parts.flatMap(({ links = [], stages = [] }) => [...links, ...stages]).flatMap(({ name, pic }) => (pic ? [{ about: name, ...pic }] : []));
+    for (const { file, about, by, from, url } of [...parts.flatMap(({ photos = [] }) => photos), ...pics]) {
       assert.ok(about && by && from && url && existsSync(`${site}/photos/${file}`), file);
     }
   }
@@ -55,8 +56,8 @@ test('every link is https or a page of the site, and every photo says who made i
 test('a build keeps only the photos its windows show', (t) => {
   const root = tempFolder(t, { 'saved/a.webp': 'a', 'saved/b.webp': 'b', 'site/photos/old.webp': 'old' });
   const out = path.join(root, 'site'), saved = path.join(root, 'saved');
-  copyPhotos({ out, cfg: { windows: [{ parts: [{ photos: [photo] }, {}] }] } }, saved);
-  assert.deepEqual(readdirSync(path.join(out, 'photos')), ['a.webp']);
+  copyPhotos({ out, cfg: { windows: [{ parts: [{ photos: [photo] }, { links: [{ name: 'B', pic: { file: 'b.webp' } }, { name: 'C' }] }] }] } }, saved);
+  assert.deepEqual(readdirSync(path.join(out, 'photos')), ['a.webp', 'b.webp']);
   writeFileSync(path.join(saved, 'a.webp'), 'new');
   copyPhotos({ out, cfg: {} }, saved);
   assert.deepEqual(readdirSync(path.join(out, 'photos')), []);

@@ -1,6 +1,7 @@
 // the Ultimate rules and stage list, which UB Smash and Monday Night SmashBall share. from is the event page they were read from
-// a stage's platforms, each as its middle, width and height off the ground, with the ground 100 wide
-const stage = (name, about, platforms = []) => ({ name, about, platforms });
+const stage = (name, about, file) => ({
+  name, about, pic: { file: `stage-${file}.webp`, by: 'Nintendo', from: 'SmashWiki', url: 'https://www.ssbwiki.com/Stage' },
+});
 
 export const ruleset = (from, house = []) => ({
   id: 'ruleset',
@@ -21,20 +22,20 @@ export const ruleset = (from, house = []) => ({
     {
       heading: 'Starter stages',
       stages: [
-        stage('Battlefield', 'Three platforms', [[24, 24, 14], [76, 24, 14], [50, 24, 28]]),
-        stage('Small Battlefield', 'Two platforms', [[24, 24, 14], [76, 24, 14]]),
-        stage('Pokémon Stadium 2', 'Two platforms', [[27, 20, 14], [73, 20, 14]]),
-        stage('Smashville', 'One platform that moves side to side', [[50, 26, 16]]),
-        stage('Town and City', 'Platforms that come and go', [[24, 22, 14], [76, 22, 14], [50, 22, 26]]),
+        stage('Battlefield', 'Three platforms', 'battlefield'),
+        stage('Small Battlefield', 'Two platforms', 'small-battlefield'),
+        stage('Pokémon Stadium 2', 'Two platforms', 'pokemon-stadium-2'),
+        stage('Smashville', 'One platform that moves side to side', 'smashville'),
+        stage('Town and City', 'Platforms that come and go', 'town-and-city'),
       ],
     },
     {
       heading: 'Counterpick stages',
       text: ['These join the list after game 1.'],
       stages: [
-        stage('Final Destination', 'No platforms'),
-        stage('Kalos Pokémon League', 'A platform on each side', [[12, 20, 16], [88, 20, 16]]),
-        stage('Hollow Bastion', 'One platform in the middle', [[50, 28, 16]]),
+        stage('Final Destination', 'No platforms', 'final-destination'),
+        stage('Kalos Pokémon League', 'A platform on each side', 'kalos-pokemon-league'),
+        stage('Hollow Bastion', 'One platform in the middle', 'hollow-bastion'),
       ],
     },
     { heading: 'Source', links: [from] },
