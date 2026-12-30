@@ -68,21 +68,6 @@ const GUIDE = {
   ],
 };
 
-const PHOTOS = {
-  id: 'photos',
-  button: 'Photos',
-  title: 'Photos and graphics',
-  parts: [
-    {
-      photos: [FALL_2024, FALL_2023, MELEE_BANNER, CAMPUS],
-    },
-    {
-      heading: 'More',
-      links: [{ name: 'UB Smash Club on Instagram', url: 'https://www.instagram.com/ubsmashclub/', note: 'posters for past events' }],
-    },
-  ],
-};
-
 const VODS = {
   id: 'vods',
   button: 'VODs',
@@ -216,4 +201,4 @@ const CONTACT = {
 
 const RULES = ruleset({ name: 'Smash Royale #53 on start.gg', url: `${EVENT}smash-royale-53` });
 
-export default [GUIDE, RULES, PHOTOS, VODS, RANKINGS, MELEE, GEAR, CONTACT];
+export default [GUIDE, RULES, VODS, RANKINGS, MELEE, GEAR, CONTACT];
