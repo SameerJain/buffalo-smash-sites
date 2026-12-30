@@ -1,11 +1,11 @@
 // what the buttons at the top of UB Smash open, in order. HANDOVER.md says how to change them.
-// a part can have a heading, text, list, links, stages, ranks and photos, and they show in that order
+// a part can have a heading, text, list, links, stages, ranks and photos, and they show in that order. a link without a url
+// is just its name and note
+import { ruleset } from './ruleset.mjs';
+
 const EVENT = 'https://www.start.gg/tournament/';
 const video = (id, name) => ({ name, url: `https://www.youtube.com/watch?v=${id}` });
 const DISCORD = 'https://discord.com/invite/ub-student-gaming-association-484515928009211904';
-
-// a stage's platforms, each as its middle, width and height off the ground, with the ground 100 wide
-const stage = (name, about, platforms = []) => ({ name, about, platforms });
 
 const GUIDE = {
   id: 'guide',
@@ -13,13 +13,13 @@ const GUIDE = {
   title: "Beginner's guide to events",
   parts: [
     {
-      text: ["You don't have to be good to come. Plenty of people show up for their first event having never played in a bracket."],
+      text: ["Anyone can come, even if you've never played in a bracket."],
     },
     {
       heading: 'Bring your own controller',
       text: [
-        'This is the big one. There are only a few spares and they go to whoever asks first.',
-        "Any controller that works with a Switch is fine. For Melee, bring a GameCube controller. Put your name on it, since they all look alike and some get left behind.",
+        "There are only a few spares, and they go to whoever asks first. Any controller that works with a Switch is fine. For Melee, bring a GameCube controller.",
+        'Put your name on it. Controllers get left behind a lot.',
       ],
     },
     {
@@ -28,8 +28,8 @@ const GUIDE = {
         'Sign up on start.gg before you come. The next event and its sign-up are linked from the Discord and Instagram.',
         'Get there when doors open, about 30 minutes before bracket, to check in and warm up.',
         "Bracket is double elimination, so you're out after two losses.",
-        "Knocked out early? Stay for the redemption bracket, a second bracket for people who are out of the main one. It starts about an hour in.",
-        'Not into brackets? Come about an hour after the start, when setups free up for casual games.',
+        'The redemption bracket is a second one for people who get knocked out early. It starts about an hour in.',
+        'If you only want casual games, come about an hour after the start, when setups free up.',
         "Students get in free. If you're not a student, ask in the Discord before you come.",
       ],
       text: [
@@ -39,40 +39,10 @@ const GUIDE = {
     {
       heading: 'On weeks and off weeks',
       text: [
-        'On weeks are Smash Royales: regular 1v1 brackets that count for the UB rankings. Off weeks are for fun, like squad strike, doubles or items.',
+        'On weeks are Smash Royales, the 1v1 brackets that count for the UB rankings. Off weeks are things like squad strike, doubles and items.',
       ],
     },
-    {
-      heading: 'Rules',
-      text: ['These are the Ultimate rules from Smash Royale #53, in December 2026.'],
-      list: [
-        '3 stocks, 7 minutes, stage hazards off.',
-        'Game 1: players take turns crossing off the five starter stages. One player crosses off 1, the other crosses off 2, then the first crosses off 1 more. You play on the one left.',
-        'After that, the winner of the last game bans 3 stages from the full list and the loser picks from the rest.',
-        "You can go back to a stage you've already won on. Players call this no DSR.",
-        'If something goes wrong or you disagree about a rule, get a TO (the person running the event) before the game starts.',
-      ],
-      links: [{ name: 'Smash Royale #53 on start.gg', url: `${EVENT}smash-royale-53` }],
-    },
-    {
-      heading: 'Starter stages',
-      stages: [
-        stage('Battlefield', 'Three platforms', [[24, 24, 14], [76, 24, 14], [50, 24, 28]]),
-        stage('Small Battlefield', 'Two platforms', [[24, 24, 14], [76, 24, 14]]),
-        stage('Pokémon Stadium 2', 'Two platforms', [[27, 20, 14], [73, 20, 14]]),
-        stage('Smashville', 'One platform that moves side to side', [[50, 26, 16]]),
-        stage('Town and City', 'Platforms that come and go', [[24, 22, 14], [76, 22, 14], [50, 22, 26]]),
-      ],
-    },
-    {
-      heading: 'Counterpick stages',
-      text: ['These join the list after game 1.'],
-      stages: [
-        stage('Final Destination', 'No platforms'),
-        stage('Kalos Pokémon League', 'A platform on each side', [[12, 20, 16], [88, 20, 16]]),
-        stage('Hollow Bastion', 'One platform in the middle', [[50, 28, 16]]),
-      ],
-    },
+    { heading: 'Rules', text: ['The Ruleset button at the top has the rules and the stage list.'] },
     {
       heading: 'Etiquette',
       list: [
@@ -88,10 +58,10 @@ const GUIDE = {
     },
     {
       heading: 'Getting better',
-      text: ["Ask the person who beat you what they saw. Most people are happy to tell you. Then pick one thing to work on, and watch your sets back if they were streamed."],
+      text: ["Ask the person who beat you what they noticed, and watch your sets back if they were streamed."],
       links: [
-        { name: 'Ultimate Frame Data', url: 'https://ultimateframedata.com/', note: "how fast every character's moves are, with pictures of where they hit" },
-        { name: 'SmashWiki', url: 'https://www.ssbwiki.com/', note: 'what any word or move means' },
+        { name: 'Ultimate Frame Data', url: 'https://ultimateframedata.com/', note: "how fast each move is and where it hits" },
+        { name: 'SmashWiki', url: 'https://www.ssbwiki.com/', note: "look up a move or a word you don't know" },
         { name: 'IzAwSmash on YouTube', url: 'https://www.youtube.com/@IzawSmash', note: 'Ultimate guides' },
         { name: 'start.gg Help Center', url: 'https://help.start.gg/en/', note: 'signing up, checking in and reporting scores' },
         { name: 'UB Smash Club on YouTube', url: 'https://www.youtube.com/@ubsmashclub', note: 'past events' },
@@ -139,7 +109,6 @@ const VODS = {
   title: 'VOD library',
   parts: [
     {
-      text: ['Recordings of past events, newest first in each group.'],
       links: [
         { name: 'UB Smash Club on YouTube', url: 'https://www.youtube.com/@ubsmashclub/videos', note: 'every video' },
         { name: 'megachadssb on Twitch', url: 'https://www.twitch.tv/megachadssb', note: 'where past events were streamed' },
@@ -147,6 +116,7 @@ const VODS = {
     },
     {
       heading: 'Smash Royales',
+      text: ['Newest first.'],
       links: [
         video('LeYEXgEj4zg', 'Smash Royale #43'),
         video('rwfPWAmYroI', 'Smash Royale #41'),
@@ -218,7 +188,7 @@ const RANKINGS = {
         },
       ],
     },
-    { text: ["Fall 2022, Spring 2023 and everything after Spring 2025 are missing because no posted ranking turned up. If you have one, send it to the club."] },
+    { text: ["Fall 2022, Spring 2023 and everything after Spring 2025 are missing because we couldn't find where they were posted. If you have one, send it to the club."] },
   ],
 };
 
@@ -228,7 +198,7 @@ const MELEE = {
   title: 'Melee',
   parts: [
     {
-      text: ['Melee gets played at many club events. Bring a GameCube controller, and ask in the Discord if there will be setups that week.'],
+      text: ['A lot of club events have Melee. Bring a GameCube controller, and ask in the Discord if there will be setups that week.'],
       links: [
         { name: 'UB Melee stats', url: 'melee.html', note: 'every UB Melee bracket on this site' },
         { name: 'UB Esports Discord', url: DISCORD, note: 'ask in the Smash chat' },
@@ -237,7 +207,7 @@ const MELEE = {
     {
       heading: 'Play online',
       links: [
-        { name: 'melee.tv', url: 'https://melee.tv/', note: 'start here: getting online, guides, controllers and mods in one place' },
+        { name: 'melee.tv', url: 'https://melee.tv/', note: 'how to get online, plus guides, controllers and mods' },
         { name: 'Slippi', url: 'https://slippi.gg/', note: 'online play with matchmaking and replays, on a computer' },
       ],
     },
@@ -246,7 +216,7 @@ const MELEE = {
       links: [
         { name: 'How to Learn Melee', url: 'https://www.youtube.com/playlist?list=PLoU3TQBakHOrE9yYdNlsmG74LEB0Mf3h8', note: 'a playlist for beginners' },
         { name: 'SSBM Tutorials', url: 'https://www.youtube.com/ssbmtutorials', note: 'step-by-step videos' },
-        { name: 'Melee Library', url: 'https://www.meleelibrary.com/', note: 'a big collection of guides' },
+        { name: 'Melee Library', url: 'https://www.meleelibrary.com/', note: 'a collection of guides' },
         { name: 'FightCore', url: 'https://www.fightcore.gg/', note: 'frame data' },
         { name: 'IKneeData', url: 'https://ikneedata.com/', note: 'knockback calculator' },
         { name: 'Training Mode', url: 'https://github.com/UnclePunch/Training-Mode', note: 'practice drills, as a mod' },
@@ -258,30 +228,45 @@ const MELEE = {
 const GEAR = {
   id: 'gear',
   button: 'Gear',
-  title: 'Where to get gear',
+  title: 'Controllers and adapters',
   parts: [
     {
-      text: ['All you need is a controller. Nobody gets paid for these links.'],
-    },
-    {
-      heading: 'Ultimate',
+      heading: 'Controllers',
       links: [
-        { name: 'Pro Controller', url: 'https://www.nintendo.com/us/store/products/pro-controller/', note: 'from Nintendo' },
-        { name: 'Super Smash Bros. Ultimate', url: 'https://www.nintendo.com/us/store/products/super-smash-bros-ultimate-switch/', note: 'from Nintendo' },
-        { name: 'Mayflash', url: 'https://www.mayflash.com/', note: 'makes GameCube adapters. Check that it works with your console' },
+        { name: 'Pro Controller', url: 'https://www.nintendo.com/us/store/products/pro-controller/', note: 'Wireless or by USB cable, no adapter. The Switch 2 version only works on a Switch 2.' },
+        { name: 'Wired GameCube controller', url: 'https://www.ssbwiki.com/GameCube_controller', note: 'Plugs into a GameCube or an older Wii, and needs an adapter for anything else. Nintendo ones are mostly sold used.' },
+        { name: 'WaveBird', note: "Nintendo's wireless GameCube controller. No rumble, and its receiver needs the same adapter as a wired one." },
+        { name: 'GameCube controller for Switch 2', note: 'Wireless, from Nintendo. Only works on a Switch 2.' },
+        { name: 'PowerA GameCube-style', url: 'https://www.powera.com/', note: 'Shaped like a GameCube controller, but connects straight to a Switch. The triggers are plain buttons.' },
+        { name: 'Joy-Cons', note: 'Work as a pair or one sideways. The sticks can start to drift.' },
+        { name: '8BitDo Ultimate', url: 'https://www.8bitdo.com/ultimate-bluetooth-controller/', note: 'Wireless, with a charging dock.' },
+        { name: '8BitDo Pro 2', url: 'https://www.8bitdo.com/pro2/', note: 'Wireless.' },
+        { name: 'HORI', url: 'https://stores.horiusa.com/', note: 'Wired and wireless Switch controllers.' },
+        { name: 'Xbox and PlayStation controllers', note: 'Need a USB adapter on a Switch.' },
+        { name: 'B0XX', url: 'https://b0xx.com/', note: 'Buttons in place of sticks. Ask a TO before you use an all-button controller in bracket, since rules on them change.' },
+        { name: 'Frame1', url: 'https://frame1.gg/', note: 'Another all-button controller.' },
+        { name: 'PhobGCC', url: 'https://github.com/PhobGCC', note: 'A custom GameCube controller board with sticks that read by magnet, so they wear out slower. You can build one or buy one from a modder.' },
       ],
     },
     {
-      heading: 'Melee',
-      text: ['For Melee, look for an official Nintendo GameCube controller, used or from a local game store.'],
+      heading: 'Adapters',
       links: [
-        { name: "melee.tv's controller list", url: 'https://melee.tv/', note: 'controllers and adapters people use' },
-        { name: 'PhobGCC', url: 'https://github.com/PhobGCC', note: 'a GameCube controller board you can build' },
-        { name: 'B0XX', url: 'https://b0xx.com/', note: 'all-button controller' },
-        { name: 'Frame1', url: 'https://frame1.gg/', note: 'all-button controller' },
+        { name: 'Four-port GameCube adapter', url: 'https://www.mayflash.com/', note: 'Made by Nintendo and Mayflash. Plugs into a Switch dock or a computer. Use both of its cables, since one is for rumble. On a Mayflash, set the switch on it to console or PC.' },
+        { name: 'Input Integrity', url: 'https://www.input-integrity.com/', note: 'A small GameCube adapter built for low input lag.' },
+        { name: '8BitDo GBros', url: 'https://8bitdo.com/gbros', note: 'Makes one wired GameCube controller wireless. It can be hard to find in stock.' },
+        { name: '8BitDo USB Wireless Adapter 2', url: 'https://www.8bitdo.com/usb-wireless-adapter-2/', note: 'Connects Xbox, PlayStation and other Bluetooth controllers to a Switch.' },
+        { name: 'USB-C to USB adapter', note: "For a wired controller when the Switch isn't in its dock." },
+        { name: 'LAN adapter', note: 'Wired internet for online play. The Switch OLED and Switch 2 docks already have the port.' },
       ],
     },
-    { text: ['Rules on all-button controllers change, so ask a TO before you buy one for bracket.'] },
+    {
+      heading: 'At an event',
+      list: [
+        'Charge a wireless controller first, and bring its cable.',
+        "Disconnect it from the setup when you're done, or it can pause someone else's set.",
+        'Bring your GameCube adapter if you have one.',
+      ],
+    },
   ],
 };
 
@@ -301,7 +286,7 @@ const CONTACT = {
     {
       heading: 'Reach the club',
       links: [
-        { name: 'UB Esports Discord', url: DISCORD, note: 'the fastest way. Ask in the Smash chat' },
+        { name: 'UB Esports Discord', url: DISCORD, note: 'ask in the Smash chat' },
         { name: 'Instagram', url: 'https://www.instagram.com/ubsmashclub/', note: '@ubsmashclub' },
         { name: 'X', url: 'https://x.com/ubsgasmashclub', note: '@ubsgasmashclub' },
       ],
@@ -309,4 +294,6 @@ const CONTACT = {
   ],
 };
 
-export default [GUIDE, PHOTOS, VODS, RANKINGS, MELEE, GEAR, CONTACT];
+const RULES = ruleset({ name: 'Smash Royale #53 on start.gg', url: `${EVENT}smash-royale-53` });
+
+export default [GUIDE, RULES, PHOTOS, VODS, RANKINGS, MELEE, GEAR, CONTACT];

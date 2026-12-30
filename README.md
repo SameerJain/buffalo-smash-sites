@@ -80,7 +80,7 @@ node series/refresh.mjs --deploy-only
 
 **Clips** at the top plays clips without leaving the page, next to a list of them all that sorts by views, date or platform. Press the count twice to type a clip's number. The refresh finds the most viewed ones from each event on Twitch, and `node series/clips.mjs` adds videos and links by hand. They're all in `series/data/clips.db`. Twitch under Follow glows while a channel is live.
 
-**The other buttons at the top of UB Smash** open a beginner's guide with the rules and stage list, photos with credits, the VODs, past rankings, Melee links, where to get gear, and who to contact. Their text is in `series/configs/ub-smash-windows.mjs`. The rankings are the ones the club posted, not worked out from these results.
+**The other buttons at the top of UB Smash** open a beginner's guide, photos with credits, the VODs, past rankings, Melee links, controllers and adapters, and who to contact. Their text is in `series/configs/ub-smash-windows.mjs`. The rankings are the ones the club posted, not worked out from these results. **Ruleset** is on both sites and has the Ultimate rules and stage list, from `series/configs/ruleset.mjs`.
 
 ## Tests
 

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { readJSON } from '../shared/files.mjs';
 import { numbersCard } from './cards/numbers.mjs';
 import { inSeason, SCHOOL_YEAR, thisYearCard, YEAR } from './cards/wrapped.mjs';
-import { clipsBox, clipsButton } from './clips.mjs';
+import { clipsBox, clipsButton, CROSS, icon } from './clips.mjs';
 import { windowBoxes, windowButtons } from './windows.mjs';
 import { nextEventCard } from './next-event.mjs';
 import { esc, seriesSwitcher, socialLinks } from './page.mjs';
@@ -20,8 +20,8 @@ const POPUP = '<div id="winmodal" role="dialog" aria-modal="true" aria-labelledb
   + '<div style="background:var(--card);color:var(--fg);width:min(520px,92vw);box-sizing:border-box;margin:8vh auto;'
   + 'padding:16px;border-radius:2px;max-height:76vh;overflow:auto">'
   + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 id="winmodal-title" style="margin:0"></h3>'
-  + '<button id="winmodal-x" aria-label="close" style="font-size:16px;padding:2px 10px;border:1px solid var(--line);'
-  + 'border-radius:2px;background:var(--card);color:var(--fg);cursor:pointer">✕</button></div>'
+  + '<button id="winmodal-x" aria-label="close" class="cross" style="border:1px solid var(--line);'
+  + 'border-radius:2px;background:var(--card);color:var(--fg);cursor:pointer">' + icon(CROSS) + '</button></div>'
   + '<div id="winmodal-list" style="margin-top:8px"></div></div></div>';
 
 // the icon goes in the page itself, so a saved page keeps it

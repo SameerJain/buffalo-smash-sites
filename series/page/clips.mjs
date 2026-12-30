@@ -57,12 +57,14 @@ export function copyVideos({ out, clips }, from = VIDEOS) {
 // what the page's policy has to let in for these
 export const framesFor = (clips) => PLAYERS.filter(({ site }) => clips.some((clip) => clip.src && clip.site === site)).flatMap(({ frames }) => frames);
 
-const icon = (path) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${path}"/></svg>`;
+export const icon = (path) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${path}"/></svg>`;
 // drawn 24 by 24
 const CLAPPER = 'M2 10h20v12H2zM10 12.5v7l6-3.5zM2 8.5 1 5l4-1 2 3.2zM9 6.7 7 3.5l4-1 2 3.2zM15 5.2 13 2l4-1 2 3.2z';
 const CORNERS = 'M2 2h8v3H5v5H2zM14 2h8v8h-3V5h-5zM2 14h3v5h5v3H2zM19 14h3v8h-8v-3h5z';
 const ARROW_LEFT = 'M13 1 2 12l11 11 3.5-3.5L11.5 14.5H22v-5H11.5l5-5z';
 const ARROW_RIGHT = 'M11 1l11 11-11 11-3.5-3.5 5-5H2v-5h10.5l-5-5z';
+
+export const CROSS = 'M5 2.5 12 9.5l7-7L21.5 5l-7 7 7 7-2.5 2.5-7-7-7 7L2.5 19l7-7-7-7z';
 
 export const clipsButton = (clips) => (clips.length ? `<button id="clips-open">${icon(CLAPPER)}Clips</button>` : '');
 
@@ -70,7 +72,7 @@ export function clipsBox(clips) {
   if (!clips.length) return '';
   return `<dialog id="clips" aria-label="Clips">
 <div id="clips-body">
-<div class="cliprow" id="clip-top"><b id="clip-title" aria-live="polite"></b><button id="clips-full" aria-label="Full screen" aria-pressed="false">${icon(CORNERS)}</button><button id="clips-close" aria-label="Close clips">✕</button></div>
+<div class="cliprow" id="clip-top"><b id="clip-title" aria-live="polite"></b><button id="clips-full" aria-label="Full screen" aria-pressed="false">${icon(CORNERS)}</button><button id="clips-close" class="cross" aria-label="Close clips">${icon(CROSS)}</button></div>
 <div id="clip-player"></div>
 <div class="cliprow" id="clip-moves"><button id="clip-back" aria-label="Previous clip">${icon(ARROW_LEFT)}</button><button id="clip-count" title="Double-click to go to a clip by its number"></button><input id="clip-number" inputmode="numeric" autocomplete="off" aria-label="Clip number" hidden><button id="clip-next" aria-label="Next clip">${icon(ARROW_RIGHT)}</button><a id="clip-link" href="${esc(clips[0].url ?? '')}"></a></div>
 <div id="clip-side">

@@ -50,7 +50,7 @@ test('every page has the font it needs and keeps the lists behind its popups in 
 });
 
 const SOCIAL = {
-  ub: /Follow: Instagram · X · Twitch · YouTube · UB Esports Discord ?Clips ?Beginner's guide ?Photos ?VODs ?Past rankings ?Melee ?Gear ?Contact$/, mnsb: /Follow: 716 Smash Discord · X · Twitch ?716esports ?winters_HQ ?Clips$/,
+  ub: /Follow: Instagram · X · Twitch · YouTube · UB Esports Discord ?Clips ?Beginner's guide ?Ruleset ?Photos ?VODs ?Past rankings ?Melee ?Gear ?Contact$/, mnsb: /Follow: 716 Smash Discord · X · Twitch ?716esports ?winters_HQ ?Clips ?Ruleset$/,
 };
 test('every page links where to find people, with each platform\'s logo', () => {
   for (const file of BUILT) {

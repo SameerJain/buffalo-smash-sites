@@ -3,11 +3,13 @@
 import { copyFileSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CROSS, icon } from './clips.mjs';
 import { esc } from './page.mjs';
 
 const PHOTOS = fileURLToPath(new URL('../data/photos/', import.meta.url));
 
 const link = ({ name, url }) => `<a href="${esc(url)}">${esc(name)}</a>`;
+const row = (each) => `<li>${each.url ? link(each) : `<b>${esc(each.name)}</b>`}${each.note ? `<small>${esc(each.note)}</small>` : ''}</li>`;
 const list = (tag, items) => `<${tag}>${items.map((item) => `<li>${item}</li>`).join('')}</${tag}>`;
 const line = (x, width, y) => `<path d="M${x - width / 2} ${y}h${width}"/>`;
 
@@ -25,7 +27,7 @@ const PARTS = {
   heading: (text) => `<h3>${esc(text)}</h3>`,
   text: (lines) => lines.map((text) => `<p>${esc(text)}</p>`).join(''),
   list: (items) => list('ul', items.map(esc)),
-  links: (links) => list('ul', links.map((each) => link(each) + (each.note ? `: ${esc(each.note)}` : ''))),
+  links: (links) => `<ul class="${links.some(({ note }) => note) ? 'rows' : 'rows short'}">${links.map(row).join('')}</ul>`,
   stages: (stages) => `<ul class="stages">${stages.map(stage).join('')}</ul>`,
   ranks: (ranks) => `<ul class="ranks">${ranks.map(ranking).join('')}</ul>`,
   photos: (photos) => `<div class="photos">${photos.map(photo).join('')}</div>`,
@@ -36,7 +38,7 @@ export const windowButtons = (windows = []) => windows
   .map(({ id, button }) => `<button popovertarget="${id}">${esc(button)}</button>`).join('');
 
 export const windowBoxes = (windows = []) => windows.map(({ id, title, parts }) => `<div popover class="window" id="${id}" role="dialog" aria-labelledby="${id}-title">
-<div class="windowtop"><h2 id="${id}-title">${esc(title)}</h2><button popovertarget="${id}" popovertargetaction="hide" aria-label="Close" autofocus>✕</button></div>
+<div class="windowtop"><h2 id="${id}-title">${esc(title)}</h2><button popovertarget="${id}" popovertargetaction="hide" class="cross" aria-label="Close" autofocus>${icon(CROSS)}</button></div>
 ${parts.map(partHtml).join('\n')}
 </div>`).join('\n');
 

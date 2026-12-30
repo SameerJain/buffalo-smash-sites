@@ -20,6 +20,7 @@ If a build stops with an error, the live sites stay as they were.
 |---|---|
 | Clips behind the Clips button | `node series/clips.mjs`, see Clips below |
 | The guide, photos, VODs, rankings, Melee, gear and contact buttons on UB Smash | `series/configs/ub-smash-windows.mjs`, see Buttons at the top below |
+| The Ruleset button on both sites | `series/configs/ruleset.mjs` |
 | Page title and the line under it | `formalTitle` and `lede` in `series/configs/<site>.mjs` |
 | Discord, X, Twitch and other links at the top | `social` in `series/configs/<site>.mjs` |
 | The About text | `about` in `series/configs/<site>.mjs` |
@@ -38,7 +39,8 @@ Text goes between quotes. If it has an apostrophe in it, use double quotes aroun
 
 Everything they open is text and links in `series/configs/ub-smash-windows.mjs`. Each semester, check:
 
-- **Beginner's guide:** the day, room and times, and the rules and stage list from the newest event on start.gg.
+- **Beginner's guide:** the day, room and times.
+- **Ruleset:** the rules and stage list on the newest event's start.gg page. Both sites share `series/configs/ruleset.mjs`, so give one its own copy if they ever differ.
 - **Contact:** who runs the events. Leave out personal emails and phone numbers.
 - **Past rankings:** add the new top 10 at the front of `ranks`, with where it was posted.
 - **VODs:** add new videos at the front of their list, by the part of the YouTube address after `v=`.

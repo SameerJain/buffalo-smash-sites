@@ -1,4 +1,6 @@
 // what the Monday Night SmashBall site says: its title, links, notes and pages. HANDOVER.md says how to change each
+import { ruleset } from './ruleset.mjs';
+
 const listOf = (what) => `Every ${what}.`;
 const onlyGame = (game) => `Only the ${game} brackets at Monday Night SmashBall that have sets on start.gg. `
   + `Every card counts ${game} only.`;
@@ -9,6 +11,12 @@ export default {
   lede: 'Every Monday Night SmashBall tournament on start.gg, from #1 in January 2023 to today.',
   short: 'MNSB',
   // the invite on its start.gg pages is dead. this one is from 716Esports' page on X and doesn't expire
+  windows: [
+    ruleset(
+      { name: 'Monday Night SmashBall 193 on start.gg', url: 'https://www.start.gg/tournament/monday-night-smashball-193-heart-of-the-game' },
+      ["If you're running late, tell a TO. Show up more than 15 minutes late without a word and you start in losers bracket."],
+    ),
+  ],
   social: {
     label: 'Follow',
     links: {

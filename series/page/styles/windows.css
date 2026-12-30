@@ -32,9 +32,34 @@
 }
 
 .windowtop button {
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--card);
+  color: var(--fg);
+  cursor: pointer;
+}
+
+/* the way out of every window, clip and list */
+.cross {
   flex: none;
   min-width: 40px;
-  min-height: 40px;
+  min-height: 34px;
+}
+
+.cross:hover {
+  background: var(--head) !important;
+}
+
+.cross svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+  margin: auto;
+  fill: currentcolor;
+}
+
+.window h3 {
+  margin-top: 28px;
 }
 
 .window p,
@@ -69,6 +94,39 @@
 .window .ranks {
   gap: 20px;
   margin-top: 16px;
+}
+
+/* a name and what it's for, with a line between, like the tables */
+.window .rows {
+  padding: 0;
+  list-style: none;
+}
+
+.window .rows li {
+  max-width: none;
+  margin: 0;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.window .rows small {
+  font-size: 14px;
+}
+
+.window .rows small::first-letter {
+  text-transform: uppercase;
+}
+
+.rows a,
+.rows b {
+  font-weight: 650;
+}
+
+/* names alone fit side by side */
+.window .short {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  column-gap: 24px;
 }
 
 .stages svg {

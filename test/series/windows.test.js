@@ -3,47 +3,52 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import windows from '../../series/configs/ub-smash-windows.mjs';
+import mnsb from '../../series/configs/monday-night-smashball.mjs';
+import ub from '../../series/configs/ub-smash-royale.mjs';
 import { copyPhotos, windowBoxes, windowButtons } from '../../series/page/windows.mjs';
-import { MNSB, readMarkup, UB, UB_PAGES } from '../helpers/built-pages.js';
+import { BUILT, MNSB, readMarkup, UB } from '../helpers/built-pages.js';
 import { tempFolder } from '../helpers/temp-folder.js';
 
+const SITES = [[UB, ub.windows], [MNSB, mnsb.windows]];
 const photo = { file: 'a.webp', about: 'A <b>', by: 'Someone & co', from: 'X', url: 'https://x.com/a' };
 
 test('a window prints each kind of part, with nothing in it able to be html', () => {
   const parts = [
-    { heading: 'H <i>', text: ['one'], list: ['two'], links: [{ name: 'L', url: 'https://a.test/?a&"b', note: 'why' }, { name: 'M', url: 'm.html' }] },
+    { heading: 'H <i>', text: ['one'], list: ['two'], links: [{ name: 'L', url: 'https://a.test/?a&"b', note: 'why' }, { name: 'M', url: 'm.html' }, { name: 'N' }] },
     { stages: [{ name: 'Flat', about: 'None', platforms: [] }, { name: 'Tall', about: 'One', platforms: [[50, 20, 10]] }] },
     { ranks: [{ season: 'Fall', names: ['<s>', 'B'], from: 'a post' }, { season: 'Spring', names: ['C'], from: 'X', url: 'https://x.com/b' }] },
     { photos: [photo, { ...photo, license: { name: 'CC BY', url: 'https://cc.test/' } }] },
   ];
   const html = windowBoxes([{ id: 'w', button: 'W', title: 'T', parts }]);
   assert.doesNotMatch(html, /<i>|<s>|A <b>/);
-  assert.match(html, /<li><a href="https:\/\/a\.test\/\?a&amp;&quot;b">L<\/a>: why<\/li><li><a href="m\.html">M<\/a><\/li>/);
+  assert.match(html, /<li><a href="https:\/\/a\.test\/\?a&amp;&quot;b">L<\/a><small>why<\/small><\/li><li><a href="m\.html">M<\/a><\/li><li><b>N<\/b><\/li>/);
   assert.match(html, /M40 30h20/);
   assert.match(html, /From a post<.*From <a href="https:\/\/x\.com\/b">X<\/a>/);
   assert.match(html, /By Someone &amp; co, from <a href="https:\/\/x\.com\/a">X<\/a><\/small>.*, <a href="https:\/\/cc\.test\/">CC BY<\/a>/);
   assert.deepEqual([windowBoxes(), windowButtons()], ['', '']);
 });
 
-test('every button on a UB page opens a window that is there, and Monday Night SmashBall has none', () => {
-  for (const file of UB_PAGES) {
-    const page = readMarkup(file);
-    for (const { id } of windows) {
-      assert.equal(page.split(` id="${id}"`).length, 2, `${file} ${id}`);
-      assert.ok(page.includes(`<button popovertarget="${id}">`), `${file} ${id}`);
+test('every button at the top of a page opens a window that is there', () => {
+  for (const [site, windows] of SITES) {
+    for (const file of BUILT.filter((each) => each.startsWith(site))) {
+      const page = readMarkup(file);
+      for (const { id } of windows) {
+        assert.equal(page.split(` id="${id}"`).length, 2, `${file} ${id}`);
+        assert.ok(page.includes(`<button popovertarget="${id}">`), `${file} ${id}`);
+      }
     }
   }
-  assert.doesNotMatch(readMarkup(`${MNSB}/index.html`), /class="window"/);
 });
 
 test('every link is https or a page of the site, and every photo says who made it and where it is from', () => {
-  const parts = windows.flatMap((each) => each.parts);
-  for (const { url } of parts.flatMap(({ links = [], ranks = [], photos = [] }) => [...links, ...ranks, ...photos])) {
-    if (url) assert.ok(url.startsWith('https://') || existsSync(`${UB}/${url}`), url);
-  }
-  for (const { file, about, by, from, url } of parts.flatMap(({ photos = [] }) => photos)) {
-    assert.ok(about && by && from && url && existsSync(`${UB}/photos/${file}`), file);
+  for (const [site, windows] of SITES) {
+    const parts = windows.flatMap((each) => each.parts);
+    for (const { url } of parts.flatMap(({ links = [], ranks = [], photos = [] }) => [...links, ...ranks, ...photos])) {
+      if (url) assert.ok(url.startsWith('https://') || existsSync(`${site}/${url}`), url);
+    }
+    for (const { file, about, by, from, url } of parts.flatMap(({ photos = [] }) => photos)) {
+      assert.ok(about && by && from && url && existsSync(`${site}/photos/${file}`), file);
+    }
   }
 });
 
