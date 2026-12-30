@@ -1,6 +1,18 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { validateSeries } from '../../series/stats/checks.mjs';
+import { quality } from '../../series/quality.mjs';
+
+test('known gaps are warnings; new gaps, conflicting winners and empty sources fail', () => {
+  const page = { tournaments: [{ id: 1 }], entrantsOf: new Map(), bracketLists: [], charRows: [],
+    standings: [bracket(814245, [entry(1, 'constructor', 2)])] };
+  assert.equal(quality(page, [814245]).errors.length, 0);
+  assert.equal(quality(page, []).errors.length, 1);
+  assert.ok(quality({ ...page, standings: [] }, []).errors.length);
+  page.standings = [bracket(10, [entry(1, 'Ann', 1)])];
+  page.bracketLists = [{ eventId: 10, entrants: [entry(2, 'Bo')] }];
+  assert.ok(quality(page, []).errors.length);
+});
 
 const entry = (id, tag, placement) => ({ name: tag, placement, players: id == null ? [] : [{ id, tag }] });
 const bracket = (eventId, standings, extra = {}) => ({

@@ -17,6 +17,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: node series/quality.mjs > data-quality.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: data-quality
+          path: data-quality.json
       - run: npm run build
       - run: npm test
 
