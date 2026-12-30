@@ -51,27 +51,63 @@ const VODS = {
   parts: [{ links: [ARCHIVE, STREAM, { name: 'winters_HQ on Twitch', url: 'https://www.twitch.tv/winters_hq' }] }],
 };
 
-const season = (name, names) => ({
-  season: name, names, from: 'SmashWiki', url: 'https://www.ssbwiki.com/New_York_Power_Rankings#Super_Smash_Bros._Ultimate_rankings',
-});
+// Buffalo's own list, not the one for all of Upstate New York (the owner). AnneHathawayFan and KingCoreyFTW are Corey
 const RANKINGS = {
   id: 'rankings',
   button: 'Past rankings',
-  title: 'Upstate New York rankings',
+  title: 'Buffalo rankings',
   parts: [
     {
       text: [
-        "The Ultimate PR (power ranking) for all of Upstate New York, for the seasons since Monday Night SmashBall started in 2023. It covers more than this event and isn't worked out from the numbers on this site.",
+        "Buffalo's Ultimate PR (power ranking) for each season since Monday Night SmashBall started in 2023. A panel picks it from results at events around the area, so it isn't worked out from the numbers on this site.",
       ],
       ranks: [
-        season('2024, season 2', ['SassyFlygon', 'Fresh', 'Corey', 'Liyrex', 'Saiyan', 'Bing Bong', 'Mosk', 'Explodypan', 'Kusa', 'PolarChan']),
-        season('2024, season 1', ['SassyFlygon', 'MEGA CHAD', 'Salty', 'Liyrex', 'KingP', 'Saiyan', 'Fresh', 'Redsaw', 'Explodypan', 'Kenneth']),
-        season('2023, season 3', ['iModerz', 'SassyFlygon', 'Connor', 'MEGA CHAD', 'Liyrex', 'MRW', 'KingP', 'Explodypan', 'Interstellar', 'PolarChan']),
-        season('2023, season 2', ['iModerz', 'SassyFlygon', 'Kabayeezy', 'MRW', 'Noke', 'Ontos', 'ZG', 'PikaPika!', 'PolarChan', 'Interstellar']),
-        season('2023, season 1', ['Amaryllis', 'Kabayeezy', 'MEGA CHAD', 'Draxsel', 'Liyrex', 'MRW', 'Interstellar', 'Sled', 'Noke', 'Explodypan', 'Jay', 'KingP', 'ZG', 'Shady', 'Spyro']),
+        {
+          season: '2026, season 2', names: ['Phaethon', 'Fresh', 'Kabayeezy', 'MRW', 'Corey', 'PolarChan', 'yeehaw', 'SWISH', 'Playmaker', 'luci'],
+          from: '716Smash on X', url: 'https://x.com/716Smash/status/2096991890960736262',
+        },
+        {
+          season: '2026, season 1', names: ['CAT', 'Fresh', 'Kabayeezy', 'MEGA CHAD', 'MRW', 'Mr. Matty O', 'SWISH', 'Corey', 'PolarChan', 'luci'],
+          from: '716 Smash Discord, May 13, 2026',
+        },
+        {
+          season: '2025, season 3', names: ['Phaethon', 'CAT', 'MEGA CHAD', 'Fresh', 'MRW', 'Corey', 'PolarChan', 'SWISH', 'Mr. Matty O', 'Dook'],
+          from: '716 Smash Discord, January 19, 2026',
+        },
+        {
+          season: '2025, season 2', names: ['Phaethon', 'MEGA CHAD', 'Kabayeezy', 'Fresh', 'Corey', 'MRW', 'PolarChan', 'SWISH', 'DG', 'Dook'],
+          from: 'Upstate NY Smash Discord, September 13, 2025',
+        },
+        {
+          season: '2025, season 1', names: ['Phaethon', 'MEGA CHAD', 'Fresh', 'MRW', 'Neos', 'Sauce', 'Corey', 'Redsaw', 'yeehaw', 'PolarChan'],
+          from: 'Upstate NY Smash Discord, May 25, 2025',
+        },
+        {
+          season: '2024, season 3', names: ['Phaethon', 'CAT', 'Tony Soprano', 'Fresh', 'Redsaw', 'Neos', 'Corey', 'yeehaw', 'PolarChan', 'SWISH'],
+          from: '716Smash on X', url: 'https://x.com/716Smash/status/1877082916427059466',
+        },
+        {
+          season: '2024, season 2', names: ['Fresh', 'Corey', 'PolarChan', 'SWISH', 'Szadubiii', 'Winters', 'Crisis87', 'UpTilted', 'ICYoyo', 'DG'],
+          from: '716 Smash Discord, September 1, 2024',
+        },
+        {
+          season: '2024, season 1', names: ['MEGA CHAD', 'Fresh', 'Redsaw', 'Neos', 'Drip', 'Corey', 'PolarChan', 'UpTilted'],
+          from: 'Upstate NY Smash Discord, May 3, 2024',
+        },
+        {
+          season: '2023, season 3', names: ['iModerz', 'MEGA CHAD', 'Kabayeezy', 'MRW', 'Corey', 'PolarChan', 'Redsaw', 'Neos', 'UpTilted', 'SWISH'],
+          from: '716Smash on X', url: 'https://x.com/716Smash/status/1744408877645357074',
+        },
+        {
+          season: '2023, season 2', names: ['iModerz', 'Kabayeezy', 'MRW', 'Fresh', 'PolarChan', 'Interstellar', 'SN', 'Szadubiii', 'walkin.', 'Hobart'],
+          from: '716 Smash Discord, September 2, 2023',
+        },
+        {
+          season: '2023, season 1', names: ['Kabayeezy', 'MEGA CHAD', 'MRW', 'Interstellar', 'Fresh', 'walkin.', 'PolarChan', 'SN', 'Drip', 'Zambo'],
+          from: '716 Smash Discord, May 5, 2023',
+        },
       ],
     },
-    { text: ["Seasons after 2024 are missing because we couldn't find the full lists. If you have one, send it in the Discord."] },
   ],
 };
 
