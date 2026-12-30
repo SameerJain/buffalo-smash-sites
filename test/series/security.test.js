@@ -125,11 +125,11 @@ test('the deploy files carry the headers and keep the build script and tokens of
   assert.match(IMAGES_POLICY, /^default-src 'none'/);
   assert.doesNotMatch(IMAGES_POLICY, /script-src/);
   for (const name of ['build.mjs', '.env*']) assert.ok(ignored.includes(name), name);
-  // and every site has them, with the font and icons kept by the browser as well
+  // and every site has them, with the font, clips and icons kept by the browser as well
   for (const { outDir } of Object.values(readRegistry())) {
     const found = filesIn(outDir);
     assert.deepEqual([found.ignored, found.rules.slice(0, 2)], [ignored, rules], outDir);
-    assert.deepEqual(found.rules.slice(2).map(({ source }) => source), ['/fonts/(.*)', '/images/chars/(.*)'], outDir);
+    assert.deepEqual(found.rules.slice(2).map(({ source }) => source), ['/fonts/(.*)', '/clips/(.*)', '/images/chars/(.*)'], outDir);
   }
   writeDeployFiles(dir, SERIES_HEADER_POLICY, IMAGES_POLICY, { '/fonts/(.*)': 60 });
   assert.deepEqual(filesIn(dir).rules[2], { source: '/fonts/(.*)', headers: [{ key: 'Cache-Control', value: 'public, max-age=60' }] });

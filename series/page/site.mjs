@@ -4,10 +4,11 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { DAY } from '../../src/time.js';
 import { MAIN_BRACKET_RE } from '../shared/brackets.mjs';
-import { CLIPS_FILE, readJSON, writeAtomic } from '../shared/files.mjs';
+import { clipsOf, withClips } from '../shared/clip-db.mjs';
+import { writeAtomic } from '../shared/files.mjs';
 import { validateSeries } from '../stats/checks.mjs';
 import { SCHOOL_YEAR, wrapUp, YEAR } from './cards/wrapped.mjs';
-import { clipsFor, framesFor } from './clips.mjs';
+import { clipsFor, copyVideos, framesFor } from './clips.mjs';
 import { writeDataFiles } from './data-files.mjs';
 import { copyIcons } from './images.mjs';
 import { linksFor } from './links.mjs';
@@ -18,8 +19,8 @@ import { popupLists } from './scripts.mjs';
 import { IMAGES_POLICY, SERIES_HEADER_POLICY, withPolicy, writeDeployFiles } from './security.mjs';
 import { pageHtml } from './shell.mjs';
 
-// what a browser can hold on to without asking, in seconds: a year for the font and a week for the character icons
-const KEEP = { '/fonts/(.*)': 365 * DAY, '/images/chars/(.*)': 7 * DAY };
+// what a browser can hold on to without asking, in seconds: a year for the font and the clips, and a week for the character icons
+const KEEP = { '/fonts/(.*)': 365 * DAY, '/clips/(.*)': 365 * DAY, '/images/chars/(.*)': 7 * DAY };
 
 // says what looks wrong in the saved data, and what got built
 export function report({ out, standings, bracketLists, tournaments, entrantsOf, playerSums, shown, mainStandings, coverage, winners, characters }) {
@@ -47,11 +48,13 @@ export function buildSite(slug, options) {
   writeDataFiles(page);
   page.listsFile = `lists/${page.htmlFile.replace('.html', '.json')}`;
   mkdirSync(path.join(page.out, 'lists'), { recursive: true });
-  page.clips = clipsFor(slug, page.series.url, readJSON(path.join(page.dir, CLIPS_FILE), []));
+  page.clips = clipsFor(page.series.url, withClips((db) => clipsOf(db, slug)));
+  copyVideos(page);
   // before the lists are saved, since a card can still add to them while the page is put together
   const html = withPolicy(pageHtml(page), {
     analytics: page.cfg.analytics ? page.series.url : null,
     frames: framesFor(page.clips),
+    videos: page.clips.some(({ video }) => video),
     live: Boolean(page.cfg.social?.links.Twitch),
   });
   writeAtomic(path.join(page.out, page.listsFile), JSON.stringify(popupLists(page.popups)));

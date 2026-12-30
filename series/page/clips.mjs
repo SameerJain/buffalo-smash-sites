@@ -1,6 +1,8 @@
-// the Clips button at the top and the window it opens. configs/clips.mjs says where the clips come from
+// the Clips button at the top and the window it opens. the clips are in series/data/clips.db
+import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
+import path from 'node:path';
+import { VIDEOS } from '../shared/clip-db.mjs';
 import { playClips } from './browser/clips.mjs';
-import PICKS from '../configs/clips.mjs';
 import { esc } from './page.mjs';
 import { call, inlineScript } from './scripts.mjs';
 
@@ -18,28 +20,49 @@ const PLAYERS = [
   },
 ];
 
-export function playable({ title = '', url }, host) {
+// our own copy when there is one, since it starts faster and can load ahead
+export function playable({ title = '', url = null, video = null }, host) {
   for (const { site, link, play } of PLAYERS) {
     const id = link.exec(url)?.[1];
-    if (id) return { title, url, site, src: play(id, host) };
+    if (id) return video ? { title, url, site, video: `clips/${video}` } : { title, url, site, src: play(id, host) };
   }
-  throw new Error(`series/configs/clips.mjs: can't play ${url}. it isn't a Twitch clip or X post link like the ones at the top of that file`);
+  if (video && !url) return { title, video: `clips/${video}` };
+  throw new Error(`can't play ${url}. it isn't a link like https://www.twitch.tv/CHANNEL/clip/... or https://x.com/NAME/status/...`);
 }
 
-const MOST = 32;
-// saved is what the refresh found on Twitch, most viewed first
-export function clipsFor(slug, siteUrl, saved = []) {
-  const { first = [], picked = [], last = [], hide = [] } = PICKS[slug] ?? {};
-  const placed = [...hide, ...first.map(({ url }) => url)];
-  const top = saved.filter(({ url }) => !placed.includes(url)).slice(0, MOST - first.length - picked.length);
-  const [late, others] = [true, false].map((isLast) => top.filter(({ url }) => last.includes(url) === isLast));
+const MOST = 32; // of the ones the refresh found
+const onX = ({ url }) => Boolean(url?.startsWith('https://x.com/'));
+
+// one of ours after each one from Twitch, so the next clip is loading while a Twitch one plays
+const mixed = (theirs, ours) => Array.from({ length: Math.max(theirs.length, ours.length) }, (_, i) => [theirs[i], ours[i]]).flat().filter(Boolean);
+
+// rows are the series' clips from the database: the first ones, then Twitch by views mixed with our videos, the last ones, then X
+export function clipsFor(siteUrl, rows) {
+  const at = (place) => rows.filter((clip) => clip.place === place);
+  const normal = at('normal');
+  const twitch = normal.filter((clip) => !clip.video && !onX(clip)).sort((a, b) => b.views - a.views);
+  const kept = new Set(twitch.filter((clip) => clip.found_by === 'refresh').slice(0, MOST));
+  const theirs = twitch.filter((clip) => clip.found_by === 'hand' || kept.has(clip));
+  const list = [
+    ...at('first'), ...mixed(theirs, normal.filter(({ video }) => video)), ...at('last'),
+    ...normal.filter((clip) => !clip.video && onX(clip)),
+  ];
   // a new site has no address until it's been deployed once
   const host = siteUrl ? new URL(siteUrl).host : 'localhost';
-  return [...first, ...others, ...late, ...picked].map((clip) => playable(clip, host));
+  return list.map((clip) => playable(clip, host));
+}
+
+// puts our videos in the built site, and takes out ones it doesn't show anymore
+export function copyVideos({ out, clips }, from = VIDEOS) {
+  const to = path.join(out, 'clips');
+  mkdirSync(to, { recursive: true });
+  const shown = clips.filter(({ video }) => video).map(({ video }) => path.basename(video));
+  for (const file of readdirSync(to)) if (!shown.includes(file)) rmSync(path.join(to, file));
+  for (const file of shown) if (!existsSync(path.join(to, file))) copyFileSync(path.join(from, file), path.join(to, file));
 }
 
 // what the page's policy has to let in for these
-export const framesFor = (clips) => PLAYERS.filter(({ site }) => clips.some((clip) => clip.site === site)).flatMap(({ frames }) => frames);
+export const framesFor = (clips) => PLAYERS.filter(({ site }) => clips.some((clip) => clip.src && clip.site === site)).flatMap(({ frames }) => frames);
 
 const icon = (path) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${path}"/></svg>`;
 // drawn 24 by 24
@@ -54,7 +77,7 @@ export function clipsBox(clips) {
   return `<dialog id="clips" aria-label="Clips">
 <div class="cliprow"><b id="clip-title" aria-live="polite"></b><button id="clips-close" aria-label="Close clips">✕</button></div>
 <div id="clip-player"></div>
-<div class="cliprow"><button id="clip-back" aria-label="Previous clip">${icon(ARROW_LEFT)}</button><span id="clip-count"></span><button id="clip-next" aria-label="Next clip">${icon(ARROW_RIGHT)}</button><a id="clip-link" href="${esc(clips[0].url)}"></a></div>
+<div class="cliprow"><button id="clip-back" aria-label="Previous clip">${icon(ARROW_LEFT)}</button><span id="clip-count"></span><button id="clip-next" aria-label="Next clip">${icon(ARROW_RIGHT)}</button><a id="clip-link" href="${esc(clips[0].url ?? '')}"></a></div>
 </dialog>
 ${inlineScript(call(playClips, clips))}`;
 }

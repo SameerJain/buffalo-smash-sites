@@ -1,7 +1,7 @@
 // the Smash clips from a series' own events on its Twitch channels, most viewed first, for the Clips window
-import path from 'node:path';
 import { EVENT_LISTS } from '../backfill/organizers.mjs';
-import { CLIPS_FILE, readFolders, writeJSON } from '../shared/files.mjs';
+import { saveFound, withClips } from '../shared/clip-db.mjs';
+import { readFolders } from '../shared/files.mjs';
 import { dstr } from '../stats/dates.mjs';
 
 const DAY = 86_400;
@@ -53,11 +53,11 @@ async function findClips(channels, nights, { id, secret, ask = fetch }) {
 }
 
 // what's saved stays when there's no key, or when Twitch comes back with nothing. gives back what happened, for the log
-export async function saveClips(dir, cfg, { env = process.env, ask } = {}) {
+export async function saveClips(slug, dir, cfg, { env = process.env, ask, file } = {}) {
   const { TWITCH_CLIENT_ID: id, TWITCH_CLIENT_SECRET: secret } = env;
   if (!id || !secret) return 'kept the saved ones, since .env has no Twitch key';
   const clips = await findClips(twitchChannels(cfg), readFolders(dir, EVENT_LISTS), { id, secret, ask });
   if (!clips.length) return 'kept the saved ones, since Twitch had none';
-  writeJSON(path.join(dir, CLIPS_FILE), clips);
+  withClips((db) => saveFound(db, slug, clips), file);
   return `${clips.length} from its events on Twitch`;
 }

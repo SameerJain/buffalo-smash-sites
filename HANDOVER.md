@@ -18,7 +18,7 @@ If a build stops with an error, the live sites stay as they were.
 
 | To change | Edit |
 |---|---|
-| Clips behind the Clips button | `series/configs/clips.mjs`, see Clips below |
+| Clips behind the Clips button | `node series/clips.mjs`, see Clips below |
 | Page title and the line under it | `formalTitle` and `lede` in `series/configs/<site>.mjs` |
 | Discord, X, Twitch and other links at the top | `social` in `series/configs/<site>.mjs` |
 | The About text | `about` in `series/configs/<site>.mjs` |
@@ -35,16 +35,19 @@ Text goes between quotes. If it has an apostrophe in it, use double quotes aroun
 
 ## Clips
 
-The Clips window holds 32 clips. Most pick themselves: every refresh looks at the Twitch channels in `social`, keeps the Smash clips made on an event's day or the day after, and puts the most viewed first. When a new clip passes an old one, the least viewed one drops off.
+The clips for both sites are in one database, `series/data/clips.db`. Videos we host are in `series/data/clips/`. `node series/clips.mjs` changes them:
 
-You control the rest in `series/configs/clips.mjs`:
+- `node series/clips.mjs list` shows every clip with its number.
+- `node series/clips.mjs add ub-smash-royale "C:\path\to\clip.mov" --title "Big hit"` adds a video. It needs [ffmpeg](https://ffmpeg.org), which makes a small copy that starts quickly. Put a Twitch or X link there instead of a file to add one of those. The title is optional, and `--url` gives a video a Watch on Twitch link.
+- `node series/clips.mjs hidden 12` takes clip 12 off the site. `first` moves it to the front, `last` to the end, and `normal` puts it back.
 
-- `picked` is clips chosen by hand, like the ones from X. They go after the Twitch ones. To add one, copy a line and paste the link of a Twitch clip or an X post with a video. Add a `title` if you want one above the clip. Skip a post of a clip that's on Twitch too, or it shows twice.
-- `first` is clips that open the list, however many views they have. They're written like the `picked` ones, with a `title`.
-- `last` moves a Twitch clip to the end of the Twitch ones.
-- `hide` keeps a Twitch clip off the site. Nobody checks new clips before they show up, so look through them now and then.
+It won't add the same link or the same file twice. It can't tell when a new recording shows a clip that's already there, so look first. Then build and push, like any other change.
 
-If someone deletes a picked clip from Twitch or X, its player shows an error, so take that line out. A link the player can't use stops the build and says which one it is.
+Clips from Twitch also pick themselves: every refresh looks at the Twitch channels in `social`, keeps the Smash clips made on an event's day or the day after, and shows the 32 most viewed. Our own videos go in between those. Nobody checks new clips before they show up, so look through them now and then.
+
+Vercel limits how much a free site can upload in one deploy, about 100 MB. Each site is around 70 MB, so there's room for about 25 more short videos on each. Links to Twitch and X take no room.
+
+If someone deletes a clip from Twitch or X, its player shows an error, so hide it.
 
 Finding new clips needs a free Twitch key. Register an app at <https://dev.twitch.tv/console/apps> (name: anything, OAuth redirect: `http://localhost`, category: Website Integration), then add its two values to `.env`:
 

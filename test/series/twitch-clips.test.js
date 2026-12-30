@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import test from 'node:test';
 import { saveClips } from '../../series/scrape/clips.mjs';
-import { CLIPS_FILE, readJSON } from '../../series/shared/files.mjs';
+import { addClip, clipsOf, withClips } from '../../series/shared/clip-db.mjs';
 import { tempFolder } from '../helpers/temp-folder.js';
 
 const CFG = { social: { links: { Twitch: { One: 'https://www.twitch.tv/One', two: 'https://www.twitch.tv/two' } } } };
+const at = (dir) => path.join(dir, 'clips.db');
+const savedIn = (dir) => withClips((db) => clipsOf(db, 'mine'), at(dir)).map(({ title, url, views }) => ({ title, url, views }));
 const env = { TWITCH_CLIENT_ID: 'id', TWITCH_CLIENT_SECRET: 'hush' };
 // 7pm in Buffalo on November 3
 const night = { id: 1, startAt: Date.parse('2026-11-03T19:00:00-05:00') / 1000 };
@@ -33,8 +35,8 @@ test('it saves the Smash clips from event days and the day after, most viewed fi
     ],
     two: [[clip('melee', 6, '2026-11-04T01:00:00Z', '16282'), clip('before', 60, '2026-11-03T02:00:00Z')]],
   });
-  assert.match(await saveClips(dir, CFG, { env, ask }), /^3 /);
-  assert.deepEqual(readJSON(path.join(dir, CLIPS_FILE)), [
+  assert.match(await saveClips('mine', dir, CFG, { file: at(dir), env, ask }), /^3 /);
+  assert.deepEqual(savedIn(dir), [
     { title: 'next-day', url: 'https://www.twitch.tv/one/clip/next-day', views: 8 },
     { title: 'melee', url: 'https://www.twitch.tv/two/clip/melee', views: 6 },
     { title: 'late', url: 'https://www.twitch.tv/one/clip/late', views: 5 },
@@ -44,17 +46,30 @@ test('it saves the Smash clips from event days and the day after, most viewed fi
 test('when several people clip the same moment, only the most viewed one stays', async (t) => {
   const dir = tempFolder(t, { 'tournaments.json': [night] });
   const ask = fakeTwitch({ one: [[clip('copy', 3, '2026-11-04T01:00:20Z'), clip('best', 9, '2026-11-04T01:00:00Z'), clip('later', 4, '2026-11-04T01:05:00Z')]] });
-  await saveClips(dir, CFG, { env, ask });
-  assert.deepEqual(readJSON(path.join(dir, CLIPS_FILE)).map(({ title }) => title), ['best', 'later']);
+  await saveClips('mine', dir, CFG, { file: at(dir), env, ask });
+  assert.deepEqual(savedIn(dir).map(({ title }) => title), ['best', 'later']);
 });
 
 test('no key, an empty answer or an error leaves what was saved, and an error never says the secret', async (t) => {
   const old = [{ title: 'old', url: 'https://www.twitch.tv/one/clip/old', views: 1 }];
-  const dir = tempFolder(t, { 'tournaments.json': [night], [CLIPS_FILE]: old });
+  const dir = tempFolder(t, { 'tournaments.json': [night] });
+  withClips((db) => addClip(db, { series: 'mine', ...old[0], foundBy: 'refresh' }), at(dir));
   const asked = [];
-  assert.match(await saveClips(dir, CFG, { env: {}, ask: fakeTwitch({}, asked) }), /no Twitch key/);
+  assert.match(await saveClips('mine', dir, CFG, { file: at(dir), env: {}, ask: fakeTwitch({}, asked) }), /no Twitch key/);
   assert.deepEqual(asked, []);
-  assert.match(await saveClips(dir, CFG, { env, ask: fakeTwitch({}) }), /had none/);
-  await assert.rejects(saveClips(dir, CFG, { env, ask: async () => ({ ok: false, status: 403 }) }), (err) => /403/.test(err.message) && !/hush/.test(err.message));
-  assert.deepEqual(readJSON(path.join(dir, CLIPS_FILE)), old);
+  assert.match(await saveClips('mine', dir, CFG, { file: at(dir), env, ask: fakeTwitch({}) }), /had none/);
+  await assert.rejects(saveClips('mine', dir, CFG, { file: at(dir), env, ask: async () => ({ ok: false, status: 403 }) }), (err) => /403/.test(err.message) && !/hush/.test(err.message));
+  assert.deepEqual(savedIn(dir), old);
+});
+
+test('a refresh updates views, drops what it found before and lost, and leaves clips added by hand and their titles alone', async (t) => {
+  const dir = tempFolder(t, { 'tournaments.json': [night] });
+  const url = (id) => `https://www.twitch.tv/one/clip/${id}`;
+  withClips((db) => {
+    addClip(db, { series: 'mine', title: 'Mine', url: url('best') });
+    addClip(db, { series: 'mine', title: 'Kept', url: url('hand') });
+    addClip(db, { series: 'mine', url: url('lost'), foundBy: 'refresh' });
+  }, at(dir));
+  await saveClips('mine', dir, CFG, { file: at(dir), env, ask: fakeTwitch({ one: [[clip('best', 9, '2026-11-04T01:00:00Z')]] }) });
+  assert.deepEqual(savedIn(dir), [{ title: 'Mine', url: url('best'), views: 9 }, { title: 'Kept', url: url('hand'), views: 0 }]);
 });

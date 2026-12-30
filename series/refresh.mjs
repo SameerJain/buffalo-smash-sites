@@ -75,7 +75,7 @@ async function scrapeExtras(slug, dir, cfg, recentIds) {
     });
   }
   if (VIEWER[slug]?.social?.links.Twitch) {
-    await tryTo(slug, 'clips', async () => console.log(`[${slug}] clips: ${await saveClips(dir, VIEWER[slug])}`));
+    await tryTo(slug, 'clips', async () => console.log(`[${slug}] clips: ${await saveClips(slug, dir, VIEWER[slug])}`));
   }
   // what's saved stands if this fails, and an event that's started never shows anyway
   await tryTo(slug, 'next event', async () => {
