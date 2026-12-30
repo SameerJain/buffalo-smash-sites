@@ -1,6 +1,6 @@
 // adds, lists, moves and hides the clips behind the Clips button
 // usage: node series/clips.mjs list [series]
-//        node series/clips.mjs add <series> <Twitch or X link, or a video file> [--title "..."] [--url link] [--note "..."]
+//        node series/clips.mjs add <series> <Twitch or X link, or a video file> [--title "..."] [--url link] [--made 2026-01-31] [--source "Discord clips"] [--note "..."]
 //        node series/clips.mjs first|normal|last|hidden <number>
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -27,9 +27,16 @@ export function encode(from, to, run = spawnSync) {
   if (error || status !== 0) throw new Error(`ffmpeg couldn't turn ${from} into a clip${error ? `: ${error.message}` : ''}`);
 }
 
-export function main(args, { file = CLIPS_DB, folder = VIDEOS, registry = readRegistry(), make = encode, log = console.log } = {}) {
+// the small picture in the list, from two seconds in
+export function takePicture(from, to, run = spawnSync) {
+  const crop = 'scale=240:135:force_original_aspect_ratio=increase,crop=240:135';
+  const { status } = run('ffmpeg', ['-v', 'error', '-y', '-ss', '2', '-i', from, '-frames:v', '1', '-vf', crop, '-quality', '60', to], { stdio: 'inherit' });
+  return status === 0 && existsSync(to);
+}
+
+export function main(args, { file = CLIPS_DB, folder = VIDEOS, registry = readRegistry(), make = encode, draw = takePicture, log = console.log } = {}) {
   const { values, positionals: [command, target, source] } = parseArgs({
-    args, allowPositionals: true, options: { title: { type: 'string' }, url: { type: 'string' }, note: { type: 'string' } },
+    args, allowPositionals: true, options: { title: { type: 'string' }, url: { type: 'string' }, note: { type: 'string' }, made: { type: 'string' }, source: { type: 'string' } },
   });
   const known = (series) => {
     if (!registry[series]) throw new Error(`series is one of ${Object.keys(registry).join(', ')}`);
@@ -46,7 +53,8 @@ export function main(args, { file = CLIPS_DB, folder = VIDEOS, registry = readRe
     if (command !== 'add' || !source) throw new Error('say list, add <series> <link or file>, or first, normal, last or hidden and a clip number');
     const clip = { series: known(target), ...values };
     if (!existsSync(source)) clip.url = source;
-    if (clip.url) playable(clip, 'localhost');
+    if (clip.url) clip.source ??= playable(clip, 'localhost').site;
+    if (clip.made && !/^\d{4}-\d\d-\d\d$/.test(clip.made)) throw new Error('--made is a day like 2026-01-31');
     if (existsSync(source)) {
       clip.original = hashOf(source);
       const twin = clipsOf(db, target).find(({ original, url }) => original === clip.original || (clip.url && url === clip.url));
@@ -57,6 +65,11 @@ export function main(args, { file = CLIPS_DB, folder = VIDEOS, registry = readRe
       // named by what's in it, so a browser can keep it for good
       clip.video = `${hashOf(made).slice(0, 16)}.mp4`;
       renameSync(made, path.join(folder, clip.video));
+      const drawn = path.join(folder, 'new.webp');
+      if (draw(path.join(folder, clip.video), drawn)) {
+        clip.picture = `${hashOf(drawn).slice(0, 16)}.webp`;
+        renameSync(drawn, path.join(folder, clip.picture));
+      }
     }
     const id = addClip(db, clip);
     log(`added as number ${id}`);

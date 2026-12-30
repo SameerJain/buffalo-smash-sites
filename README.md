@@ -78,7 +78,7 @@ node series/refresh.mjs --deploy-only
 
 **Wrapped** is a recap of one year, at the top of each page from December 16 through January 10. UB Smash has a second one for the academic year, from May 16 through May 31. A year needs 8 events and 100 sets to get one.
 
-**Clips** at the top plays clips without leaving the page. The refresh finds the most viewed ones from each event on Twitch, and `node series/clips.mjs` adds videos and links by hand. They're all in `series/data/clips.db`. Twitch under Follow glows while a channel is live.
+**Clips** at the top plays clips without leaving the page, next to a list of them all that sorts by views, date or where they're from. Press the count twice to type a clip's number. The refresh finds the most viewed ones from each event on Twitch, and `node series/clips.mjs` adds videos and links by hand. They're all in `series/data/clips.db`. Twitch under Follow glows while a channel is live.
 
 ## Tests
 

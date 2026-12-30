@@ -21,7 +21,7 @@ export function eventClips(clips, nights) {
     .filter(({ game, at }) => SMASH.has(game) && (days.has(dstr(at)) || days.has(dstr(at - DAY))))
     .sort((a, b) => b.views - a.views)
     .filter(({ at }, i, all) => !all.slice(0, i).some((better) => Math.abs(better.at - at) < SAME_MOMENT))
-    .map(({ title, url, views }) => ({ title, url, views }));
+    .map(({ title, url, views, at }) => ({ title, url, views, made: dstr(at) }));
 }
 
 async function findClips(channels, nights, { id, secret, ask = fetch }) {

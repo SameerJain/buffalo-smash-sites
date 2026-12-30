@@ -1,9 +1,12 @@
-// the Clips window: one clip at a time, with buttons and arrow keys to go between them. nothing loads from Twitch or X
+// the Clips window: one clip at a time next to a list of them all, with buttons and arrow keys to go between them. nothing loads from Twitch or X
 // until someone goes for the Clips button, and closing the window stops the clip
 export function playClips(document, window, clips) {
   const byId = (id) => document.getElementById(id);
   const box = byId('clips');
   const player = byId('clip-player');
+  const list = byId('clip-list');
+  // every number here is a place in order, which has the clips the way they're sorted now
+  let order = clips;
   let current = 0;
   // the player loaded ahead of time, as { number, frame }
   let ready = null;
@@ -23,7 +26,8 @@ export function playClips(document, window, clips) {
     if (video) return videoFor({ title, video });
     const frame = document.createElement('iframe');
     frame.setAttribute('title', title || `Clip on ${site}`);
-    frame.setAttribute('allow', 'autoplay; fullscreen');
+    // x sends its player on to another address, and without the stars neither of these goes with it
+    frame.setAttribute('allow', 'autoplay *; fullscreen *');
     frame.setAttribute('scrolling', 'no'); // x's player is a pixel taller than its frame
     frame.setAttribute('src', src);
     return frame;
@@ -31,21 +35,94 @@ export function playClips(document, window, clips) {
 
   function loadAhead(number) {
     if (ready?.number === number) return;
-    const clip = clips[number];
+    const clip = order[number];
     const frame = frameFor({ ...clip, src: clip.src?.replace('autoplay=true', 'autoplay=false') });
     frame.setAttribute('class', 'ahead');
     ready = { number, frame };
     player.append(frame);
   }
 
+  // the list. a clip with no title goes by its day
+  const dayOf = ({ made }) =>
+    made ? new Date(made).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : '';
+  function make(tag, text, className = '') {
+    const element = document.createElement(tag);
+    element.textContent = text;
+    if (className) element.setAttribute('class', className);
+    return element;
+  }
+  const rows = new Map(
+    clips.map((clip) => {
+      const row = make('li', ''),
+        button = make('button', ''),
+        words = make('span', '');
+      const picture = document.createElement(clip.picture ? 'img' : 'i');
+      if (clip.picture)
+        for (const [name, value] of [
+          ['loading', 'lazy'],
+          ['alt', ''],
+          ['width', '96'],
+          ['height', '54'],
+          ['src', clip.picture],
+        ])
+          picture.setAttribute(name, value);
+      const views = clip.views ? `${clip.views} ${clip.views === 1 ? 'view' : 'views'}` : '';
+      words.append(
+        make('b', clip.title || dayOf(clip) || 'Clip'),
+        make('small', [clip.title && dayOf(clip), views, clip.source].filter(Boolean).join(' · ')),
+      );
+      button.append(picture, words);
+      button.onclick = () => play(order.indexOf(clip));
+      row.append(button);
+      return [clip, row];
+    }),
+  );
+
+  function markCurrent() {
+    for (const [clip, row] of rows) row.children[0].setAttribute('aria-current', String(clip === order[current]));
+    rows.get(order[current]).scrollIntoView?.({ block: 'nearest' });
+  }
+
+  const newest = (a, b) => b.made.localeCompare(a.made);
+  const SORTS = {
+    views: () => 0, // they come that way, with the ones we put first and last in their places
+    made: newest,
+    source: (a, b) => a.source.localeCompare(b.source) || newest(a, b),
+  };
+  function sortBy(name) {
+    const playing = order[current];
+    order = clips.toSorted(SORTS[name]);
+    current = order.indexOf(playing);
+    list.replaceChildren(
+      ...order.flatMap((clip, i) => {
+        const starts = name === 'source' && clip.source !== order[i - 1]?.source;
+        return starts ? [make('li', clip.source, 'clip-source'), rows.get(clip)] : [rows.get(clip)];
+      }),
+    );
+  }
+  sortBy('views');
+  byId('clip-sort').addEventListener('change', (event) => {
+    const playing = order[current];
+    sortBy(event.target.value);
+    byId('clip-count').textContent = `${order.indexOf(playing) + 1} of ${clips.length}`;
+    markCurrent();
+    // what was loading ahead isn't next anymore
+    for (const frame of [...player.children]) if (frame === ready?.frame) frame.remove();
+    ready = null;
+    const next = (current + 1) % clips.length;
+    if (!startsNew(order[next])) loadAhead(next);
+  });
+  byId('clip-sort').addEventListener('keydown', (event) => event.stopPropagation()); // its arrows change the sort
+
   // Twitch only fetches a clip once it plays, so there's nothing of it to load ahead
   const startsNew = (clip) => Boolean(clip.src?.includes('autoplay'));
 
   function play(number) {
     current = (number + clips.length) % clips.length;
-    const clip = clips[current];
+    const clip = order[current];
     byId('clip-title').textContent = clip.title;
     byId('clip-count').textContent = `${current + 1} of ${clips.length}`;
+    markCurrent();
     byId('clip-link').textContent = clip.url ? `Watch on ${clip.site}` : '';
     byId('clip-link').setAttribute('href', clip.url ?? '');
     byId('clip-link').hidden = !clip.url;
@@ -60,7 +137,7 @@ export function playClips(document, window, clips) {
     // a browser can turn down sound it wasn't asked for, and the controls are there for that
     if (clip.video) frame.play().catch(() => {});
     const next = (current + 1) % clips.length;
-    if (!startsNew(clips[next])) loadAhead(next);
+    if (!startsNew(order[next])) loadAhead(next);
   }
 
   const open = byId('clips-open');
@@ -77,9 +154,58 @@ export function playClips(document, window, clips) {
     byId('clip-next').focus();
   };
   byId('clips-close').onclick = () => box.close();
+
+  // the whole window goes full screen, so the arrows stay and the next clip doesn't drop out of it. where the browser won't
+  // do that, like on an iPhone, the window still fills the page
+  const body = byId('clips-body');
+  const full = byId('clips-full');
+  function setFull(on) {
+    box.classList.toggle('full', on);
+    full.setAttribute('aria-pressed', String(on));
+    if (on) body.requestFullscreen?.()?.catch(() => {});
+    else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  }
+  full.onclick = () => setFull(!box.classList.contains('full'));
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && box.classList.contains('full')) setFull(false);
+  });
+
+  // two presses on the count, or one from the keyboard, turn it into a box for a clip's number
+  const count = byId('clip-count');
+  const number = byId('clip-number');
+  let pressedAt = -Infinity;
+  function showNumber(on) {
+    count.hidden = on;
+    number.hidden = !on;
+    if (on) number.focus();
+    else count.focus();
+  }
+  count.onclick = (event) => {
+    const twice = event.timeStamp - pressedAt < 500;
+    pressedAt = event.timeStamp;
+    if (event.detail && !twice) return;
+    number.value = '';
+    number.setAttribute('placeholder', String(current + 1));
+    showNumber(true);
+  };
+  number.addEventListener('input', () => {
+    number.value = number.value.replace(/\D/g, '');
+  });
+  number.addEventListener('blur', () => {
+    if (!number.hidden) showNumber(false);
+  });
+  number.addEventListener('keydown', (event) => {
+    event.stopPropagation(); // the arrows move in the box, not between clips
+    if (event.key !== 'Enter' && event.key !== 'Escape') return;
+    event.preventDefault(); // Escape would close the window
+    const typed = Number(number.value);
+    showNumber(false);
+    if (event.key === 'Enter' && typed) play(Math.min(typed, clips.length) - 1);
+  });
   // the button, Escape and a press on the gray all end up here
   box.addEventListener('close', () => {
     document.documentElement.classList.toggle('popup-open', false);
+    setFull(false);
     player.replaceChildren();
     ready = null;
   });

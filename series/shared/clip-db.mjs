@@ -9,6 +9,7 @@ export const PLACES = ['first', 'normal', 'last', 'hidden'];
 
 // url is the clip on Twitch or X, and video is our own copy, in series/data/clips. a clip has one or both.
 // original is the hash of the file our copy was made from, so the same recording can't go in twice.
+// made is the day it's from, source is where we got it, and picture is the small one in the list, next to the videos.
 // found_by is refresh for one the refresh picked, which it can take back out, and hand for the rest
 const SCHEMA = `CREATE TABLE IF NOT EXISTS clips (
   id INTEGER PRIMARY KEY,
@@ -21,6 +22,9 @@ const SCHEMA = `CREATE TABLE IF NOT EXISTS clips (
   place TEXT NOT NULL DEFAULT 'normal' CHECK (place IN ('${PLACES.join("', '")}')),
   found_by TEXT NOT NULL DEFAULT 'hand' CHECK (found_by IN ('hand', 'refresh')),
   note TEXT NOT NULL DEFAULT '',
+  made TEXT NOT NULL DEFAULT '',
+  source TEXT NOT NULL DEFAULT '',
+  picture TEXT NOT NULL DEFAULT '',
   CHECK (url IS NOT NULL OR video IS NOT NULL),
   UNIQUE (series, url),
   UNIQUE (series, original)
@@ -39,12 +43,12 @@ export function withClips(use, file = CLIPS_DB) {
 
 export const clipsOf = (db, series) => db.prepare('SELECT * FROM clips WHERE series = ? ORDER BY id').all(series).map((row) => ({ ...row }));
 
-export function addClip(db, { series, title = '', url = null, video = null, original = null, views = 0, place = 'normal', foundBy = 'hand', note = '' }) {
+export function addClip(db, { series, title = '', url = null, video = null, original = null, views = 0, place = 'normal', foundBy = 'hand', note = '', made = '', source = '', picture = '' }) {
   const twin = db.prepare('SELECT id FROM clips WHERE series = ? AND (url = ? OR original = ?)').get(series, url, original);
   if (twin) throw new Error(`that clip is already there, as number ${twin.id}`);
   const { lastInsertRowid } = db.prepare(
-    'INSERT INTO clips (series, title, url, video, original, views, place, found_by, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-  ).run(series, title, url, video, original, views, place, foundBy, note);
+    'INSERT INTO clips (series, title, url, video, original, views, place, found_by, note, made, source, picture) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+  ).run(series, title, url, video, original, views, place, foundBy, note, made, source, picture);
   return Number(lastInsertRowid);
 }
 
@@ -60,10 +64,10 @@ export function saveFound(db, series, found) {
     const before = clipsOf(db, series);
     const urls = new Set(found.map(({ url }) => url));
     for (const { id, url, found_by: by } of before) if (by === 'refresh' && !urls.has(url)) db.prepare('DELETE FROM clips WHERE id = ?').run(id);
-    for (const { title, url, views } of found) {
+    for (const { title, url, views, made } of found) {
       const old = before.find((clip) => clip.url === url);
       if (old) db.prepare('UPDATE clips SET views = ? WHERE id = ?').run(views, old.id);
-      else addClip(db, { series, title, url, views, foundBy: 'refresh' });
+      else addClip(db, { series, title, url, views, made, source: 'Twitch', foundBy: 'refresh' });
     }
     db.exec('COMMIT');
   } catch (err) {

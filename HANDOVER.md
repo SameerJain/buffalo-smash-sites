@@ -38,12 +38,12 @@ Text goes between quotes. If it has an apostrophe in it, use double quotes aroun
 The clips for both sites are in one database, `series/data/clips.db`. Videos we host are in `series/data/clips/`. `node series/clips.mjs` changes them:
 
 - `node series/clips.mjs list` shows every clip with its number.
-- `node series/clips.mjs add ub-smash-royale "C:\path\to\clip.mov" --title "Big hit"` adds a video. It needs [ffmpeg](https://ffmpeg.org), which makes a small copy that starts quickly. Put a Twitch or X link there instead of a file to add one of those. The title is optional, and `--url` gives a video a Watch on Twitch link.
-- `node series/clips.mjs hidden 12` takes clip 12 off the site. `first` moves it to the front, `last` to the end, and `normal` puts it back.
+- `node series/clips.mjs add ub-smash-royale "C:\path\to\clip.mov" --title "Big hit"` adds a video. It needs [ffmpeg](https://ffmpeg.org), which makes a small copy that starts quickly. Put a Twitch or X link there instead of a file to add one of those. The title is optional, `--made 2026-01-31` is the day it's from, `--source` is where you got it, both for the list, and `--url` gives a video a Watch on Twitch link. A link you add has no small picture in the list.
+- `node series/clips.mjs hidden 12` takes clip 12 off the site. `first` moves it to the front, which is the clip the window opens on, `last` to the end, and `normal` puts it back.
 
 It won't add the same link or the same file twice. It can't tell when a new recording shows a clip that's already there, so look first. Then build and push, like any other change.
 
-Clips from Twitch also pick themselves: every refresh looks at the Twitch channels in `social`, keeps the Smash clips made on an event's day or the day after, and shows the 32 most viewed. Our own videos go in between those. Nobody checks new clips before they show up, so look through them now and then.
+Clips from Twitch also pick themselves: every refresh looks at the Twitch channels in `social`, keeps the Smash clips made on an event's day or the day after, and shows the 32 most viewed. Nobody checks new clips before they show up, so look through them now and then.
 
 Vercel limits how much a free site can upload in one deploy, about 100 MB. Each site is around 70 MB, so there's room for about 25 more short videos on each. Links to Twitch and X take no room.
 
