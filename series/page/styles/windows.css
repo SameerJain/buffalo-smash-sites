@@ -1,0 +1,101 @@
+/* the windows the buttons at the top open: the guide, photos, VODs, rankings, Melee, gear and contact */
+.window {
+  box-sizing: border-box;
+  width: min(100vw - 24px, 760px);
+  max-height: calc(100dvh - 48px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 20px 20px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--fg);
+}
+
+.window::backdrop {
+  background: rgb(40 42 46 / 75%);
+}
+
+/* the way out stays in sight in a long one */
+.windowtop {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  background: var(--card);
+}
+
+.windowtop h2 {
+  margin: 0;
+}
+
+.windowtop button {
+  flex: none;
+  min-width: 40px;
+  min-height: 40px;
+}
+
+.window p,
+.window li {
+  max-width: 68ch;
+}
+
+.window ul,
+.window ol {
+  margin: 6px 0 12px;
+  padding-left: 20px;
+}
+
+.window li {
+  margin: 4px 0;
+}
+
+.window small {
+  display: block;
+  color: var(--muted);
+}
+
+.window .stages,
+.window .ranks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.window .ranks {
+  gap: 20px;
+  margin-top: 16px;
+}
+
+.stages svg {
+  display: block;
+  width: 100%;
+  margin-bottom: 4px;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.stages b {
+  display: block;
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  align-items: start;
+  gap: 20px;
+}
+
+.photos figure {
+  margin: 0;
+}
+
+.photos img {
+  display: block;
+  width: 100%;
+  margin-bottom: 6px;
+}

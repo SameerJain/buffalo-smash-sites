@@ -1,4 +1,6 @@
 // what the UB Smash site says: its title, links, notes and pages. HANDOVER.md says how to change each
+import windows from './ub-smash-windows.mjs';
+
 const BOTH_ERAS = 'from before and after the club became the Smash Royale Series';
 const ULTIMATE = 'Totals and player lists count every game. Everything else is Ultimate only.';
 const APART = 'Singles and doubles wins stay separate.';
@@ -37,6 +39,7 @@ export default {
       'UB Esports Discord': 'https://discord.com/invite/ub-student-gaming-association-484515928009211904',
     },
   },
+  windows,
   // vercel web analytics, which also has to be enabled on the ub-smash project
   analytics: true,
   academic: true,

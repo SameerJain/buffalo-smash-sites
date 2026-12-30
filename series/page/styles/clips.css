@@ -1,10 +1,15 @@
-/* the Clips button, in the colored band at the top, under the links */
-#clips-open {
+/* Clips and the other buttons, in the colored band at the top, under the links */
+#topbuttons {
   display: flex;
-  align-items: center;
-  justify-self: start;
+  flex-wrap: wrap;
   gap: 6px;
   margin-top: 10px;
+}
+
+#topbuttons button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font: inherit;
   font-size: 14px;
   font-weight: 700;
@@ -16,11 +21,11 @@
   cursor: pointer;
 }
 
-#clips-open:hover {
+#topbuttons button:hover {
   background: rgb(255 255 255 / 85%);
 }
 
-#clips-open svg {
+#topbuttons svg {
   width: 18px;
   height: 18px;
   fill: var(--brand);
