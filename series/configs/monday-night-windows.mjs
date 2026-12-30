@@ -58,9 +58,6 @@ const RANKINGS = {
   title: 'Buffalo rankings',
   parts: [
     {
-      text: [
-        "Buffalo's Ultimate PR (power ranking) for each season since Monday Night SmashBall started in 2023. A panel picks it from results at events around the area, so it isn't worked out from the numbers on this site.",
-      ],
       ranks: [
         {
           season: '2026, season 2', names: ['Phaethon', 'Fresh', 'Kabayeezy', 'MRW', 'Corey', 'PolarChan', 'yeehaw', 'SWISH', 'Playmaker', 'luci'],

@@ -1,8 +1,9 @@
 // what the buttons at the top say on both sites: the gear window, two parts of the beginner's guide, and the Melee links
 // a small picture beside an item, from data/photos/gear-*.webp
-const pic = (file, by, from, url, license) => ({ file: `gear-${file}.webp`, by, from, url, license });
+// the page doesn't show who made these, so one with a license that needs a credit can't go here
+const pic = (file, by, from, url) => ({ file: `gear-${file}.webp`, by, from, url });
 const wiki = (file, by) => pic(file, by, 'SmashWiki', 'https://www.ssbwiki.com/Controller');
-const commons = (file, by, title, license) => pic(file, by, 'Wikimedia Commons', `https://commons.wikimedia.org/wiki/File:${title}.jpg`, license);
+const commons = (file, by, title) => pic(file, by, 'Wikimedia Commons', `https://commons.wikimedia.org/wiki/File:${title}.jpg`);
 const eightBitDo = (file, page) => pic(file, '8BitDo', '8bitdo.com', `https://www.8bitdo.com/${page}`);
 const POWERA = 'https://www.powera.com/c/nintendo/nintendo-switch/controllers/nintendo-switch-gamecube-style-controllers/';
 
@@ -26,7 +27,7 @@ export const GEAR = {
         { name: 'Xbox and PlayStation controllers', pic: commons('playstation', 'Evan-Amos', 'DualShock_4'), note: 'Need a USB adapter on a Switch.' },
         { name: 'B0XX', pic: wiki('b0xx', 'B0XX'), url: 'https://b0xx.com/', note: 'Buttons in place of sticks. Ask a TO before you use an all-button controller in bracket, since rules on them change.' },
         { name: 'Frame1', pic: wiki('frame1', 'Frame1'), url: 'https://frame1.gg/', note: 'Another all-button controller.' },
-        { name: 'PhobGCC', pic: pic('phobgcc', 'the PhobGCC project', 'GitHub', 'https://github.com/PhobGCC/PhobGCC-doc', { name: 'CC BY-SA 4.0', url: 'https://creativecommons.org/licenses/by-sa/4.0/' }), url: 'https://github.com/PhobGCC', note: 'A custom GameCube controller board with sticks that read by magnet, so they wear out slower. You can build one or buy one from a modder.' },
+        { name: 'PhobGCC', url: 'https://github.com/PhobGCC', note: 'A custom GameCube controller board with sticks that read by magnet, so they wear out slower. You can build one or buy one from a modder.' },
       ],
     },
     {
@@ -37,7 +38,7 @@ export const GEAR = {
         { name: '8BitDo GBros', pic: eightBitDo('8bitdo-gbros', 'gbros'), url: 'https://8bitdo.com/gbros', note: 'Makes one wired GameCube controller wireless. It can be hard to find in stock.' },
         { name: '8BitDo USB Wireless Adapter 2', pic: eightBitDo('8bitdo-usb', 'usb-wireless-adapter-2/'), url: 'https://www.8bitdo.com/usb-wireless-adapter-2/', note: 'Connects Xbox, PlayStation and other Bluetooth controllers to a Switch.' },
         { name: 'USB-C to USB adapter', note: "For a wired controller when the Switch isn't in its dock." },
-        { name: 'LAN adapter', pic: commons('lan-adapter', 'Hayden Schiff', 'TP-Link_UE300_ethernet_USB_adapter_HS1', { name: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' }), note: 'Wired internet for online play. The Switch OLED and Switch 2 docks already have the port.' },
+        { name: 'LAN adapter', note: 'Wired internet for online play. The Switch OLED and Switch 2 docks already have the port.' },
       ],
     },
     {

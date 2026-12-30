@@ -44,9 +44,9 @@ Everything they open is text and links in `series/configs/ub-smash-windows.mjs`.
 - **Beginner's guide:** the day, room and times.
 - **Ruleset:** the rules and stage list on the newest event's start.gg page. Both sites share `series/configs/ruleset.mjs`, so give one its own copy if they ever differ.
 - **Contact:** who runs the events. Leave out personal emails and phone numbers.
-- **Past rankings:** add the new top 10 at the front of `ranks`, with where it was posted.
+- **Past rankings:** add the new top 10 at the front of `ranks`, with where it was posted. The page doesn't show that part, it's there so you can check the list.
 - **VODs:** add new videos at the front of their list, by the part of the YouTube address after `v=`.
-- **Photos:** put a small copy (.webp, about 100 KB) in `series/data/photos/`, then copy an entry in `photos` and change it. Every photo needs who made it and a link to where it's from. Ask people before you put up a photo of them. The small pictures in Controllers and Ruleset work the same way: a `gear-` or `stage-` file, and a `pic` on the item. The credits at the bottom of Controllers fill in by themselves, and stages don't show any.
+- **Photos:** put a small copy (.webp, about 100 KB) in `series/data/photos/`, then copy an entry in `photos` and change it. Every photo needs who made it and a link to where it's from. Ask people before you put up a photo of them. The small pictures in Controllers and Ruleset work the same way: a `gear-` or `stage-` file, and a `pic` on the item. The page doesn't show who made the small ones, so only use a picture whose license doesn't need a credit.
 
 ## Clips
 
