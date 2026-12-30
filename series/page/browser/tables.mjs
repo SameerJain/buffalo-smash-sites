@@ -30,11 +30,17 @@ export function wireTables(document) {
 
   for (const box of document.querySelectorAll('input.tablefilter')) {
     const table = document.getElementById(box.dataset.table);
-    box.addEventListener('input', () => {
+    const menu = document.querySelector(`select[data-table="${box.dataset.table}"]`);
+    const filter = () => {
       const query = box.value.trim().toLowerCase();
-      if (!query && table.showRows) table.showRows();
-      else for (const row of dataRows(table)) show(row, row.textContent.toLowerCase().includes(query));
-    });
+      const tag = menu?.value;
+      // the whole tag has to match, since Ultimate is also in Ultimate Doubles
+      const isTagged = (row) => !tag || [...row.querySelectorAll('.pill')].some((pill) => pill.textContent === tag);
+      if (!query && !tag && table.showRows) table.showRows();
+      else for (const row of dataRows(table)) show(row, row.textContent.toLowerCase().includes(query) && isTagged(row));
+    };
+    box.addEventListener('input', filter);
+    menu?.addEventListener('change', filter);
   }
 
   // hides players with 1 or 2 events, and swaps to the chart without them

@@ -83,6 +83,23 @@ test('a long table starts at 15 rows, and its search box reaches the hidden ones
   assert.notEqual(long.rows[2].style.display, 'none');
 });
 
+test('the tag menu shows rows with that whole tag, along with the search', () => {
+  const rows = [['A 1', 'Ultimate'], ['A 2', 'Ultimate Doubles'], ['Z 3', 'Ultimate'], ['Z 4', '']];
+  const { document, window } = fakePage(`<input class="tablefilter" data-table="t"><select class="tablefilter" data-table="t"></select>${
+    table(['Event'], rows.map(([name, tag]) => row(`${name}<span class="pill u">${tag}</span>`)), ' id="t"')}`);
+  wireTables(document, window);
+  const [search, menu] = document.querySelectorAll('.tablefilter');
+  const pick = (element, value, kind) => {
+    element.value = value;
+    element.dispatch(kind);
+    return document.getElementById('t').rows.slice(1).filter((line) => line.style.display !== 'none').map((line) => line.textContent[2]).join('');
+  };
+  assert.equal(pick(menu, 'Ultimate', 'change'), '13');
+  assert.equal(pick(search, 'z', 'input'), '3');
+  assert.equal(pick(menu, '', 'change'), '34');
+  assert.equal(pick(search, '', 'input'), '1234');
+});
+
 test('the one-time player switch hides their rows and swaps the chart', () => {
   const { document, window } = fakePage(
     '<div id="attended"></div><input id="fewtoggle"><div id="attp-all"></div><div id="attp-regular"></div>',

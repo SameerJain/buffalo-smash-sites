@@ -120,9 +120,12 @@ export function socialLinks(social) {
   return `<p class="series-switch">${esc(social.label)}: ${links.join(' · ')}</p>`;
 }
 
-// a live search box above a big table. the table needs the matching id
-export function filterInput(id, tableId, placeholder) {
+// a live search box above a big table, and a menu of the tags on its rows, as [tag, rows] pairs of html. the table needs the
+// matching id
+export function filterInput(id, tableId, placeholder, tags = []) {
   const label = esc(placeholder);
+  const options = tags.map(([tag, rows]) => `<option value="${tag}">${tag} (${rows})</option>`).join('');
+  const menu = tags.length > 1 ? ` <select class="tablefilter tagfilter" data-table="${tableId}" aria-label="Tag"><option value="">Any tag</option>${options}</select>` : '';
   return `<p class="filterrow"><input class="tablefilter" id="${id}" data-table="${tableId}" type="search" `
-    + `placeholder="${label}" aria-label="${label}"></p>`;
+    + `placeholder="${label}" aria-label="${label}">${menu}</p>`;
 }

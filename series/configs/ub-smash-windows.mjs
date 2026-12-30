@@ -2,7 +2,7 @@
 // a part can have a heading, text, list, links, stages, ranks and photos, and they show in that order. a link can have a pic. a link without a url
 // is just its name and note
 import { ruleset } from './ruleset.mjs';
-import { ETIQUETTE, GEAR, gettingBetter } from './shared-windows.mjs';
+import { ETIQUETTE, GEAR, gettingBetter, MELEE_LINKS } from './shared-windows.mjs';
 
 const EVENT = 'https://www.start.gg/tournament/';
 const video = (id, name) => ({ name, url: `https://www.youtube.com/watch?v=${id}` });
@@ -186,24 +186,7 @@ const MELEE = {
         { name: 'UB Esports Discord', url: DISCORD, note: 'ask in the Smash chat' },
       ],
     },
-    {
-      heading: 'Play online',
-      links: [
-        { name: 'melee.tv', url: 'https://melee.tv/', note: 'how to get online, plus guides, controllers and mods' },
-        { name: 'Slippi', url: 'https://slippi.gg/', note: 'online play with matchmaking and replays, on a computer' },
-      ],
-    },
-    {
-      heading: 'Learn',
-      links: [
-        { name: 'How to Learn Melee', url: 'https://www.youtube.com/playlist?list=PLoU3TQBakHOrE9yYdNlsmG74LEB0Mf3h8', note: 'a playlist for beginners' },
-        { name: 'SSBM Tutorials', url: 'https://www.youtube.com/ssbmtutorials', note: 'step-by-step videos' },
-        { name: 'Melee Library', url: 'https://www.meleelibrary.com/', note: 'a collection of guides' },
-        { name: 'FightCore', url: 'https://www.fightcore.gg/', note: 'frame data' },
-        { name: 'IKneeData', url: 'https://ikneedata.com/', note: 'knockback calculator' },
-        { name: 'Training Mode', url: 'https://github.com/UnclePunch/Training-Mode', note: 'practice drills, as a mod' },
-      ],
-    },
+    ...MELEE_LINKS,
   ],
 };
 

@@ -19,9 +19,9 @@ If a build stops with an error, the live sites stay as they were.
 | To change | Edit |
 |---|---|
 | Clips behind the Clips button | `node series/clips.mjs`, see Clips below |
-| The guide, photos, VODs, rankings, Melee, gear and contact buttons on UB Smash | `series/configs/ub-smash-windows.mjs`, see Buttons at the top below |
-| The guide, VODs and contact buttons on Monday Night SmashBall | `series/configs/monday-night-windows.mjs` |
-| Gear, etiquette and getting better, on both sites | `series/configs/shared-windows.mjs` |
+| The guide, photos, VODs, rankings, Melee, controllers and contact buttons on UB Smash | `series/configs/ub-smash-windows.mjs`, see Buttons at the top below |
+| The guide, VODs, past rankings, Melee and contact buttons on Monday Night SmashBall | `series/configs/monday-night-windows.mjs` |
+| Controllers, etiquette, getting better and the Melee links, on both sites | `series/configs/shared-windows.mjs` |
 | The Ruleset button on both sites | `series/configs/ruleset.mjs` |
 | Page title and the line under it | `formalTitle` and `lede` in `series/configs/<site>.mjs` |
 | Discord, X, Twitch and other links at the top | `social` in `series/configs/<site>.mjs` |
@@ -46,7 +46,7 @@ Everything they open is text and links in `series/configs/ub-smash-windows.mjs`.
 - **Contact:** who runs the events. Leave out personal emails and phone numbers.
 - **Past rankings:** add the new top 10 at the front of `ranks`, with where it was posted.
 - **VODs:** add new videos at the front of their list, by the part of the YouTube address after `v=`.
-- **Photos:** put a small copy (.webp, about 100 KB) in `series/data/photos/`, then copy an entry in `photos` and change it. Every photo needs who made it and a link to where it's from. Ask people before you put up a photo of them. The small pictures in Gear and Ruleset work the same way: a `gear-` or `stage-` file, and a `pic` on the item. The credits at the bottom of the window fill in by themselves.
+- **Photos:** put a small copy (.webp, about 100 KB) in `series/data/photos/`, then copy an entry in `photos` and change it. Every photo needs who made it and a link to where it's from. Ask people before you put up a photo of them. The small pictures in Controllers and Ruleset work the same way: a `gear-` or `stage-` file, and a `pic` on the item. The credits at the bottom of Controllers fill in by themselves, and stages don't show any.
 
 ## Clips
 

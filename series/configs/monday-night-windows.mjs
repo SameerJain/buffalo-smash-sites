@@ -1,7 +1,7 @@
 // what the buttons at the top of Monday Night SmashBall open, in order. HANDOVER.md says how to change them.
 // the times, place and people are from the newest event's start.gg page
 import { ruleset } from './ruleset.mjs';
-import { ETIQUETTE, GEAR, gettingBetter } from './shared-windows.mjs';
+import { ETIQUETTE, GEAR, gettingBetter, MELEE_LINKS } from './shared-windows.mjs';
 
 const EVENT = { name: 'Monday Night SmashBall 193 on start.gg', url: 'https://www.start.gg/tournament/monday-night-smashball-193-heart-of-the-game' };
 const DISCORD = { name: '716 Smash Discord', url: 'https://discord.gg/CSP5mPHGKH' };
@@ -51,6 +51,48 @@ const VODS = {
   parts: [{ links: [ARCHIVE, STREAM, { name: 'winters_HQ on Twitch', url: 'https://www.twitch.tv/winters_hq' }] }],
 };
 
+const season = (name, names) => ({
+  season: name, names, from: 'SmashWiki', url: 'https://www.ssbwiki.com/New_York_Power_Rankings#Super_Smash_Bros._Ultimate_rankings',
+});
+const RANKINGS = {
+  id: 'rankings',
+  button: 'Past rankings',
+  title: 'Upstate New York rankings',
+  parts: [
+    {
+      text: [
+        "The Ultimate PR (power ranking) for all of Upstate New York, for the seasons since Monday Night SmashBall started in 2023. It covers more than this event and isn't worked out from the numbers on this site.",
+      ],
+      ranks: [
+        season('2024, season 2', ['SassyFlygon', 'Fresh', 'Corey', 'Liyrex', 'Saiyan', 'Bing Bong', 'Mosk', 'Explodypan', 'Kusa', 'PolarChan']),
+        season('2024, season 1', ['SassyFlygon', 'MEGA CHAD', 'Salty', 'Liyrex', 'KingP', 'Saiyan', 'Fresh', 'Redsaw', 'Explodypan', 'Kenneth']),
+        season('2023, season 3', ['iModerz', 'SassyFlygon', 'Connor', 'MEGA CHAD', 'Liyrex', 'MRW', 'KingP', 'Explodypan', 'Interstellar', 'PolarChan']),
+        season('2023, season 2', ['iModerz', 'SassyFlygon', 'Kabayeezy', 'MRW', 'Noke', 'Ontos', 'ZG', 'PikaPika!', 'PolarChan', 'Interstellar']),
+        season('2023, season 1', ['Amaryllis', 'Kabayeezy', 'MEGA CHAD', 'Draxsel', 'Liyrex', 'MRW', 'Interstellar', 'Sled', 'Noke', 'Explodypan', 'Jay', 'KingP', 'ZG', 'Shady', 'Spyro']),
+      ],
+    },
+    { text: ["Seasons after 2024 are missing because we couldn't find the full lists. If you have one, send it in the Discord."] },
+  ],
+};
+
+const MELEE = {
+  id: 'melee-links',
+  button: 'Melee',
+  title: 'Melee',
+  parts: [
+    {
+      text: [
+        'Some events have a Melee bracket. As of December 2026, the last one was at #159 on April 6, 2026, so check the event page or ask in the Discord first. Bring a GameCube controller.',
+      ],
+      links: [
+        { name: 'MNSB Melee stats', url: 'melee.html', note: 'every MNSB Melee bracket on this site' },
+        { ...DISCORD, note: 'ask if there will be Melee' },
+      ],
+    },
+    ...MELEE_LINKS,
+  ],
+};
+
 const CONTACT = {
   id: 'contact',
   button: 'Contact',
@@ -67,4 +109,4 @@ const CONTACT = {
   ],
 };
 
-export default [GUIDE, RULES, VODS, GEAR, CONTACT];
+export default [GUIDE, RULES, VODS, RANKINGS, MELEE, GEAR, CONTACT];

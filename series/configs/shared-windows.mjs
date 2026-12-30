@@ -1,4 +1,4 @@
-// what the buttons at the top say on both sites: the gear window, and two parts of the beginner's guide
+// what the buttons at the top say on both sites: the gear window, two parts of the beginner's guide, and the Melee links
 // a small picture beside an item, from data/photos/gear-*.webp
 const pic = (file, by, from, url, license) => ({ file: `gear-${file}.webp`, by, from, url, license });
 const wiki = (file, by) => pic(file, by, 'SmashWiki', 'https://www.ssbwiki.com/Controller');
@@ -8,7 +8,7 @@ const POWERA = 'https://www.powera.com/c/nintendo/nintendo-switch/controllers/ni
 
 export const GEAR = {
   id: 'gear',
-  button: 'Gear',
+  button: 'Controllers',
   title: 'Controllers and adapters',
   parts: [
     {
@@ -76,3 +76,24 @@ export const gettingBetter = (pastEvents) => ({
     pastEvents,
   ],
 });
+
+export const MELEE_LINKS = [
+  {
+    heading: 'Play online',
+    links: [
+      { name: 'melee.tv', url: 'https://melee.tv/', note: 'how to get online, plus guides, controllers and mods' },
+      { name: 'Slippi', url: 'https://slippi.gg/', note: 'online play with matchmaking and replays, on a computer' },
+    ],
+  },
+  {
+    heading: 'Learn',
+    links: [
+      { name: 'How to Learn Melee', url: 'https://www.youtube.com/playlist?list=PLoU3TQBakHOrE9yYdNlsmG74LEB0Mf3h8', note: 'a playlist for beginners' },
+      { name: 'SSBM Tutorials', url: 'https://www.youtube.com/ssbmtutorials', note: 'step-by-step videos' },
+      { name: 'Melee Library', url: 'https://www.meleelibrary.com/', note: 'a collection of guides' },
+      { name: 'FightCore', url: 'https://www.fightcore.gg/', note: 'frame data' },
+      { name: 'IKneeData', url: 'https://ikneedata.com/', note: 'knockback calculator' },
+      { name: 'Training Mode', url: 'https://github.com/UnclePunch/Training-Mode', note: 'practice drills, as a mod' },
+    ],
+  },
+];

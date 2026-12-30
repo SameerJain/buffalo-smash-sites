@@ -39,7 +39,7 @@ function marksOf({ view, place, everyEvent, folder, asideFrom, offweekIds, doubl
     ultimate.has(t.id) && pill('u', 'Ultimate'),
     ...otherGames(t).map(([id, name]) => pill(`g${id}`, name)),
     everyEvent && place === 'both' && isOnline(t) && pill('r', 'online'),
-  ].filter(Boolean).map((mark) => ` ${mark}`).join('');
+  ].filter(Boolean);
 }
 
 export function allEventsCard(page) {
@@ -51,7 +51,8 @@ export function allEventsCard(page) {
   // melee entrants per tournament, when more than one entered. a series with a melee page of its own keeps them there
   const hasMelee = !otherGame && (meleeRecords || !cfg.meleePage);
   const meleePeople = peopleByNight(meleeLists);
-  const marks = marksOf(page);
+  const marksFor = marksOf(page);
+  const tagged = new Map();
 
   const winnerCell = (t, column) => {
     const night = winnerOfNight.get(t.id);
@@ -61,7 +62,12 @@ export function allEventsCard(page) {
   };
   const rows = tournaments.map((t) => {
     const melee = meleePeople.get(t.id)?.size ?? 0;
-    return `<tr><td>${dateHtml(t.startAt)}</td><td>${startggLink(t.slug, t.name)}${marks(t)}</td>`
+    const marks = marksFor(t);
+    for (const mark of marks) {
+      const tag = mark.replace(/<[^>]+>/g, '');
+      tagged.set(tag, (tagged.get(tag) ?? 0) + 1);
+    }
+    return `<tr><td>${dateHtml(t.startAt)}</td><td>${startggLink(t.slug, t.name)}${marks.map((mark) => ` ${mark}`).join('')}</td>`
       + `<td>${opensAttendees(t, t.numAttendees)}</td><td>${entrantsOf.get(t.id) ?? ''}</td>`
       + `${hasMelee ? `<td>${melee > 1 ? melee : ''}</td>` : ''}${columns.map((column) => winnerCell(t, column)).join('')}</tr>`;
   });
@@ -75,7 +81,7 @@ export function allEventsCard(page) {
   return {
     id: 'all', label: `All ${shown.nights}`,
     html: card('all', `All ${count(shown.nights, 'event')}`,
-      `<p><small>${esc(view?.listNote ?? cfg.allNote)}${shared}</small></p>${filterInput('all-q', 'all-tbl', 'Search tournaments…')}`
+      `<p><small>${esc(view?.listNote ?? cfg.allNote)}${shared}</small></p>${filterInput('all-q', 'all-tbl', 'Search tournaments…', [...tagged].sort((a, b) => b[1] - a[1]))}`
       + scrollTable(headers, rows.join('\n'), { full: true, class: 'wrap2', id: 'all-tbl' })),
   };
 }

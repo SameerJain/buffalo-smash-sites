@@ -22,9 +22,10 @@ test('a window prints each kind of part, with nothing in it able to be html', ()
   const html = windowBoxes([{ id: 'w', button: 'W', title: 'T', parts }]);
   assert.doesNotMatch(html, /<i>|<s>|A <b>/);
   assert.match(html, /<li><a href="https:\/\/a\.test\/\?a&amp;&quot;b">L<\/a><small>why<\/small><\/li><li><a href="m\.html">M<\/a><\/li><li class="pictured"><img src="photos\/n\.webp" alt="" loading="lazy"><b>N<\/b><\/li>/);
-  assert.match(html, /<li>N, Flat: Someone &amp; co, from <a href="https:\/\/x\.com\/a">X<\/a>/);
+  assert.match(html, /<li>N: Someone &amp; co, from <a href="https:\/\/x\.com\/a">X<\/a>/);
   assert.match(html, /From a post<.*From <a href="https:\/\/x\.com\/b">X<\/a>/);
   assert.match(html, /By Someone &amp; co, from <a href="https:\/\/x\.com\/a">X<\/a><\/small>.*, <a href="https:\/\/cc\.test\/">CC BY<\/a>/);
+  assert.doesNotMatch(windowBoxes([{ id: 'w', title: 'T', parts: [parts[1]] }]), /credits/);
   assert.deepEqual([windowBoxes(), windowButtons()], ['', '']);
 });
 

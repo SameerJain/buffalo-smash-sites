@@ -33,9 +33,10 @@ const partHtml = (part) => Object.entries(PARTS).map(([kind, html]) => (part[kin
 
 const pictured = (parts) => parts.flatMap(({ links = [], stages = [] }) => [...links, ...stages]).filter(({ pic }) => pic);
 
-// who made the small pictures, once per place they're from, since a credit under each would bury the list
+// who made the small pictures, once per place they're from, since a credit under each would bury the list.
+// stages don't get one (the owner)
 function creditsHtml(parts) {
-  const groups = Object.values(Object.groupBy(pictured(parts), ({ pic }) => `${pic.by} ${pic.url}`));
+  const groups = Object.values(Object.groupBy(pictured(parts.map(({ links }) => ({ links }))), ({ pic }) => `${pic.by} ${pic.url}`));
   const credits = groups.map((group) => {
     const { by, from, url, license } = group[0].pic;
     return `${group.map(({ name }) => esc(name)).join(', ')}: ${esc(by)}, from ${link({ name: from, url })}${license ? `, ${link(license)}` : ''}`;

@@ -145,6 +145,11 @@
   box-sizing: border-box;
 }
 
+.tagfilter {
+  width: auto;
+  max-width: 100%;
+}
+
 /* charts fill their card and shrink to it, so a phone never scrolls sideways to see one */
 .scroll {
   min-width: 0;
