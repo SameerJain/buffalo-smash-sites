@@ -139,6 +139,9 @@ svg [fill='#9467bd'] {
 }
 
 .bar-h {
+  padding: 0;
+  border: 0;
+  background: none;
   position: absolute;
   left: 0;
   top: 50%;

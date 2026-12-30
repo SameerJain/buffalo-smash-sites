@@ -100,6 +100,10 @@
     gap: 6px 12px;
   }
 
+  #att-tally {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   /* a last tile on its own takes the whole row instead of leaving two empty spaces beside it */
   .viewtiles > :last-child:nth-child(3n + 1) {
     grid-column: 1/-1;

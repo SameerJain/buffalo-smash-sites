@@ -35,6 +35,6 @@ test('the growth line ends on everyone who ever came', () => {
     { startAt: 100, total: 2, newPlayers: 2, date: 'a', name: 'One' },
     { startAt: 200, total: 5, newPlayers: 3, date: 'b', name: 'Two' },
   ]);
-  assert.match(svg, /distinct players ever \(5\)/);
+  assert.match(svg, /unique lifetime players \(~5\)/);
   assert.equal(drawn(svg).querySelectorAll('.dot').at(-1).dataset.y, '5');
 });

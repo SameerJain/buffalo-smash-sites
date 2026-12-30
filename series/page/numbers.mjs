@@ -79,9 +79,9 @@ function championsOf(tournaments, winnersAt) {
 }
 
 // each year's events, average crowd and champions. two tournaments on one date count once, and so does someone at both
-function yearRows({ crowds, tournaments, winnersAt }, period) {
+function yearRows({ crowds, chartedTournaments, winnersAt }, period) {
   return byPeriod(crowds, (t) => period.of(t.startAt)).map(([year, nights]) => {
-    const played = tournaments.filter((t) => period.of(t.startAt) === year);
+    const played = chartedTournaments.filter((t) => period.of(t.startAt) === year);
     const champions = championsOf(played, winnersAt);
     const best = topOf(champions, (champion) => champion.won.length);
     const names = tiedNames(best.toSorted((a, b) => a.id - b.id).map((champion) => champion.tag));
@@ -214,12 +214,12 @@ function sideNumbers({ cfg, standings, winsOf }) {
 
 // each numbered series the students have run, all ult first and then all melee, so the two games read as two blocks. a
 // series with one long run shows it only on the view that has the numbers card
-function runNumbers({ cfg, view, dir, tournaments, offweeksOnly, place }) {
+function runNumbers({ cfg, view, dir, chartedTournaments, meleeRecords, offweeksOnly, place }) {
   if (!cfg.numberedSeries || !(cfg.academic || view?.totals)) return { runs: [], meleeSeriesNights: [] };
   // melee's own series stay on an off-week page's chart as part of the history, and nowhere else on it
-  const withMelee = offweeksOnly && place !== 'online';
+  const withMelee = meleeRecords && offweeksOnly && place !== 'online';
   const meleeSeriesNights = withMelee ? readRows(path.join(dir, 'melee/tournaments-events.json')) : [];
-  const runs = numberedRuns([...tournaments, ...meleeSeriesNights], cfg.numberedSeries)
+  const runs = numberedRuns([...chartedTournaments, ...meleeSeriesNights], cfg.numberedSeries)
     .sort((a, b) => isMeleeRun(a.name) - isMeleeRun(b.name) || a.from - b.from);
   return { runs, meleeSeriesNights };
 }

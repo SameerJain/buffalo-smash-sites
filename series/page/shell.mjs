@@ -74,7 +74,7 @@ export function pageHtml(page) {
 <header class="pagehead"><h1>${esc([cfg.formalTitle, ...narrowedTo(page)].join(' - '))}</h1>${lede}${seriesSwitcher(slug, registry)}${socialLinks(cfg.social)}${clipsButton(page.clips)}</header>
 ${clipsBox(page.clips)}
 ${thisYearCard(page, YEAR)}${thisYearCard(page, SCHOOL_YEAR)}${next}${numbers?.html ?? ''}${viewBox(page)}
-<div id="toolbar"><button id="navtoggle" aria-label="toggle menu">Menu</button> ${DARK_BUTTON}</div>
+<div id="toolbar"><button id="navtoggle" >Hide menu</button> ${DARK_BUTTON}</div>
 ${menu(menuSections, optionsOf(page).map((option) => option.chosen).join(' · '))}
 ${sections.map((section) => placed(section,
     `<div class="sectionhead">${esc(section.name)}</div>\n${section.cards.map(({ html }) => html).join('\n')}`)).join('\n')}

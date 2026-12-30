@@ -19,13 +19,15 @@ export const isMeleeSingles = (row) => row.game === 'Melee' && MELEE_SINGLES_RE.
 export const isOnline = (t) => Boolean(t.isOnline);
 
 // a view is one of cfg.views, or the only one a series without views has. everyEvent brings in the nights from before a
-// rebrand and has every card count off weeks, everyGame counts melee too and, with both kinds of week, the melee-only and
-// one-off nights, place keeps only its online or offline nights, and folder reads a separate
+// rebrand and has every card count off weeks, everyGame counts melee too in the totals and who came and, with both kinds of
+// week, the melee-only and one-off nights. meleeRecords puts melee in the winners, records and charts as well, marked. it's off
+// on the owner's word on 2026-12-29, since mixing the games was confusing. place keeps only its online or offline nights,
+// and folder reads a separate
 // set of nights instead of the series' own. dataFolder is where a view's data goes, and the one without one is the series'
 // own page
 const DEFAULTS = {
   root: ROOT, game: 'Ultimate', htmlFile: 'index.html', dataFolder: null, countOffweeks: true, offweeksOnly: false,
-  everyEvent: false, everyGame: false, place: 'both', folder: null, slim: false, nasbOnly: false,
+  everyEvent: false, everyGame: false, meleeRecords: false, place: 'both', folder: null, slim: false, nasbOnly: false,
 };
 
 function settingsOf(slug, given) {
@@ -39,6 +41,7 @@ function settingsOf(slug, given) {
     out: path.join(options.root, series.outDir),
     view: cfg.views?.find((each) => each.file === options.htmlFile),
     otherGame: options.game !== 'Ultimate',
+    meleeRecords: options.everyGame && options.meleeRecords,
   };
 }
 
@@ -93,7 +96,7 @@ function loadNights(settings, read, readOwn) {
   };
 }
 
-function loadBrackets({ game, folder, otherGame, everyGame, countOffweeks }, read, readOwn, everyOffweekId) {
+function loadBrackets({ game, folder, otherGame, meleeRecords, countOffweeks }, read, readOwn, everyOffweekId) {
   // a view with off weeks counts them in every card, winners and characters included, each one's winner by its main bracket.
   // nothing on a page may stand still when its options change, so no card keeps to on weeks
   const offweekMains = countOffweeks ? read('offweek-standings.json') : [];
@@ -107,7 +110,7 @@ function loadBrackets({ game, folder, otherGame, everyGame, countOffweeks }, rea
     // a separate set of nights calls its main bracket all sorts of things, so it's whatever isn't redemption
     if (folder) return !REDEMPTION_RE.test(row.eventName);
     if (otherGame) return isMeleeSingles(row);
-    return MAIN_BRACKET_RE.test(row.eventName) || offweekMainIds.has(row.eventId) || (everyGame && isMeleeSingles(row));
+    return MAIN_BRACKET_RE.test(row.eventName) || offweekMainIds.has(row.eventId) || (meleeRecords && isMeleeSingles(row));
   };
   const mainStandings = standings.filter((row) => isMain(row) && !isDoubles(row));
   return { offweekMains, offweekMainIds, standings, mainStandings };
@@ -133,8 +136,8 @@ function loadEntrantLists({ game, folder, otherGame, everyGame, countOffweeks },
 }
 
 // each singles bracket's sets and the character games reported in it. charRows are the page's own game, since characters
-// don't mix, and playedRows are every game its records go by. setRows are every game's, for the page's totals
-function loadSets({ game, folder, otherGame, everyGame, countOffweeks }, read, readOwn) {
+// don't mix, and playedRows are the ones its records go by. setRows are every game's, for the page's totals
+function loadSets({ game, folder, otherGame, meleeRecords, countOffweeks }, read, readOwn) {
   const saved = [
     ...read('chars-by-event.jsonl'),
     ...(countOffweeks ? read('offweek-chars-by-event.jsonl').filter((row) => row.sets.length) : []),
@@ -142,7 +145,7 @@ function loadSets({ game, folder, otherGame, everyGame, countOffweeks }, read, r
   ];
   const singles = saved.filter((row) => !isDoubles(row)).sort((a, b) => byStart(a, b) || a.eventId - b.eventId);
   const charRows = singles.filter((row) => row.game === game);
-  return { charRows, playedRows: everyGame ? singles : charRows, setRows: otherGame ? charRows : saved };
+  return { charRows, playedRows: meleeRecords ? singles : charRows, setRows: otherGame ? charRows : saved };
 }
 
 // the tournaments each account was at, and the brackets it won, before accounts fold into people. a merged person's popup
@@ -240,7 +243,7 @@ export function loadPage(slug, given) {
   mergePeople(doubles);
 
   // an off week's list is one for the whole night, so it says nothing about any one bracket
-  const bracketLists = [...mainLists, ...(settings.everyGame ? meleeLists : [])].filter((row) => row.eventId != null && !isDoubles(row));
+  const bracketLists = [...mainLists, ...(settings.meleeRecords ? meleeLists : [])].filter((row) => row.eventId != null && !isDoubles(row));
   const listed = new Set(bracketLists.map((row) => row.eventId));
   bracketLists.push(...sets.playedRows.filter((row) => !listed.has(row.eventId)).flatMap(listFromSets));
   // a date someone only got DQed on isn't one of their events here either, or a top-8 rate could count more than Most events
@@ -250,15 +253,18 @@ export function loadPage(slug, given) {
     entrants: row.entrants.filter(({ players }) => players.some((player) => cameOn(player, startOf.get(row.tournamentId)))),
   }));
 
+  // a melee-only night adds to the totals, and its handful of people would drag down every average and chart
+  const chartedTournaments = settings.meleeRecords ? tournaments : tournaments.filter((t) => nights.asideFrom.get(t.id) !== 'melee');
+
   return {
     ...settings, ...nights, ...brackets, ...lists, ...sets, people, namesOf, accounts, playerSums, startOf,
-    tournaments, bracketLists, playedLists, doubles,
+    tournaments, chartedTournaments, bracketLists, playedLists, doubles,
     // attendance keeps both games, since someone there for melee doubles was still there. what a page shows is its own game
     shownDoubles: doubles.filter((row) => row.game === game),
     // who came each night, melee included, for attendance, return visits, newcomers and retention. a person counts once a
     // night, however many brackets or tournaments they entered that evening
     attendanceRows: doublesAttendance(doubles, dated(everyList), { folded: people.folded, leaveOut: people.dqNights }),
-    crowds: attendanceNights(tournaments, [...everyList, ...doubles], dstr),
+    crowds: attendanceNights(chartedTournaments, [...everyList, ...doubles], dstr),
     entrantsOf: mainEntrants(settings, { ...nights, ...brackets }),
   };
 }

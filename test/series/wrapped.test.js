@@ -63,11 +63,11 @@ test('each year gets its own numbers and winners, newest first', () => {
   assert.match(textOf(bodyOf(page, 2026)), /3 average avg\. entrants, the same as 2025/);
   const values = Object.entries(tilesOf(bodyOf(page, 2025))).map(([label, { value }]) => [label, value]);
   assert.deepEqual(Object.fromEntries(values), {
-    'Most Wins': 'Bo (6 wins)', 'Most events': 'Ana, Bo (9 events)', 'Best newcomer': '&lt;b&gt;Cy&lt;/b&gt; (6 top 8s, best 3rd)',
-    'Most Played H2H': 'Bo vs. Ana (90 sets)', 'Most sets played': 'Bo, Ana (150 sets)', 'Longest win streak': 'Bo (6 wins)',
+    'Most wins': 'Bo (6 wins)', 'Most events': 'Ana, Bo (9 events)', 'Best newcomer': '&lt;b&gt;Cy&lt;/b&gt; (6 top 8s, best 3rd)',
+    'Most played H2H': 'Bo vs. Ana (90 sets)', 'Most sets played': 'Bo, Ana (150 sets)', 'Longest win streak': 'Bo (6 wins)',
     'Biggest event': '6 tied (3 people)',
   });
-  assert.deepEqual(page.popups.get('wr:2025:Most Played H2H').items, [
+  assert.deepEqual(page.popups.get('wr:2025:Most played H2H').items, [
     'Bo 60–30 Ana · 90 sets', 'Bo 60–0 &lt;b&gt;Cy&lt;/b&gt; · 60 sets', 'Ana 60–0 &lt;b&gt;Cy&lt;/b&gt; · 60 sets',
   ]);
   assert.equal(page.popups.get('wr:2025:events').links.length, 9);
@@ -105,7 +105,7 @@ test('a new event changes the recap through december 31 in Buffalo, and one afte
   const start = Date.UTC(2027, 0, 1, 4) / 1000 - 8 * WEEK;
   const after = (played) => {
     const page = seriesOf({ 2026: { orders: weeks(played, [1, 2]), rounds: 20, start } });
-    return [page.wrapped.wrapped.length, textOf(bodyOf(page, 2026)).match(/^\d+ events/)[0], tilesOf(bodyOf(page, 2026))['Most Wins'].value];
+    return [page.wrapped.wrapped.length, textOf(bodyOf(page, 2026)).match(/^\d+ events/)[0], tilesOf(bodyOf(page, 2026))['Most wins'].value];
   };
   assert.deepEqual([8, 9, 10].map(after), [[1, '8 events', 'Ana (8 wins)'], [1, '9 events', 'Ana (9 wins)'], [1, '9 events', 'Ana (9 wins)']]);
 });

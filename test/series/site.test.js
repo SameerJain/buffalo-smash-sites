@@ -73,7 +73,7 @@ test('a small series builds a whole page, its images and its deploy files', (t) 
   assert.match(html, /Night &lt;3&gt;/);
   assert.doesNotMatch(html, /<b>Hostile/);
   // no score on any set, so the label goes by sets instead
-  assert.match(html, /of sets include character data/);
+  assert.match(html, / sets \([\d.]+%\) have both characters reported/);
   assert.match(html, /Other side events[\s\S]*<i>unknown<\/i>/);
   assert.match(html, /id="map"[\s\S]*Biggest city/);
   for (const file of ['images/chars/1-fox-2.png', 'vercel.json', 'data/winners.csv'])

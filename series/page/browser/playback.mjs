@@ -2,7 +2,7 @@
 
 // a count of people is a best guess, so it always reads as one. the builder writes the starting numbers with this too
 export function tallyNumber(key, value) {
-  return `${key === 'uniqueEntrants' || key === 'players' ? '~' : ''}${value.toLocaleString('en-US')}`;
+  return `${key === 'uniqueEntrants' ? '~' : ''}${value.toLocaleString('en-US')}`;
 }
 
 // id is what the controls' ids start with, numbers is what the tally says at each step, and show draws the rest of a step
@@ -80,6 +80,7 @@ export function playRuns(document, window, playback, tallyNumber, steps, snapsho
   document.addEventListener('DOMContentLoaded', () => {
     const marks = [...document.querySelectorAll('#runs-chart [data-i]')];
     const card = document.getElementById('runs');
+    const totals = document.getElementById('runs-totals');
     const charts = [...document.querySelectorAll('#runs-chart svg')].map((svg) => {
       const [, , width, height] = svg.getAttribute('viewBox').split(' ').map(Number);
       return { svg, width, height, dots: svg.querySelectorAll('.nmark') };
@@ -90,6 +91,7 @@ export function playRuns(document, window, playback, tallyNumber, steps, snapsho
 
     const showWinners = (game, winners) => {
       const body = document.getElementById(`runs-winners-${game.toLowerCase()}`);
+      if (!body) return; // the page keeps to its own game
       const top = winners.filter((winner) => winner.game === game).slice(0, 5);
       body.replaceChildren(
         ...top.map((winner) => {
@@ -104,12 +106,14 @@ export function playRuns(document, window, playback, tallyNumber, steps, snapsho
 
     const show = (step) => {
       card.classList.toggle('waiting', false);
+      totals.hidden = false;
       // one series only climbs, so its chart is cut off just over the newest dot and gets taller as it goes
-      if (alone) for (const { svg, width, height, dots } of charts) {
-        const top = Math.max(0, Number(dots[step].getAttribute('cy') ?? dots[step].getAttribute('y')) - 14);
-        svg.setAttribute('viewBox', `0 ${top} ${width} ${height - top}`);
-        svg.setAttribute('height', String(height - top));
-      }
+      if (alone)
+        for (const { svg, width, height, dots } of charts) {
+          const top = Math.max(0, Number(dots[step].getAttribute('cy') ?? dots[step].getAttribute('y')) - 14);
+          svg.setAttribute('viewBox', `0 ${top} ${width} ${height - top}`);
+          svg.setAttribute('height', String(height - top));
+        }
       if (ending) ending.hidden = step < steps.length / 2;
       for (const mark of marks) mark.style.display = Number(mark.dataset.i) <= step ? '' : 'none';
       const [series, number, date, people, isNew, color] = steps[step];
@@ -123,6 +127,7 @@ export function playRuns(document, window, playback, tallyNumber, steps, snapsho
     };
     const showStep = playback(document, window, tallyNumber, { id: 'runs', numbers: snapshots, everyMs: 140, show });
     showStep(steps.length - 1);
+    totals.hidden = true;
     // one series is a story about growing, so there's only Play until someone presses it, and the chart grows with it
     if (alone) {
       card.classList.toggle('waiting', true);

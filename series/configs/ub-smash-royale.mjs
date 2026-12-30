@@ -1,13 +1,11 @@
 // what the UB Smash site says: its title, links, notes and pages. HANDOVER.md says how to change each
 const BOTH_ERAS = 'from before and after the club became the Smash Royale Series';
-const JUST_THESE = 'Every card counts just these.';
-const MARKED = 'Records are Ultimate unless they say (Melee), and characters are Ultimate only.';
+const ULTIMATE = 'Totals and player lists count every game. Everything else is Ultimate only.';
 const APART = 'Singles and doubles wins stay separate.';
 const MAIN_BRACKET = 'winner is from its main bracket, with the format next to it.';
 
-const listOf = (what) => `${what}, with a link to its start.gg page. Click any header to sort.`;
-const offWeeks = (what) => `${what}, with a link to its start.gg page and the winner of its main bracket, with the format next to it. `
-  + 'Click any header to sort.';
+const listOf = (what) => `${what}.`;
+const offWeeks = (what) => `${what}. The winner is from its main bracket, with the format next to it.`;
 
 // the api only gives these nights the 14260 zip. each one's start.gg details page names its room in the Student Union
 const STUDENT_UNION_NIGHTS = [180082, 181357, 183062, 184187, 186087, 194153, 196005, 198608, 200016, 202082, 203347];
@@ -51,14 +49,13 @@ export default {
     'New events get added every 2 days. If it has Royale in the name it\'s an on week, and if it\'s named like a club event it\'s an '
       + 'off week. Melee-only events go to Melee and any other UB event goes to Misc. Events. It doesn\'t matter who ran it.',
   ],
-  numbersNote: 'This is every UB event on start.gg: Ultimate, Melee, NASB and the casual ones on the Misc. page. Two tournaments on the '
-    + 'same date count as one event. Each game or format at an event is its own bracket, which is why there are more brackets than '
-    + 'events. Click a number to see what\'s in it.',
+  numbersNote: 'Every UB event on start.gg: Ultimate, Melee, NASB and Misc. Events. Two tournaments on the same date count as one event, '
+    + 'and each game or format at it is its own bracket.',
   extras: ['redemption'],
   allWinners: ['ultimate', 'redemption'],
   meleePage: true,
   allNote: listOf('Every tournament in this view'),
-  viewHelp: 'Everything here is from start.gg. On weeks are the more legit tournaments, the regular competitive 1v1 ranked events, like '
+  viewHelp: 'On weeks are the more legit tournaments, the regular competitive 1v1 ranked events, like '
     + 'today\'s Smash Royales. Off weeks are the fun events in between, with stuff like doubles, squad strike and randoms.',
   viewAxes: {
     events: {
@@ -91,45 +88,42 @@ export default {
   views: [
     {
       file: 'index.html', events: 'all', nights: 'both', where: 'both', numbers: true,
-      note: `Every UB tournament in every game, ${BOTH_ERAS}: on weeks, off weeks, Melee-only events and Misc. Events. ${MARKED} `
-        + 'The Smash Royale Series pages are Ultimate only.',
-      listNote: 'Every UB event, with a link to its start.gg page and its own attendance. Click any header to sort. '
-        + `For an off week, the ${MAIN_BRACKET}`,
+      note: `Every UB tournament, ${BOTH_ERAS}. ${ULTIMATE} Melee has its own page.`,
+      listNote: `Every UB event. For an off week, the ${MAIN_BRACKET} Melee winners are on the Melee page.`,
     },
     {
       file: 'on-weeks.html', events: 'all', nights: 'on', where: 'both',
-      note: `Only the regular numbered events, ${BOTH_ERAS}, with the Melee brackets at them. ${JUST_THESE} ${MARKED}`,
+      note: `Only the regular numbered events, ${BOTH_ERAS}. ${ULTIMATE}`,
       listNote: listOf('Every on week'),
     },
     {
       file: 'off-weeks.html', events: 'all', nights: 'off', where: 'both',
-      note: `Only off-week club events, ${BOTH_ERAS}. ${JUST_THESE} ${APART}`,
+      note: `Only off-week club events, ${BOTH_ERAS}. ${APART}`,
       listNote: offWeeks('Every off week'),
     },
     {
       file: 'offline.html', events: 'all', nights: 'both', where: 'offline',
-      note: `Every tournament played in person in every game, ${BOTH_ERAS}. ${JUST_THESE} ${MARKED}`,
+      note: `Every tournament played in person, ${BOTH_ERAS}. ${ULTIMATE}`,
       listNote: `${listOf('Every in-person tournament')} For an off week, the ${MAIN_BRACKET}`,
     },
     {
       file: 'offline-on-weeks.html', events: 'all', nights: 'on', where: 'offline',
-      note: `Only the regular numbered events played in person, ${BOTH_ERAS}, with the Melee brackets at them. ${JUST_THESE} ${MARKED}`,
+      note: `Only the regular numbered events played in person, ${BOTH_ERAS}. ${ULTIMATE}`,
       listNote: listOf('Every in-person on week'),
     },
     {
       file: 'offline-off-weeks.html', events: 'all', nights: 'off', where: 'offline',
-      note: `Only off-week club events played in person, ${BOTH_ERAS}. ${JUST_THESE} ${APART}`,
+      note: `Only off-week club events played in person, ${BOTH_ERAS}. ${APART}`,
       listNote: offWeeks('Every in-person off week'),
     },
     {
       file: 'online.html', events: 'all', where: 'online',
-      note: `Every UB event played online: on weeks, off weeks and one-off events other groups ran. ${JUST_THESE}`,
+      note: `Every UB event played online: on weeks, off weeks and one-off events other groups ran.`,
       listNote: listOf('Every online tournament'),
     },
     {
       file: 'royale.html', events: 'royale', nights: 'both',
-      note: 'Since the club became the Smash Royale Series, on and off weeks together. Every card counts all of them, and every record '
-        + 'is Ultimate.',
+      note: `Since the club became the Smash Royale Series, on and off weeks together. ${ULTIMATE}`,
       listNote: `${listOf('Every tournament since the Smash Royale Series started')} For an off week, the ${MAIN_BRACKET}`,
     },
     {
@@ -139,19 +133,18 @@ export default {
     },
     {
       file: 'royale-off-weeks.html', events: 'royale', nights: 'off', everyEvent: false,
-      note: `Only off-week club events since the club became the Smash Royale Series. ${JUST_THESE} ${APART}`,
+      note: `Only off-week club events since the club became the Smash Royale Series. ${APART}`,
       listNote: offWeeks('Every off week since the Smash Royale Series started'),
     },
     {
       file: 'melee.html', events: 'melee',
       note: 'Every Melee bracket at UB on start.gg: UB Playing Melee, Midweek Melee at UB and the Melee brackets in the Smash Royale '
-        + 'Series. Every card counts Melee only.',
+        + 'Series.',
       listNote: `${listOf('Every UB Melee tournament')} At a Smash Royale the attendance is the Melee bracket's entrants.`,
     },
     {
       file: 'one-offs.html', events: 'oneoffs',
-      note: 'One-off tournaments other groups ran at UB, like SGA, UBCon and other student groups. They aren\'t on weeks or off weeks, '
-        + 'and there are no attendance charts here.',
+      note: 'One-off tournaments other groups ran at UB, like SGA, UBCon and other student groups. They aren\'t on weeks or off weeks.',
       listNote: listOf('Every one-off'),
       about: [
         'Everything here comes from start.gg. This page has the saved casual Ultimate tournaments at UB.',
@@ -162,8 +155,7 @@ export default {
     },
     {
       file: 'nasb.html', events: 'nasb',
-      note: 'Only the Nickelodeon All-Star Brawl side brackets from UB club events. Every number here counts just these, and none of '
-        + 'them count toward Ultimate or Melee.',
+      note: 'The Nickelodeon All-Star Brawl side brackets from UB club events.',
       about: [
         'The Nickelodeon All-Star Brawl (NASB) side brackets from UB club events on start.gg. They never count toward Ultimate or '
           + 'Melee stats.',

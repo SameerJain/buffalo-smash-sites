@@ -106,6 +106,14 @@ export function wirePopup(document, window, popups, links, load) {
     if (event.target === popup) close();
   };
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && popup.style.display !== 'none') close();
+    if (popup.style.display === 'none') return;
+    if (event.key === 'Escape') close();
+    if (event.key !== 'Tab') return;
+    // tab goes around inside the popup, never to the page behind it
+    const stops = [...popup.querySelectorAll('button, a[href]')];
+    const [from, to] = event.shiftKey ? [stops[0], stops.at(-1)] : [stops.at(-1), stops[0]];
+    if (document.activeElement !== from) return;
+    event.preventDefault();
+    to.focus();
   });
 }

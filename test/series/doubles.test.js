@@ -81,12 +81,11 @@ test('renders escaped linked events, dates, games, ordered top 8 and team totals
   assert.ok(html.indexOf('2. Second') < html.indexOf('7. Seventh'));
   assert.doesNotMatch(html, /9\. Outside/);
   assert.match(html, /Team wins and set records/);
-  assert.match(html, /Recorded sets/);
   // a phone drops the counts and keeps the teams, so the tables fit without scrolling sideways
-  assert.match(html, /<th class="lo">Recorded sets<\/th>/);
-  assert.match(html, /<th class="lo">Events recorded<\/th>/);
+  assert.match(html, /<th class="lo">Sets<\/th>/);
+  assert.match(html, /<th class="lo">Events<\/th>/);
   assert.match(doublesCard([]), /No saved doubles events listed/);
-  assert.match(html, /<p>Team records leave out DQs, but the set counts include them\./);
+  assert.match(html, /Team records leave out DQs, but the set counts include them\./);
   assert.doesNotMatch(html, /Only brackets with saved results|actually ran/);
 });
 

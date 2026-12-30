@@ -8,7 +8,7 @@ const UNDER = 0.3;
 
 // with no game it lists every game's
 export function upsetTable(report, { game = 'Ultimate', markOf = () => '', nameOf = (id, tag) => esc(tag), setUrl = () => null } = {}) {
-  if (!report) return '<p>No global-history snapshot is saved for this view yet.</p>';
+  if (!report) return '<p>Upsets for these events aren\'t worked out yet.</p>';
   const chance = (set) => set.botPrediction?.probability ?? 1;
   const upsets = report.top
     .filter((set) => (!game || set.game === game) && chance(set) < UNDER)
@@ -23,6 +23,6 @@ export function upsetTable(report, { game = 'Ultimate', markOf = () => '', nameO
     return `<tr><td>${i + 1}</td><td>${source}</td>`
       + `<td>${nameOf(winner.playerId, winner.tag)}${markOf(played)}</td><td>${nameOf(loser.playerId, loser.tag)}${markOf(played)}</td></tr>`;
   });
-  const headers = '<th>#</th><th class="wr">Date / set source</th><th class="tx">Winner</th><th class="tx">Opponent</th>';
+  const headers = '<th>#</th><th class="wr">Date</th><th class="tx">Winner</th><th class="tx">Opponent</th>';
   return scrollTable(headers, rows.join(''));
 }

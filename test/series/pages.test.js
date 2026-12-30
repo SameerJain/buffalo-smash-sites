@@ -7,7 +7,7 @@ import { organizersOf } from '../../series/page/cards/about.mjs';
 import { tempFolder } from '../helpers/temp-folder.js';
 import { socialLinks } from '../../series/page/page.mjs';
 import { loadPlayerAliases } from '../../series/stats/players.mjs';
-import { BUILT, cardOf, MNSB, numberIn, popupsOf, readMarkup, readPage, readSaved, rowsOf, textOf, tilesOf, UB } from '../helpers/built-pages.js';
+import { BUILT, cardOf, MNSB, numberIn, pageTilesOf, popupsOf, readMarkup, readPage, readSaved, rowsOf, textOf, tilesOf, UB } from '../helpers/built-pages.js';
 
 const HOMES = [`${MNSB}/index.html`, `${UB}/index.html`];
 const OVERALL = [...HOMES, `${UB}/melee.html`];
@@ -195,7 +195,7 @@ test('the most wins tile and each year\'s cell name everyone level at the top, a
     const page = readPage(file);
     const popups = popupsOf(page);
     const cells = [...page.matchAll(/data-k="(top:ya?:[^"]+)">([^<]*)<\/button>/g)].map(([, key, value]) => ({ key, value }));
-    for (const { key, value } of [tilesOf(page)['Most wins'], ...cells].filter(Boolean)) {
+    for (const { key, value } of [pageTilesOf(page)['Most wins'], ...cells].filter(Boolean)) {
       const [, names, wins] = value.replaceAll('&amp;', '&').match(/^(.+) \((\d+)\)$/);
       const { title, links } = popups[key];
       const people = [...new Set(links.map((link) => link.g?.replaceAll('&amp;', '&') ?? names))];
@@ -258,14 +258,12 @@ test('a set\'s link goes under its event, since start.gg sends a bare set link t
   }
 });
 
-test('the largest crowd names every night level with it, and the top 10 keeps everyone level with its last row', () => {
+test('the largest crowd\'s popup has every night level with it, and the top 10 keeps everyone level with its last row', () => {
   for (const file of [...HOMES, `${MNSB}/melee.html`, `${UB}/melee.html`, `${UB}/royale-off-weeks.html`]) {
     const page = readPage(file);
     const card = cardOf(page, 'crowds');
-    const largest = Number(card.match(/Largest Attendance: (\d+)/)[1]);
     const crowds = rowsOf(card, '<table').map((cells) => Number(plain(cells[3])));
-    const level = crowds.filter((crowd) => crowd === largest).length;
-    assert.equal(card.split('<h3>Top 10 crowds')[0].match(/<p><a href=/g).length, level, file);
+    const level = crowds.filter((crowd) => crowd === crowds[0]).length;
     assert.ok(popupsOf(page)['metric:attendance'].links.length >= level, file);
     assert.ok(crowds.length >= 10 && crowds.slice(10).every((crowd) => crowd === crowds[9]), file);
     assert.equal(card.includes('Top 10 crowds, with ties'), crowds.length > 10, file);

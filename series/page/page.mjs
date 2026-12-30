@@ -66,17 +66,12 @@ export function card(id, title, body, accent) {
 }
 
 export function coverageNote({ gamePercent, reportedGames, games, setPercent, fullSets, sets }) {
+  // with no scores saved there are no games to count, so it goes by sets
+  const [known, total, what, percent] = gamePercent == null
+    ? [fullSets, sets, 'sets', setPercent] : [reportedGames, games, 'scored games', gamePercent];
   const number = (count) => count.toLocaleString('en-US');
-  const gameLine = gamePercent == null
-    ? '<b>Game coverage: unavailable</b>. No set scores saved.'
-    : `<b>Game coverage: ${gamePercent.toFixed(1)}%</b>. `
-      + `${number(reportedGames)} of ${number(games)} scored games have both characters reported.`;
-  const setLine = setPercent == null
-    ? '<b>Set coverage: unavailable</b>. No finished sets saved.'
-    : `<b>Set coverage: ${setPercent.toFixed(1)}%</b>. `
-      + `Only ${number(fullSets)} of ${number(sets)} sets have both characters reported for every game.`;
-  const warning = "<b>Character reporting is VERY THIN, so don't read too much into these numbers.</b>";
-  return `<div class="coverage">${[warning, gameLine, setLine].map((line) => `<p>${line}</p>`).join('')}</div>`;
+  return `<p class="coverage"><b>Don't read too much into these.</b> Only ${number(known)} of ${number(total)} ${what} `
+    + `(${percent.toFixed(1)}%) have both characters reported.</p>`;
 }
 
 // a header's class carries to its whole column on phones: <th class="lo"> hides the column under 640px, <th class="tx">

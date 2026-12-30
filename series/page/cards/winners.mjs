@@ -1,7 +1,7 @@
 // who has won the most, with every account they've won on
 import { count } from '../../../src/format.js';
 import { winnerBars } from '../bars.mjs';
-import { barList, foldedBars } from '../charts.mjs';
+import { foldedBars } from '../charts.mjs';
 import { card, charHead, dateHtml, esc, filterInput, scrollTable, startggLink } from '../page.mjs';
 import { byStart, dstr } from '../../stats/dates.mjs';
 
@@ -31,8 +31,7 @@ function winnerName({ id, tag }, page) {
     title: `${tag} · ${count(wins, 'tournament win')} across ${everyAccount.length} accounts`,
     items: everyAccount.flatMap((account) => accountItems(account, page)),
   });
-  return `<span class="clickable" style="cursor:pointer" data-k="pa:${id}" title="several start.gg accounts, click to choose">`
-    + `${esc(tag)} <small>(${everyAccount.length} accounts)</small></span>`;
+  return `<button type="button" class="sourcecell clickable" data-k="pa:${id}">${esc(tag)}</button> <small>(${everyAccount.length} accounts)</small>`;
 }
 
 function winnersTable(page) {
@@ -64,18 +63,14 @@ function streakRows({ streaks, mainStandings, people, nightOf, runLink, opensNew
 }
 
 export function winnersCard(page) {
-  const { game, everyGame, winners, streaks, shownDoubles, offweekIds } = page;
-  const which = offweekIds.size ? 'wins, on and off weeks' : `${game} wins`;
-  const streakBars = streaks.map(({ tag, n, mark }, i) => ({ label: tag + mark, value: n, color: '#54a24b', key: `s:${i}` }));
+  const { game, winners, shownDoubles } = page;
   return {
     id: 'winners', label: 'Winners',
-    html: card('winners', `Most ${everyGame ? 'wins, every game' : which} (by start.gg player id, all aliases merged)`,
-      `<p><small>${shownDoubles.length ? 'Singles only. Doubles wins and team records have their own section. ' : ''}`
-      + 'Click a bar to see the tournaments. Top 8s can be more than the columns add up to, '
-      + 'since a bracket can end with a 6th or 8th place.</small></p>'
+    html: card('winners', `Most ${game} wins`,
+      `${shownDoubles.length ? '<p><small>Singles only. Doubles has its own section.</small></p>' : ''}`
       + `<div class="scroll">${foldedBars(winnerBars(winners), { labelW: 170 })}</div>`
-      + `<h3>Longest win streaks (consecutive tournaments)</h3><div class="scroll">${barList(streakBars, { labelW: 170 })}</div>`
-      + scrollTable('<th class="tx">Player</th><th>Streak</th><th class="wr">Span</th>', streakRows(page).join('\n'))
-      + filterInput('winners-q', 'winners-tbl', 'Search players…') + winnersTable(page), '#4c78a8'),
+      + '<h3>Longest win streaks</h3>'
+      + scrollTable('<th class="tx">Player</th><th>Wins in a row</th><th class="wr">Dates</th>', streakRows(page).join('\n'))
+      + `<h3>Every placement</h3>${filterInput('winners-q', 'winners-tbl', 'Search players…')}${winnersTable(page)}`, '#4c78a8'),
   };
 }

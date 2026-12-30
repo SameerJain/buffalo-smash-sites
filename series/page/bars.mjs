@@ -6,10 +6,8 @@ export const seasonBars = ({ season }) => season.map(({ month, short, tournament
   shown: avgAttendees ? avgAttendees.toFixed(1) : '—', key: `m:${month}`,
 }));
 
-const winBars = (color, prefix) => (winners) => winners.filter((winner) => winner.wins)
-  .map(({ id, tag, wins, mark = '' }) => ({ label: tag + mark, value: wins, color, key: `${prefix}:${id}${mark}` }));
-export const winnerBars = winBars('#54a24b', 'p1');
-export const redemptionBars = winBars('#8c564b', 'r');
+export const winnerBars = (winners) => winners.filter((winner) => winner.wins)
+  .map(({ id, tag, wins, mark = '' }) => ({ label: tag + mark, value: wins, color: '#54a24b', key: `p1:${id}${mark}` }));
 
 export const attendedBars = ({ entered }) => entered.map(({ id, tag, events }) => ({
   label: tag, value: events, color: '#e377c2', key: `e:${id}`,

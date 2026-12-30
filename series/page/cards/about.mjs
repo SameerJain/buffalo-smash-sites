@@ -23,8 +23,8 @@ function ranBy(names) {
   return `<p>The TOs who ran these events on start.gg are ${names.slice(0, -1).join(', ')} and ${names.at(-1)}.</p>`;
 }
 
-export function aboutCard({ cfg, view, nasb, nights, dir }) {
-  const ids = nasb ? nasb.played.map((bracket) => bracket.tournamentId) : nights.map((night) => night.id);
+export function aboutCard({ cfg, view, nasb, tournaments, dir }) {
+  const ids = nasb ? nasb.played.map((bracket) => bracket.tournamentId) : tournaments.map((t) => t.id);
   return {
     id: 'about', label: 'About',
     html: card('about', nasb ? 'What is on this page' : 'Where the numbers come from',

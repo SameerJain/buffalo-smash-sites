@@ -36,10 +36,13 @@ function optionRow({ key, label, options }, { cfg, view }) {
     + `<div class="viewseg" role="group" aria-label="${esc(label)}">${buttons.join('')}</div></div>`;
 }
 
+// said once here, so no card has to
+const HOW_TO = 'Click a number, bar or dot to see what\'s behind it, or a table header to sort.';
+
 // switching views always lands at the top of the next page, never mid-page
 export function viewBox(page) {
-  const { cfg, view, nasb } = page;
+  const { cfg, view } = page;
   return `<div class="viewswitch" id="viewswitch">${optionsOf(page).map((row) => optionRow(row, page)).join('')}`
     + `<div class="viewtiles">${topTiles(page)}</div>${view ? `<p class="viewnote">${esc(view.note)}</p>` : ''}`
-    + `${!nasb && cfg.viewHelp ? `<p><small>${esc(cfg.viewHelp)}</small></p>` : ''}</div>`;
+    + `<p><small>${view?.nights && cfg.viewHelp ? `${esc(cfg.viewHelp)} ` : ''}${HOW_TO}</small></p></div>`;
 }

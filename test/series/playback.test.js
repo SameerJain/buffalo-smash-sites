@@ -46,7 +46,7 @@ function runsPage(steps = STEPS, snapshots = SNAPSHOTS) {
 
 test('the page starts on the newest numbers with no script, the top five winners of each game included', () => {
   const html = runsPlayer(STEPS, SNAPSHOTS);
-  for (const label of ['Brackets', 'Events', 'Unique lifetime players', 'Recorded sets', 'Games played'])
+  for (const label of ['Brackets', 'Events', 'Unique lifetime players', 'Sets', 'Games played'])
     assert.ok(html.includes(`<dt>${label}</dt>`), label);
   assert.match(html, /~1,300/);
   const { document } = fakePage(html);
@@ -61,7 +61,11 @@ test('the page starts on the newest numbers with no script, the top five winners
 test('the slider moves the marks, the totals and both winners tables', () => {
   const { document, moveTo, tally, board, now } = runsPage();
   assert.match(now.textContent, /Melee #1 · 2026-01-03 · 5 attendees · New series, starting at #1/);
+  // they repeat the numbers at the top until something moves
+  const totals = document.getElementById('runs-totals');
+  assert.equal(totals.hidden, true);
   moveTo(1);
+  assert.equal(totals.hidden, false);
   assert.deepEqual(document.querySelectorAll('#runs-chart circle').map((mark) => mark.style.display), ['', '', 'none']);
   assert.deepEqual(tally(), ['2', '2', '~1,200', '12', '30']);
   assert.match(now.textContent, /Club #2 · 2026-01-02$/);
@@ -91,28 +95,28 @@ test('one series is only Play until something moves it, then its chart grows wit
 });
 
 test('attendance shows the whole chart until Play, then reveals it by date and ends back on the whole chart', () => {
-  const steps = [[100, '1970-01-01', 10, 'One', 10], [200, '1970-01-02', 30, 'Two', 35], [300, '1970-01-03', 20, 'Three', 1040]];
+  const steps = [[100, '1970-01-01', 10, 'One'], [200, '1970-01-02', 30, 'Two'], [300, '1970-01-03', 20, 'Three']];
   const chart = '<div class="attchart"><svg viewBox="0 0 900 360" data-x0="100" data-x1="300" data-padl="50" data-padr="50">'
     + '<clipPath><rect width="900"/></clipPath></svg></div>';
   const page = fakePage(chart + attendancePlayer(steps));
   const { document, window } = page;
-  // events, total attendance, average, biggest crowd and unique players by each step, as the builder works them out
-  const numbers = [[1, 10, 10, 10, 10], [2, 40, 20, 30, 35], [3, 60, 20, 30, 1040]]
-    .map(([events, total, average, biggest, players]) => ({ events, total, average, biggest, players }));
+  // events, total attendance, average and biggest crowd by each step, as the builder works them out
+  const numbers = [[1, 10, 10, 10], [2, 40, 20, 30], [3, 60, 20, 30]]
+    .map(([events, total, average, biggest]) => ({ events, total, average, biggest }));
   playAttendance(document, window, playback, tallyNumber, steps, numbers);
   document.dispatch('DOMContentLoaded');
   const { play, now, moveTo, tally } = controlsOf(document, 'att');
   const width = () => document.querySelector('rect').getAttribute('width');
-  assert.deepEqual([width(), now.textContent, tally()], ['900', '', ['3', '60', '20', '30', '~1,040']]);
+  assert.deepEqual([width(), now.textContent, tally()], ['900', '', ['3', '60', '20', '30']]);
   play.click();
-  assert.deepEqual([width(), page.timer.ms, tally()], ['55', 100, ['1', '10', '10', '10', '~10']]);
+  assert.deepEqual([width(), page.timer.ms, tally()], ['55', 100, ['1', '10', '10', '10']]);
   assert.equal(now.textContent, '1970-01-01 · One · 10 attendees');
   page.timer.tick();
   assert.equal(width(), '455');
   page.timer.tick();
-  assert.deepEqual([width(), page.timer, tally()], ['900', null, ['3', '60', '20', '30', '~1,040']]);
+  assert.deepEqual([width(), page.timer, tally()], ['900', null, ['3', '60', '20', '30']]);
   moveTo(1);
-  assert.deepEqual([width(), tally()], ['455', ['2', '40', '20', '30', '~35']]);
+  assert.deepEqual([width(), tally()], ['455', ['2', '40', '20', '30']]);
 });
 
 test('a hostile name can\'t get out of the html, its script or the text it\'s shown as', () => {

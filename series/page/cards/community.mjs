@@ -6,12 +6,12 @@ import { entrantIds, inTop8, standingId } from '../../stats/entrants.mjs';
 import { attendedBars, histogramBars, newcomerBars } from '../bars.mjs';
 import { barList, foldedBars, growthLine, wideAndNarrow } from '../charts.mjs';
 import { nightLink } from '../links.mjs';
-import { aboutCount, card, esc, filterInput, fold, scrollTable } from '../page.mjs';
+import { card, esc, filterInput, fold, scrollTable } from '../page.mjs';
 
 const tenths = (share) => `${(Math.round(share * 1000) / 10).toFixed(1)}%`;
 
 export function attendedCard(page) {
-  const { game, otherGame, everyGame, folder, offweekIds, entered, attendanceRows, people, opens } = page;
+  const { entered, people, opens } = page;
   // up to three aliases, and an ellipsis when there are more
   const aliases = ({ id, names }) => {
     const shown = people.shownAliases.get(id) ?? names;
@@ -22,13 +22,10 @@ export function attendedCard(page) {
     + `<td>${aliases(player)}</td></tr>`);
   const bars = attendedBars(page);
   const chart = (shown) => foldedBars(shown, { labelW: 170 });
-  const both = everyGame ? 'every game' : `Ultimate and Melee events${offweekIds.size ? ' + off-week brackets' : ''}`;
-  const from = otherGame || folder ? `${game} events` : both;
   return {
     id: 'attended', label: 'Most events',
-    html: card('attended', `Most events attended (${from}, ${attendanceRows.length} events with entrant lists)`,
-      '<p><small>Click a bar to see every tournament that person came to. '
-      + 'Playing more than one bracket on the same day counts once.</small></p>'
+    html: card('attended', 'Most events attended',
+      '<p><small>Playing more than one bracket on the same day counts once.</small></p>'
       + '<p><label><input type="checkbox" id="fewtoggle"> hide players with 1–2 events</label></p>'
       + `<div class="scroll" id="attp-all">${chart(bars)}</div>`
       + `<div class="scroll" id="attp-regular" style="display:none">${chart(bars.filter((bar) => bar.value >= 3))}</div>`
@@ -79,35 +76,33 @@ function returnTables({ rates, flow, newcomers, opens, opensNew, nameOf }) {
       .map(([shown, entries]) => `<td>${shown}</td><td>${tenths(entrants ? entries / entrants : 0)}</td>`);
     return `<tr><td>${year}</td><td>${entrants}</td>${cells.join('')}</tr>`;
   });
-  return '<h3>Return rates</h3><p><small>Conversion is how many from the row above made it to this row.</small></p>'
-    + scrollTable('<th>Reached</th><th>Players</th><th>% of first-timers</th><th>Conversion</th>', stages.join('\n'))
+  return '<h3>How many came back</h3>'
+    + scrollTable('<th>Reached</th><th>Players</th><th>Of everyone</th><th>Of the row above</th>', stages.join('\n'))
     + '<h3>First-time and second-time entries by year</h3>'
     + scrollTable('<th>Year</th><th>Entries</th><th class="lo">First-time</th><th>First-time rate</th><th class="lo">Second-time</th>'
       + '<th>Second-time rate</th><th class="lo">3rd+</th><th>3rd+ rate</th>', years.join('\n'));
 }
 
 export function returnsCard(page) {
-  const { rates, growth, newcomers, whole } = page;
+  const { rates, growth, newcomers } = page;
   addHistogramPopups(page);
   addNewcomerPopups(page);
   const cameBack = (stage) => tenths(rates.stages.find((each) => each.stage === stage).conversion);
-  const who = whole ? 'players at on-week and off-week events' : 'unique lifetime players';
   return {
     id: 'returns', label: 'Return visits',
-    html: card('returns', `Growth and return rates (${aboutCount(rates.distinct)} ${who})`,
+    html: card('returns', 'New and returning players',
       `<p><b>${cameBack(2)}</b> of first-timers came back for a 2nd event, and <b>${cameBack(3)}</b> of those came back for a 3rd.</p>`
-      + '<h3>Cumulative unique players</h3><p><small>Click a dot for its date and how many different people had played by then. '
-      + 'It only goes up, since each event adds its first-timers.</small></p>'
+      + '<h3>Unique lifetime players over time</h3>'
       + `<div class="scroll">${wideAndNarrow(growthLine(growth), growthLine(growth, { width: 380, compact: true }))}</div>`
-      + '<h3>Newcomers per year</h3><p><small>Click a bar to see who played their first event that year.</small></p>'
+      + '<h3>Newcomers per year</h3>'
       + `<div class="scroll">${barList(newcomerBars(newcomers), { labelW: 70 })}</div>`
-      + '<h3>Events attended</h3><p><small>How many people came to each number of events. Click a bar to see who.</small></p>'
+      + '<h3>How many events people came to</h3>'
       + `<div class="scroll">${barList(histogramBars(page), { labelW: 90 })}</div>`
-      + fold('Show the return rate tables', returnTables(page)), '#9467bd'),
+      + fold('Show return rates by event and year', returnTables(page)), '#9467bd'),
   };
 }
 
-const KEPT = { active: 'Active', new: 'New', retained: 'Kept', back: 'Back', lapsed: 'Lapsed' };
+const KEPT = { active: 'Active', new: 'New', retained: 'Kept', back: 'Back', lapsed: 'Left' };
 
 // who stayed from one year to the next
 export function retentionCard({ retention, attendanceRows, startAtOf, period, yearWord, opensPeople }) {
@@ -129,12 +124,12 @@ export function retentionCard({ retention, attendanceRows, startAtOf, period, ye
   const before = last && period.label(retention[retention.indexOf(last) - 1].period);
   const kept = last ? `<p class="stat">Of the ${last.prevActive} players in ${before}, `
     + `<b>${last.retained} (${whole(last.retention)})</b> played again in ${period.label(last.period)}.</p>` : '';
-  const headers = '<th class="wr">Year</th><th>Active</th><th>New</th><th>Kept</th><th class="lo">Back</th><th>Lapsed</th>'
-    + '<th>Retention</th>';
+  const headers = '<th class="wr">Year</th><th>Active</th><th>New</th><th>Kept</th><th class="lo">Back</th><th>Left</th>'
+    + '<th>Kept rate</th>';
   const table = scrollTable(headers, rows.join('\n'));
   return {
     id: 'churn', label: 'Retention',
-    html: card('churn', `Retention and churn by ${yearWord}`, kept + fold('Show every year', table), '#72b7b2'),
+    html: card('churn', `Who came back each ${yearWord}`, kept + fold('Show every year', table), '#72b7b2'),
   };
 }
 
@@ -183,8 +178,8 @@ export function bothSeriesCard(page) {
     + '<th>Total wins</th><th class="lo">Total top 8s</th>';
   return {
     id: 'cross', label: 'Both series',
-    html: card('cross', `Buffalo overall: plays both series (${inBothSeries.length} players)`,
-      `<p><small>Everyone who's played both ${esc(BOTH_SERIES)}, matched by start.gg account.</small></p>`
+    html: card('cross', `${inBothSeries.length} players have played both series`,
+      `<p><small>${esc(BOTH_SERIES)}.</small></p>`
       + filterInput('cross-q', 'cross-tbl', 'Search players…') + scrollTable(headers, rows.join('\n'), { id: 'cross-tbl' }), '#e45756'),
   };
 }

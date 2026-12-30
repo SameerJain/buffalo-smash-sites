@@ -15,7 +15,7 @@ export function wireTables(document) {
     let collapsed = true;
     // sorting and an emptied search box come back to this
     table.showRows = () => {
-      button.textContent = collapsed ? `show all ${total} rows` : 'show less';
+      button.textContent = collapsed ? `Show all ${total}` : 'Show less';
       dataRows(table).forEach((row, i) => show(row, !collapsed || i < FIRST_ROWS));
     };
     button.onclick = () => {

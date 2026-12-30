@@ -145,6 +145,7 @@ button.viewtile:hover b {
 
 .sourcecell {
   font: inherit;
+  text-align: inherit;
   color: var(--accent, #286297);
   background: none;
   border: 0;

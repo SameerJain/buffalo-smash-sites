@@ -21,10 +21,17 @@ export function sortTables(document, window) {
     let sorted = null;
     [...table.rows[0].cells].forEach((header, column) => {
       header.style.cursor = 'pointer';
-      header.title = 'click to sort';
+      header.tabIndex = 0;
+      header.onkeydown = (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault(); // space would scroll the page
+        header.onclick();
+      };
       header.onclick = () => {
         sorted = { column, direction: sorted?.column === column ? -sorted.direction : 1 };
         table.sortAgain();
+        for (const each of table.rows[0].cells) each.removeAttribute('aria-sort');
+        header.setAttribute('aria-sort', sorted.direction === 1 ? 'ascending' : 'descending');
         table.showRows?.();
       };
     });

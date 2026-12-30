@@ -81,14 +81,14 @@ function awardsOf(page, own) {
   const characters = charStats(games).filter(({ name }) => !NOT_CHARACTERS.has(name));
   const reported = characters.reduce((sum, character) => sum + character.games, 0) / 2;
   return [
-    { label: 'Most Wins', rows: results, by: 'wins', unit: ['win'], ...person },
+    { label: 'Most wins', rows: results, by: 'wins', unit: ['win'], ...person },
     { label: 'Most events', rows: regulars, by: 'events', unit: ['event'], ...person },
     {
       label: 'Best newcomer', by: 'score', ...person, rows: rankNewcomers(results, own), details: newcomerDetails,
       amount: (row) => `${count(row.top8, 'top 8')}, best ${ordinal(placesOf(row)[0][1])}`,
     },
     {
-      label: 'Most Played H2H', rows: pairs, by: 'sets', unit: ['set'],
+      label: 'Most played H2H', rows: pairs, by: 'sets', unit: ['set'],
       name: ({ a, b, mark }) => `${tagOf(a.id, a.tag)} vs. ${tagOf(b.id, b.tag)}${mark}`,
       link: ({ a, b, aSets, bSets, mark }) => `${personLink(a.id, a.tag)} ${aSets}–${bSets} ${personLink(b.id, b.tag)}${mark}`,
     },
@@ -124,20 +124,20 @@ function awardTile({ label, rows, by, unit, name, link, amount = (row) => count(
   return tile(label, `${tiedNames([...new Set(leaders.map(name))])} (${amount(leaders[0])})`, key);
 }
 
-function yearInNumbers(page, { year, before, avgAtt, played }, { nights, regulars, newcomers, sets }) {
-  const { game, everyGame, resultLink, personLink, opensNew, opensPeople } = page;
+function yearInNumbers(page, { year, before, avgAtt }, { events, regulars, newcomers, sets }) {
+  const { game, meleeRecords, resultLink, personLink, opensNew, opensPeople } = page;
   const opens = (what, value, popup) => opensNew(`wr:${year}:${what}`, value, { title: `${value} · ${year}`, ...popup });
   const change = avgAtt - before?.avgAtt;
   const compared = change ? `${Math.abs(change)} ${change > 0 ? 'more' : 'fewer'} than` : 'the same as';
   const firstTimers = count(newcomers.size, 'first-timer');
   const facts = [
-    opens('events', count(nights.length, 'event'), { links: eventLinks(played) }),
+    opens('events', count(events.length, 'event'), { links: events }),
     opens('players', `${aboutCount(regulars.length)} players`, {
       items: regulars.map(({ id, tag, events }) => `${personLink(id, tag)} · ${count(events, 'event')}`),
     }),
     // everyone was new the first year
     ...(newcomers.size ? [opensPeople(`wr:${year}:new`, firstTimers, `${firstTimers} · ${year}`, [...newcomers])] : []),
-    opens('sets', `${sets.count.toLocaleString('en-US')} ${everyGame ? '' : `${game} `}sets`, { links: sets.rows.map((row) => resultLink(row)) }),
+    opens('sets', `${sets.count.toLocaleString('en-US')} ${meleeRecords ? '' : `${game} `}sets`, { links: sets.rows.map((row) => resultLink(row)) }),
   ];
   const line = (more) => `<p>${facts.join(' · ')} · ${avgAtt} ${AVERAGE} entrants${more ? `, ${compared} ${before.year}` : ''}</p>`;
   // the top of a page only brings up the year before when more people came this year
@@ -146,24 +146,24 @@ function yearInNumbers(page, { year, before, avgAtt, played }, { nights, regular
 
 // each year with enough to say, newest first. the one-offs and NASB pages have too little for any
 export function wrapUp(page, { period, rowsOf }) {
-  const { slim, nights, attendanceRows, startAtOf, mainStandings, playedRows, charRows, addPopup } = page;
+  const { slim, nights, tournaments, attendanceRows, startAtOf, mainStandings, playedRows, charRows, addPopup } = page;
   if (slim) return [];
   const [, ...later] = retentionLists(attendanceRows, startAtOf, period.of);
   const years = rowsOf(page);
-  return years.map(({ key, year, avgAtt, played }) => {
+  return years.map(({ key, year, avgAtt }) => {
     const n = Number(key);
     const during = (rows) => rows.filter(({ startAt }) => period.of(startAt) === n);
     const setRows = during(playedRows).filter(({ sets }) => sets.length);
     const pairs = rivalriesOf(page, setRows);
     const sets = { rows: setRows, count: pairs.reduce((sum, pair) => sum + pair.sets, 0) };
     const own = {
-      sets, pairs, nights: during(nights), brackets: during(mainStandings), games: during(charRows).flatMap(({ games }) => games),
+      sets, pairs, nights: during(nights), events: eventLinks(during(tournaments)), brackets: during(mainStandings), games: during(charRows).flatMap(({ games }) => games),
       regulars: attendanceRanking(attendanceRows.filter((each) => period.of(startAtOf(each)) === n)),
       newcomers: new Set(later.find((each) => each.period === n)?.new),
     };
-    if (own.nights.length < MIN_EVENTS || sets.count < MIN_SETS) return null;
+    if (own.events.length < MIN_EVENTS || sets.count < MIN_SETS) return null;
     const tiles = awardsOf(page, own).map((award) => awardTile(award, year, addPopup)).join('');
-    const { numbers, topNumbers } = yearInNumbers(page, { year, avgAtt, played, before: years.find((each) => Number(each.key) === n - 1) }, own);
+    const { numbers, topNumbers } = yearInNumbers(page, { year, avgAtt, before: years.find((each) => Number(each.key) === n - 1) }, own);
     const withTiles = (line) => `${line}<div class="viewtiles">${tiles}</div>`;
     return { n, year, html: withTiles(numbers), topHtml: withTiles(topNumbers) };
   }).filter(Boolean).reverse();

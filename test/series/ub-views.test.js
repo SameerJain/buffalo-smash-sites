@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { VIEWER } from '../../series/configs.mjs';
-import { loadPage } from '../../series/page/load.mjs';
+import { loadPage } from '../../series/page/load.mjs';
+import { workOut } from '../../series/page/numbers.mjs';
 import { attendanceRanking } from '../../series/stats/attendance.mjs';
 import { dstr } from '../../series/stats/dates.mjs';
 import { wholeSeries } from '../../series/stats/totals.mjs';
-import { cardIdsOf, cardOf, numberIn, readPage, readSaved, rowsOf, sectionsOf, textOf, tilesOf, UB, UB_PAGES } from '../helpers/built-pages.js';
+import { cardIdsOf, cardOf, numberIn, pageTilesOf, readPage, readSaved, rowsOf, sectionsOf, textOf, tilesOf, UB, UB_PAGES } from '../helpers/built-pages.js';
 
 const { views, viewAxes } = VIEWER['ub-smash-royale'];
 const pageOf = (view) => readPage(`${UB}/${view}.html`);
@@ -49,11 +50,11 @@ test('an option on any view changes that one and keeps the others', () => {
 test('on weeks and off weeks add up to both', () => {
   for (const both of ['index', 'offline', 'royale']) {
     const [all, on, off] = ['', 'on-weeks', 'off-weeks'].map((half) => {
-      const tiles = tilesOf(pageOf([both === 'index' ? '' : both, half].filter(Boolean).join('-') || 'index'));
+      const tiles = pageTilesOf(pageOf([both === 'index' ? '' : both, half].filter(Boolean).join('-') || 'index'));
       const count = (...labels) => numberIn(labels.map((label) => tiles[label]).find(Boolean).value);
       return {
         events: count('Events held', 'Events'), players: count('Unique lifetime players'), sets: count('Sets played', 'Sets'),
-        largest: count('Largest Attendance'), wins: Number(tiles['Most wins'].value.match(/\((\d+)\)/)[1]),
+        largest: count('Largest attendance'), wins: Number(tiles['Most wins'].value.match(/\((\d+)\)/)[1]),
       };
     });
     // all of UB Smash has Melee-only events and Misc. Events on top of these
@@ -76,11 +77,11 @@ test('the running totals finish on the numbers at the top of the page', () => {
     const counts = Object.fromEntries(
       [...tally.matchAll(/<dt>([^<]+)<\/dt><dd data-stat="[^"]+">([^<]*)</g)].map(([, label, value]) => [label, value]),
     );
-    const tiles = tilesOf(readPage(file));
+    const tiles = pageTilesOf(readPage(file));
     const shown = (...labels) => labels.map((label) => tiles[label]).find(Boolean)?.value;
     assert.equal(counts.Events, shown('Events held', 'Events'), file);
     assert.equal(counts['Unique lifetime players'], shown('Unique lifetime players'), file);
-    assert.equal(counts['Recorded sets'], shown('Sets played', 'Sets'), file);
+    assert.equal(counts.Sets, shown('Sets played', 'Sets'), file);
     if (tiles['Brackets run']) assert.deepEqual([counts.Brackets, counts['Games played']], [shown('Brackets run'), shown('Games played')]);
   }
   assert.ok(checked >= 8, 'most views have running totals');
@@ -147,30 +148,33 @@ test('only the views with every event have the one-offs, and they are neither an
   }
 });
 
-test('all of UB Smash counts every game in its cards, with each game\'s records apart and the Melee ones marked', () => {
-  const page = loadPage('ub-smash-royale', { everyEvent: true, everyGame: true });
+test('all of UB Smash counts every game in its totals and players, and keeps Melee\'s records on the Melee page', () => {
+  const everything = { everyEvent: true, everyGame: true };
+  const page = loadPage('ub-smash-royale', everything);
   const whole = wholeSeries(page.dir, { ...page.people, dayOf: dstr });
   const eventsOf = (people) => people.map(({ id, events }) => `${id} ${events}`).sort();
   assert.deepEqual(eventsOf(attendanceRanking(page.attendanceRows)), eventsOf(whole.everyone));
-  assert.equal(page.crowds.length, whole.totals.nights);
+  assert.equal(numberIn(pageTilesOf(pageOf('index'))['Events held'].value), whole.totals.nights);
   assert.equal(page.playerSums.total, whole.totals.uniqueEntrants);
 
-  // the melee page's own records are all here, marked, and no other page marks any
   const winnersIn = (folder) => JSON.parse(readFileSync(`${UB}/data/${folder}/winners.json`, 'utf8'));
   const isMarked = ({ tag }) => tag.endsWith(' (Melee)');
-  const records = (winners) => winners.map(({ id, wins, top8 }) => `${id} ${wins} ${top8}`).sort();
   const melee = winnersIn('melee');
   assert.ok(melee.length > 10);
-  assert.deepEqual(records(winnersIn('all').filter(isMarked)), records(melee));
-  assert.ok(![...melee, ...winnersIn('')].some(isMarked));
-  assert.match(wordsOf('index', 'upsets'), /\(Melee\)/);
+  assert.ok(![...melee, ...winnersIn('all'), ...winnersIn('')].some(isMarked));
+  for (const id of ['winners', 'form', 'h2h', 'upsets', 'runs']) assert.doesNotMatch(wordsOf('index', id) ?? '', /Melee/, id);
+
+  // meleeRecords puts them back, marked, with the melee-only nights on the charts
+  const mixed = loadPage('ub-smash-royale', { ...everything, meleeRecords: true });
+  assert.ok(workOut(mixed).winners.some(({ mark }) => mark === ' (Melee)'));
+  assert.ok(mixed.crowds.length > page.crowds.length);
 });
 
 test('the one-offs and NASB pages keep to their few numbers and lists', () => {
   // the map's locations are gitignored, so a checkout without them has none
   const mapped = existsSync('series/data/player-locations.json');
   const cards = (...ids) => ids.filter((id) => id !== 'map' || mapped);
-  assert.deepEqual(cardIdsOf(pageOf('one-offs')).sort(), cards('about', 'all', 'map', 'recent').sort());
+  assert.deepEqual(cardIdsOf(pageOf('one-offs')).sort(), cards('about', 'all', 'map').sort());
   assert.deepEqual(cardIdsOf(pageOf('nasb')).sort(), cards('about', 'map', 'misc-brackets', 'nasb-stats').sort());
   assert.deepEqual(sectionsOf(pageOf('nasb')), ['NASB brackets', ...(mapped ? ['Attendance'] : []), 'About']);
   const tiles = ['Brackets played', 'Unique players', 'Entries', 'Most wins', 'Biggest bracket', 'Dates'];

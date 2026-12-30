@@ -140,7 +140,7 @@ export function topTiles(page) {
   });
   const wins = topWinners.length === 1 ? `p1:${topWinners[0].id}${topWinners[0].mark}` : 'metric:wins';
   const played = (nights) => tournaments.filter((t) => nights.some((night) => night.date === dstr(t.startAt))).map(nightLink);
-  addPopup('metric:attendance', { title: `Largest Attendance · ${biggest[0].attendees}`, links: played(biggest) });
+  addPopup('metric:attendance', { title: `Largest attendance · ${biggest[0].attendees}`, links: played(biggest) });
   if (biggestInPerson.length) {
     addPopup('metric:inperson', { title: `Largest in person · ${biggestInPerson[0].attendees}`, links: played(biggestInPerson) });
   }
@@ -148,7 +148,7 @@ export function topTiles(page) {
     // the numbers card right above already says these three, on the view that has one
     ...(hasNumbersCard(page) ? [] : Object.values(totalTiles(page))),
     ['Most wins', tiedWins(topWinners), topWinners.length ? wins : 'metric:events'],
-    ['Largest Attendance', biggest[0].attendees, 'metric:attendance'],
+    ['Largest attendance', biggest[0].attendees, 'metric:attendance'],
     ...(biggestInPerson.length ? [['Largest in person', biggestInPerson[0].attendees, 'metric:inperson']] : []),
     ['Dates', span(countedNights), 'metric:events'],
   ]);

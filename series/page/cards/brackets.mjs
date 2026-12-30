@@ -3,8 +3,6 @@ import { count } from '../../../src/format.js';
 import { byStart } from '../../stats/dates.mjs';
 import { standingTag, winnerOf } from '../../stats/entrants.mjs';
 import { winnersFromStandings } from '../../stats/winners.mjs';
-import { redemptionBars } from '../bars.mjs';
-import { foldedBars } from '../charts.mjs';
 import { card, dateHtml, esc, pill, scrollTable, startggLink, trunc } from '../page.mjs';
 
 // start.gg holds brackets nobody finished, so a saved one doesn't always have a result
@@ -41,17 +39,12 @@ export function meleeCard(page) {
 }
 
 export function redemptionCard(page) {
-  const { cfg, redemptionBrackets: brackets, redemptionWinners: winners, nightOf, runLink, addPopup } = page;
+  const { cfg, redemptionBrackets: brackets, redemptionWinners: winners } = page;
   if (!cfg.extras.includes('redemption') || !brackets.length) return null;
-  for (const { id, tag, wins } of winners.filter((winner) => winner.wins)) {
-    const won = brackets.filter((row) => winnerOf(row)?.players.some((player) => String(player.id) === id));
-    addPopup(`r:${id}`, { title: `${tag} · ${count(wins, 'redemption win')}`, links: won.map((row) => runLink(nightOf(row))) });
-  }
   return {
     id: 'redemption', label: 'Redemption',
     html: card('redemption', `Redemption brackets (${count(finished(brackets), 'event')} with a reported winner)`,
-      '<p><small>Redemption is another name for an amateur bracket. Click a bar for the results.</small></p>'
-      + `<div class="scroll">${foldedBars(redemptionBars(winners), { labelW: 170 })}</div>`
+      '<p><small>Redemption is another name for an amateur bracket.</small></p>'
       + winnersTable(page, { prefix: 'red', label: 'redemption', wins: 'Redemption wins', brackets, winners }), '#8c564b'),
   };
 }

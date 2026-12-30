@@ -5,10 +5,6 @@
   margin: 12px 0;
 }
 
-.coverage p {
-  margin: 6px 0;
-}
-
 .tally {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));

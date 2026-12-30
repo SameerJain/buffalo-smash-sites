@@ -11,7 +11,7 @@ const MIN_EVENTS = 10;
 const FEW_EVENTS = 3;
 
 export function consistencyCard(page) {
-  const { game, otherGame, everyGame, offweekIds, top8Players, mainStandings, playedLists, tagOf, personLink, resultLink, opens, opensNew } = page;
+  const { meleeRecords, top8Players, mainStandings, playedLists, tagOf, personLink, resultLink, opens, opensNew } = page;
   const steadyAt = (least) => top8Players.filter((player) => player.entered >= least && player.top8);
   const least = steadyAt(MIN_EVENTS).length ? MIN_EVENTS : FEW_EVENTS;
   const steady = steadyAt(least);
@@ -21,33 +21,31 @@ export function consistencyCard(page) {
   const brackets = mainStandings.filter(hasTop8);
   const eventIds = brackets.map((row) => row.eventId).join(',');
   const rows = steady.map(({ id, tag, entered, top8, top8Rate, game: played, mark }, i) => {
-    const links = brackets.filter((row) => (!everyGame || row.game === played) && lists.get(row.eventId)?.has(id)).map((row) => resultLink(row));
+    const links = brackets.filter((row) => (!meleeRecords || row.game === played) && lists.get(row.eventId)?.has(id)).map((row) => resultLink(row));
     return `<tr><td>${i + 1}</td><td>${personLink(id, tag)}${mark}</td>`
       + `<td>${opensNew(`${label}:${id}${mark}:${eventIds}`, entered, { title: `${tagOf(id)}${mark} · ${label}`, links })}</td>`
       + `<td>${opens(`top8:${id}${mark}`, top8)}</td><td data-v="${top8Rate.toFixed(4)}">${Math.round(top8Rate * 100)}%</td></tr>`;
   });
-  const which = otherGame ? game : 'Ultimate Singles';
-  const title = everyGame || offweekIds.size
-    ? `Consistency (top 8s per event entered, ${everyGame ? 'each game on its own' : 'on and off weeks'})`
-    : `Consistency (${which} top 8s per event entered)`;
   const headers = '<th>#</th><th class="tx">Player</th><th>Events</th><th>Top 8s</th><th>Top-8 rate</th>';
   return {
     id: 'form', label: 'Consistency',
-    html: card('form', title, `<h3>Most consistent (${least}+ events entered)</h3>${filterInput('form-q', 'form-tbl', 'Search players…')}`
+    html: card('form', 'Most consistent',
+      `<p><small>How often someone finishes in the top 8, with ${least} or more events entered.</small></p>`
+      + `${filterInput('form-q', 'form-tbl', 'Search players…')}`
       + scrollTable(headers, rows.join('\n'), { id: 'form-tbl' }), '#54a24b'),
   };
 }
 
 export function upsetsCard(page) {
-  const { game, everyGame, mainStandings, favouriteResults, globalUpsets, personLink, setUrl, resultLink } = page;
+  const { game, meleeRecords, mainStandings, favouriteResults, globalUpsets, personLink, setUrl, resultLink } = page;
   if (!favouriteResults.length) return null;
-  const wonBy = (id, startAt, won) => mainStandings.find((row) => (!everyGame || row.game === won) && row.startAt === startAt && winnerOf(row) && standingId(winnerOf(row)) === id);
+  const wonBy = (id, startAt, won) => mainStandings.find((row) => (!meleeRecords || row.game === won) && row.startAt === startAt && winnerOf(row) && standingId(winnerOf(row)) === id);
   const rows = byGame(page, mainStandings, firstTournamentWins).sort((a, b) => b.startAt - a.startAt).map(({ id, tag, startAt, game: won, mark }) =>
     `<tr><td><a href="${esc(resultLink(wonBy(id, startAt, won)).u)}">${dateHtml(startAt)}</a></td><td>${personLink(id, tag)}${mark}</td></tr>`);
   return {
     id: 'upsets', label: 'Upsets',
     html: card('upsets', 'Upsets and new champions',
-      `<h3>Notable upsets</h3>${upsetTable(globalUpsets, { game: everyGame ? null : game, markOf: (each) => markOf(page, each), setUrl, nameOf: personLink })}`
+      `<h3>Notable upsets</h3>${upsetTable(globalUpsets, { game: meleeRecords ? null : game, markOf: (each) => markOf(page, each), setUrl, nameOf: personLink })}`
       + `<h3>First tournament wins</h3>${scrollTable('<th>Date</th><th class="tx">Champion</th>', rows.join('\n'))}`, '#e45756'),
   };
 }
@@ -89,7 +87,7 @@ export function rivalriesCard(page) {
   const headers = '<th>#</th><th class="tx">Players</th><th>Sets</th><th>Sets won</th><th>Games won</th><th class="lo">Last met</th>';
   return {
     id: 'rivals', label: 'Most played H2Hs',
-    html: card('rivals', `Top ${pairs.length} most played Head-to-Heads`,
+    html: card('rivals', `Top ${pairs.length} most played head-to-heads`,
       scrollTable(headers, rows.join('\n'), { full: true, id: 'rivals-tbl' }), '#f28e2b'),
   };
 }

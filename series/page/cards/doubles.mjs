@@ -43,12 +43,12 @@ function gameTables(game, rows) {
   const partners = partnerRows(rows);
   return `<h3>${game} doubles</h3>`
     + scrollTable('<th>Date</th><th class="tx">Tournament</th><th class="lo">Event</th><th class="tx">Winning team</th>'
-      + '<th class="lo">Saved placements (top 8)</th><th class="lo">Recorded sets</th>', rows.map(eventRow).join(''))
+      + '<th class="lo">Top 8</th><th class="lo">Sets</th>', rows.map(eventRow).join(''))
     + (teams && '<h4>Team wins and set records</h4>'
-      + scrollTable('<th class="tx">Team</th><th>Team wins</th><th class="lo">Events recorded</th><th>Set W–L</th>'
-        + '<th class="lo">Recorded sets</th><th class="wr">Sources</th>', teams))
+      + scrollTable('<th class="tx">Team</th><th>Team wins</th><th class="lo">Events</th><th>Set W–L</th>'
+        + '<th class="lo">Sets</th><th class="wr">Events played</th>', teams))
     + (partners && '<h4>Doubles wins by partner</h4>'
-      + scrollTable('<th class="tx">Player</th><th>Doubles wins</th><th class="wr">Winning teams / sources</th>', partners));
+      + scrollTable('<th class="tx">Player</th><th>Doubles wins</th><th class="wr">Winning teams</th>', partners));
 }
 
 export function doublesCard(rows) {
@@ -57,9 +57,6 @@ export function doublesCard(rows) {
     return inGame.length ? gameTables(game, inGame) : '';
   }).join('');
   return card('doubles', 'Doubles',
-    '<p>Doubles stays separate from singles. A win goes to the team and not to either player’s singles record, '
-    + 'and a new partner counts as a new team.</p>'
-    + '<p>Team records leave out DQs, but the set counts include them. A team missing one of its players still shows in placements, '
-    + 'but doesn’t get a team record.</p>'
+    '<p><small>Doubles never counts toward singles records. Team records leave out DQs, but the set counts include them.</small></p>'
     + (tables || '<p>No saved doubles events listed.</p>'));
 }

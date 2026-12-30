@@ -29,7 +29,7 @@ body.dark {
 
 /* room for a finger. a number that opens a list fills its row, so a tap can't land on the one above or below */
 @media (pointer: coarse) {
-  button:not(.sourcecell, .viewtile, .series-link),
+  button:not(.sourcecell, .viewtile, .series-link, .bar-h),
   select,
   input:not([type='checkbox']) {
     min-height: 38px;

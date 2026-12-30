@@ -33,12 +33,20 @@ test('a header sorts its column by what the cells mean, and pressing it again tu
   sortTables(document, window);
   const players = document.querySelector('table');
   const press = (i) => players.rows[0].cells[i].click();
+  const directions = () => players.rows[0].cells.map((header) => header.getAttribute('aria-sort'));
   press(1);
   assert.deepEqual(column(players, 1), ['', '9', '1,010']);
-  press(1);
+  assert.deepEqual(directions(), [null, 'ascending', null]);
+  // a keyboard gets there too, and any other key leaves the table alone
+  const type = (key) => players.rows[0].cells[1].dispatch('keydown', { key, preventDefault() {} });
+  type('Tab');
+  assert.deepEqual(column(players, 1), ['', '9', '1,010']);
+  type('Enter');
   assert.deepEqual(column(players, 1), ['1,010', '9', '']);
+  assert.deepEqual(directions(), [null, 'descending', null]);
   press(0);
   assert.deepEqual(column(players, 0), ['Alpha', 'Mike', 'Zulu']);
+  assert.deepEqual(directions(), ['ascending', null, null]);
   // data-v is the value behind a cell whose text wouldn't sort
   for (const [i, value] of [8, 0, -3].entries()) players.rows[i + 1].cells[2].setAttribute('data-v', value);
   press(2);
@@ -55,9 +63,9 @@ test('a long table starts at 15 rows, and its search box reaches the hidden ones
   const [long, full] = document.querySelectorAll('table');
   const shown = (each) => each.rows.slice(1).filter((line) => line.style.display !== 'none').length;
   const button = document.querySelector('.rowsbtn');
-  assert.deepEqual([shown(long), shown(full), button.textContent], [15, 31, 'show all 31 rows']);
+  assert.deepEqual([shown(long), shown(full), button.textContent], [15, 31, 'Show all 31']);
   button.click();
-  assert.deepEqual([shown(long), button.textContent], [31, 'show less']);
+  assert.deepEqual([shown(long), button.textContent], [31, 'Show less']);
   button.click();
 
   const search = document.querySelector('.tablefilter');
@@ -242,6 +250,23 @@ test('a popup closes by its button, the space around it or Escape, and gives the
   popup.click();
   button.querySelector('a').click();
   assert.ok(!isOpen());
+});
+
+test('tab goes around inside an open popup, and is left alone when it\'s closed', () => {
+  const { document } = popupPage('<button class="clickable" data-k="k">wins</button>', { k: { title: 't', links: [0, 1] } });
+  let kept = 0;
+  const tab = (shiftKey = false) => document.dispatch('keydown', { key: 'Tab', shiftKey, preventDefault: () => { kept++; } });
+  tab();
+  assert.equal(kept, 0);
+  document.querySelector('.clickable').click();
+  const [closing, ...links] = document.getElementById('winmodal').querySelectorAll('button,a[href]');
+  assert.equal(document.activeElement, closing);
+  tab();
+  assert.deepEqual([kept, document.activeElement === closing], [0, true]);
+  tab(true);
+  assert.ok(document.activeElement === links.at(-1));
+  tab();
+  assert.deepEqual([kept, document.activeElement === closing], [2, true]);
 });
 
 test('on a touch screen a tap takes the nearest dot it could have meant', () => {

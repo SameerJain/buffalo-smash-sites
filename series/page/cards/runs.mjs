@@ -33,12 +33,12 @@ function runsTable({ runs, dir, opensNew }) {
 // what the page had added up to by each night on the chart. the last step has all of the page's count, so the totals finish
 // on the numbers at the top, even with a night off the chart after it. melee's own nights on a narrower view's chart reach
 // its winners and none of its counts
-function runningTotals({ counted, mainStandings, standings, meleeSeriesNights, dir, people }, nights) {
+function runningTotals({ counted, mainStandings, standings, meleeSeriesNights, dir, people }, nights, games) {
   const boardOnly = meleeSeriesNights.length ? readRows(path.join(dir, 'melee/standings.json')) : [];
   for (const { player } of listedPlayers(boardOnly)) player.id = people.foldId(player.id);
   return cumulativeSnapshots({
     ...counted, moments: [...nights.slice(0, -1).map((night) => night.startAt), ALL_OF_IT],
-    standings: [...mainStandings, ...standings.filter((row) => row.game === 'Melee')], boardOnly,
+    standings: [...mainStandings, ...standings.filter((row) => row.game === 'Melee' && games.includes('Melee'))], boardOnly,
   });
 }
 
@@ -46,7 +46,9 @@ export function runsCard(page) {
   const { view, runs, addPopup } = page;
   if (runs.length < (view?.totals ? 1 : 2)) return null;
   const nights = numberedNights(runs);
-  const totals = runningTotals(page, nights);
+  // a series with a melee page of its own keeps melee's winners there
+  const games = page.otherGame ? [page.game] : ['Ultimate', ...(page.meleeRecords || !page.cfg.meleePage ? ['Melee'] : [])];
+  const totals = runningTotals(page, nights, games);
   const players = runs.length === 1 ? totals.map((by) => by.uniqueEntrants) : null;
   // bigger dots on the phone one, since they get tapped
   const svgs = wideAndNarrow(numberChart(runs, { players }), numberChart(runs, { width: 380, height: 300, dot: 5, players }));
@@ -66,7 +68,7 @@ export function runsCard(page) {
   return {
     id: 'runs', label: 'The series',
     html: card('runs', `The series: ${title}`,
-      `${runsPlayer(steps, totals)}<div class="scroll" id="runs-chart">${svgs}${ending}</div>`
+      `${runsPlayer(steps, totals, games)}<div class="scroll" id="runs-chart">${svgs}${ending}</div>`
       + runsTable(page)
       + (runs.length > 1 ? `<h3>Average attendance by series</h3>${chart}` : ''), '#f58518'),
   };

@@ -1,5 +1,5 @@
 // what the Monday Night SmashBall site says: its title, links, notes and pages. HANDOVER.md says how to change each
-const listOf = (what) => `Every ${what}, with a link to its start.gg page. Click any header to sort.`;
+const listOf = (what) => `Every ${what}.`;
 const onlyGame = (game) => `Only the ${game} brackets at Monday Night SmashBall that have sets on start.gg. `
   + `Every card counts ${game} only.`;
 
@@ -27,8 +27,7 @@ export default {
     'Every number here comes from start.gg. This is Monday Night SmashBall, a Buffalo local at Heart of the Game, from #1 to today.',
   ],
   numbersNote: 'This is every Monday Night SmashBall on start.gg. Each game or format at an event is its own bracket, which is why '
-    + 'there are more brackets than events. Sets and games come from the Ultimate and Melee brackets. '
-    + 'Click a number to see what\'s in it.',
+    + 'there are more brackets than events. Sets and games come from the Ultimate and Melee brackets.',
   // start.gg's names put the number after SmashBall, with or without a #. a number joined to letters or a $ is something else,
   // like SF6 or a $100 pot bonus. a title with no number is one past the night before
   numberedSeries: [

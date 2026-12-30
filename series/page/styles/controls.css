@@ -29,7 +29,8 @@
 #runs.waiting #runs-play {
   padding: 12px 36px;
   font-size: 17px;
-  background: linear-gradient(110deg, transparent 40%, rgb(255 255 255 / 35%) 50%, transparent 60%) 150% 0 / 250% 100% no-repeat var(--brand);
+  background: linear-gradient(110deg, transparent 40%, rgb(255 255 255 / 35%) 50%, transparent 60%) 150% 0 / 250% 100% no-repeat
+    var(--brand);
 }
 
 #runs.waiting #runs-now {
@@ -42,7 +43,9 @@
 
 @media (prefers-reduced-motion: no-preference) {
   #runs.waiting #runs-play {
-    transition: transform 0.2s, background-color 0.2s;
+    transition:
+      transform 0.2s,
+      background-color 0.2s;
     animation: shine 3.5s ease-in-out infinite;
   }
 

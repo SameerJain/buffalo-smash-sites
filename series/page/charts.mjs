@@ -17,7 +17,7 @@ export function barList(items, { labelW = 170, valueW = 4.5, max = Math.max(...i
     return `<div class="bar"><span class="bar-l" title="${esc(label)}">${esc(label)}${icon}</span>`
       + `<span class="bar-t" style="--w:calc((100% - ${valueW}em) * ${share})">`
       + `<span class="bar-f" style="background:${color}"></span>`
-      + `<span class="bar-h clickable" ${data} title="${esc(label)} — ${esc(shown)}"></span>`
+      + `<button type="button" class="bar-h clickable" ${data} aria-label="${esc(label)}: ${esc(shown)}"></button>`
       + `<span class="bar-v">${esc(shown)}</span></span></div>`;
   });
   return `<div class="bars" style="--lw:${labelW}px;--hit:44px">${rows.join('')}</div>`;
@@ -62,13 +62,13 @@ export function growthLine(points, { width = 900, compact = false } = {}) {
   const steps = points.slice(1).map((point) => ` H ${px(plot.x(point.startAt))} V ${px(plot.y(point.total))}`);
   const path = `M ${plot.point(from, points[0].total)}${steps.join('')}`;
   const dots = points.map(({ startAt, total, newPlayers, date, name }) => dot(plot.x(startAt), plot.y(total), {
-    color: '#9467bd', x: date, y: total, name, title: `${total} distinct players ever (+${newPlayers} new) — ${name} (${date})`,
+    color: '#9467bd', x: date, y: total, name, title: `${total} unique lifetime players (+${newPlayers} new) — ${name} (${date})`,
   }));
   return `${svgTag(width, height, compact ? 12 : 11)} ${plot.scale}>${plot.levels(Math.round, String)}`
     + newYears(from, to).map(plot.newYear).join('')
     + `<path d="${path}" fill="none" stroke="#9467bd" stroke-width="2"/>`
-    + `<path class="hit" data-series="distinct players ever" d="${path}" fill="none" ${HIT}/>${dots.join('')}`
-    + `<text x="${plot.x(from)}" y="14" fill="#9467bd">— distinct players ever (${last.total})</text></svg>`;
+    + `<path class="hit" data-series="unique lifetime players" d="${path}" fill="none" ${HIT}/>${dots.join('')}`
+    + `<text x="${plot.x(from)}" y="14" fill="#9467bd">— unique lifetime players (~${last.total})</text></svg>`;
 }
 
 // the small attendance chart on top of a year's popup, one dot a night and no scale

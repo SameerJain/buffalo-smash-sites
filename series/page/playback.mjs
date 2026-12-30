@@ -40,30 +40,30 @@ function winnersBoard(game, winners) {
 }
 
 const RUN_TOTALS = {
-  brackets: 'Brackets', nights: 'Events', uniqueEntrants: 'Unique lifetime players', sets: 'Recorded sets', games: 'Games played',
+  brackets: 'Brackets', nights: 'Events', uniqueEntrants: 'Unique lifetime players', sets: 'Sets', games: 'Games played',
 };
 // steps are [series, number, date, attendees, starts a new series, color], one for each night on the chart, and snapshots
-// what cumulativeSnapshots says by then
-export function runsPlayer(steps, snapshots) {
+// what cumulativeSnapshots says by then. they start on the page's own totals, so they stay hidden until something moves them
+export function runsPlayer(steps, snapshots, games = ['Ultimate', 'Melee']) {
   const { winners, ...totals } = snapshots.at(-1);
-  return `${controls('runs', steps)}<div id="runs-totals"><h3>Running totals, all games</h3>${tally('runs', RUN_TOTALS, totals)}`
+  return `${controls('runs', steps)}<div id="runs-totals" hidden><h3>Running totals</h3>${tally('runs', RUN_TOTALS, totals)}`
     + '<h3>Top winners so far</h3>'
     + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:0 24px">'
-    + `${winnersBoard('Ultimate', winners)}${winnersBoard('Melee', winners)}</div></div>`
+    + `${games.map((game) => winnersBoard(game, winners)).join('')}</div></div>`
     + inlineScript(call(playRuns, playback, tallyNumber, steps, snapshots));
 }
 
 const ATTENDANCE_TOTALS = {
-  events: 'Events', total: 'Total attendance', average: 'Average', biggest: 'Biggest crowd', players: 'Unique players',
+  events: 'Events', total: 'Total attendance', average: 'Average', biggest: 'Biggest crowd',
 };
-// steps are [startAt, date, attendees, name, different people so far], in date order
+// steps are [startAt, date, attendees, name], in date order
 export function attendancePlayer(steps) {
   let total = 0;
   let biggest = 0;
-  const numbers = steps.map(([, , people, , players], i) => {
+  const numbers = steps.map(([, , people], i) => {
     total += people;
     biggest = Math.max(biggest, people);
-    return { events: i + 1, total, average: Math.round(total / (i + 1)), biggest, players };
+    return { events: i + 1, total, average: Math.round(total / (i + 1)), biggest };
   });
   const classes = { button: ' class="playbtn"', slider: ' class="playrange"', now: ' class="playnow"' };
   return controls('att', steps, classes) + tally('att', ATTENDANCE_TOTALS, numbers.at(-1))

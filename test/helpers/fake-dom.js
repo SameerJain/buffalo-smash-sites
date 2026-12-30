@@ -40,6 +40,7 @@ export class FakeElement {
     if (name === 'hidden') this.hidden = true;
     if (name === 'id') this.id = value;
   }
+  removeAttribute(name) { delete this.attrs[name]; }
   getAttribute(name) { return this.attrs[name] ?? null; }
   hasAttribute(name) { return name in this.attrs || (name.startsWith('data-') && camel(name.slice(5)) in this.dataset); }
   addEventListener(type, listener) { (this.listeners[type] ??= []).push(listener); }
@@ -143,6 +144,7 @@ export function fakeDocument() {
   doc.head = new FakeElement('head', doc);
   doc.append(doc.head, doc.body);
   doc.createElement = (tag) => new FakeElement(tag, doc);
+  Object.defineProperty(doc, 'activeElement', { get: () => doc.focused });
   doc.getElementById = (id) => {
     if (!ids.has(id)) {
       const element = new FakeElement('div', doc);

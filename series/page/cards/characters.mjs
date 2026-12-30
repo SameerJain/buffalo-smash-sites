@@ -62,10 +62,10 @@ function matchupStats({ game, matchups: { chars, cells } }) {
     .map(([opponent, { games, wins }]) => [opponent, [games, wins]]))];
   const records = Object.fromEntries(Object.entries(cells).map(recordOf));
   const options = chars.map((name) => `<option>${esc(name)}</option>`).join('');
-  return `<h3>Matchup matrix (${chars.length} characters, every matchup in the data)</h3><h4>One character's matchups</h4>`
+  return '<h3>Matchups</h3>'
     + `<p><label>Character: <select id="mu-pick" class="picker">${options}</select></label></p>`
     + '<div class="scroll" id="mu-list"></div>'
-    + `<h4>Full matrix</h4><p><small>Color is the row character's winrate: ${swatches.join(' ')}</small></p>`
+    + `<h4>Every matchup</h4><p><small>Color is the row character's winrate: ${swatches.join(' ')}</small></p>`
     + `<div class="matrix" id="matrix-series">${scrollTable(headers, rows.join('\n'), { full: true })}</div>`
     + inlineScript(call(wireMatchups, records, winrateShade));
 }
@@ -95,12 +95,9 @@ function rosterCard({ game, series }) {
 export function charactersCard(page) {
   const { game, characters, coverage } = page;
   if (!characters.length) return rosterCard(page);
-  const covered = coverage.gamePercent == null
-    ? `${coverage.setPercent.toFixed(1)}% of sets include character data`
-    : `${coverage.gamePercent.toFixed(1)}% of scored games include both characters`;
   return {
     id: 'characters', label: 'Characters',
-    html: card('characters', `Characters (${game}) — ${covered}`,
+    html: card('characters', `${game} characters`,
       coverageNote(coverage) + characterStats(page) + matchupStats(page) + sharesByYear(page), '#4c78a8'),
   };
 }

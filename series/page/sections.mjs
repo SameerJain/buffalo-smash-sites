@@ -24,15 +24,15 @@ const SECTIONS = [
   ['Characters', [charactersCard]],
   ['Competition', [rivalriesCard, consistencyCard, upsetsCard, doublesSection, meleeCard, redemptionCard, sidesCard]],
   ['Community', [attendedCard, bothSeriesCard]],
-  ['Full List', [allEventsCard]],
+  ['Full list', [allEventsCard]],
   ['Wrapped', [archiveCard(YEAR)], { seasonal: YEAR }],
   ['Academic Year Wrapped', [archiveCard(SCHOOL_YEAR)], { seasonal: SCHOOL_YEAR }],
   ['About', [aboutCard]],
 ];
 // the one-offs page stays short: 8 casual tournaments carry no rates, trends, winner rankings or character stats worth
-// reading, so it keeps its explainer and lists
+// reading, so it keeps its explainer and one list
 const SLIM_SECTIONS = [
-  ['Tournaments', [doublesSection, recentCard, allEventsCard]],
+  ['Tournaments', [doublesSection, allEventsCard]],
   ['Attendance', [mapCard]],
   ['About', [aboutCard]],
 ];

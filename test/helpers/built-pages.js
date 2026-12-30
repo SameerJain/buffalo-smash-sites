@@ -56,5 +56,8 @@ export function rowsOf(html, from) {
 export const tilesOf = (html) => Object.fromEntries([...html.matchAll(/(?:data-k="([^"]+)")?><span>([^<]+)<\/span><b>([^<]*)<\/b>/g)]
   .map(([, key, label, value]) => [label, { key: key?.replaceAll('&amp;', '&'), value }]));
 
+// the page's own numbers. Wrapped has tiles by the same names
+export const pageTilesOf = (html) => tilesOf(html.replace(/data-k="wr:[^"]+"><span>/g, ''));
+
 export const sectionsOf = (page) => [...page.matchAll(/<div class="sectionhead">([^<]+)/g)].map((head) => head[1]);
 export const cardIdsOf = (page) => [...page.matchAll(/<div class="card" id="([^"]+)"/g)].map((card) => card[1]);
