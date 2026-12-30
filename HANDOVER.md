@@ -20,6 +20,8 @@ If a build stops with an error, the live sites stay as they were.
 |---|---|
 | Clips behind the Clips button | `node series/clips.mjs`, see Clips below |
 | The guide, photos, VODs, rankings, Melee, gear and contact buttons on UB Smash | `series/configs/ub-smash-windows.mjs`, see Buttons at the top below |
+| The guide, VODs and contact buttons on Monday Night SmashBall | `series/configs/monday-night-windows.mjs` |
+| Gear, etiquette and getting better, on both sites | `series/configs/shared-windows.mjs` |
 | The Ruleset button on both sites | `series/configs/ruleset.mjs` |
 | Page title and the line under it | `formalTitle` and `lede` in `series/configs/<site>.mjs` |
 | Discord, X, Twitch and other links at the top | `social` in `series/configs/<site>.mjs` |

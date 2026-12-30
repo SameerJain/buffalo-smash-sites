@@ -1,6 +1,6 @@
 // the Ultimate rules and stage list, which UB Smash and Monday Night SmashBall share. from is the event page they were read from
-const stage = (name, about, file) => ({
-  name, about, pic: { file: `stage-${file}.webp`, by: 'Nintendo', from: 'SmashWiki', url: 'https://www.ssbwiki.com/Stage' },
+const stage = (name, file) => ({
+  name, pic: { file: `stage-${file}.webp`, by: 'Nintendo', from: 'SmashWiki', url: 'https://www.ssbwiki.com/Stage' },
 });
 
 export const ruleset = (from, house = []) => ({
@@ -22,20 +22,20 @@ export const ruleset = (from, house = []) => ({
     {
       heading: 'Starter stages',
       stages: [
-        stage('Battlefield', 'Three platforms', 'battlefield'),
-        stage('Small Battlefield', 'Two platforms', 'small-battlefield'),
-        stage('Pokémon Stadium 2', 'Two platforms', 'pokemon-stadium-2'),
-        stage('Smashville', 'One platform that moves side to side', 'smashville'),
-        stage('Town and City', 'Platforms that come and go', 'town-and-city'),
+        stage('Battlefield', 'battlefield'),
+        stage('Small Battlefield', 'small-battlefield'),
+        stage('Pokémon Stadium 2', 'pokemon-stadium-2'),
+        stage('Smashville', 'smashville'),
+        stage('Town and City', 'town-and-city'),
       ],
     },
     {
       heading: 'Counterpick stages',
       text: ['These join the list after game 1.'],
       stages: [
-        stage('Final Destination', 'No platforms', 'final-destination'),
-        stage('Kalos Pokémon League', 'A platform on each side', 'kalos-pokemon-league'),
-        stage('Hollow Bastion', 'One platform in the middle', 'hollow-bastion'),
+        stage('Final Destination', 'final-destination'),
+        stage('Kalos Pokémon League', 'kalos-pokemon-league'),
+        stage('Hollow Bastion', 'hollow-bastion'),
       ],
     },
     { heading: 'Source', links: [from] },

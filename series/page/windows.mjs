@@ -12,7 +12,7 @@ const link = ({ name, url }) => `<a href="${esc(url)}">${esc(name)}</a>`;
 const image = (pic) => (pic ? `<img src="photos/${esc(pic.file)}" alt="" loading="lazy">` : '');
 const row = (each) => `<li${each.pic ? ' class="pictured"' : ''}>${image(each.pic)}${each.url ? link(each) : `<b>${esc(each.name)}</b>`}${each.note ? `<small>${esc(each.note)}</small>` : ''}</li>`;
 const list = (tag, items) => `<${tag}>${items.map((item) => `<li>${item}</li>`).join('')}</${tag}>`;
-const stage = ({ name, about, pic }) => `<li>${image(pic)}<b>${esc(name)}</b><small>${esc(about)}</small></li>`;
+const stage = ({ name, pic }) => `<li>${image(pic)}<b>${esc(name)}</b></li>`;
 
 const ranking = ({ season, names, from, url }) => `<li><h4>${esc(season)}</h4>${list('ol', names.map(esc))}`
   + `<small>From ${url ? link({ name: from, url }) : esc(from)}</small></li>`;

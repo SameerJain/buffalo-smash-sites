@@ -15,7 +15,7 @@ const photo = { file: 'a.webp', about: 'A <b>', by: 'Someone & co', from: 'X', u
 test('a window prints each kind of part, with nothing in it able to be html', () => {
   const parts = [
     { heading: 'H <i>', text: ['one'], list: ['two'], links: [{ name: 'L', url: 'https://a.test/?a&"b', note: 'why' }, { name: 'M', url: 'm.html' }, { name: 'N', pic: { ...photo, file: 'n.webp' } }] },
-    { stages: [{ name: 'Flat', about: 'None', pic: { ...photo, license: { name: 'CC0', url: 'https://cc.test/0' } } }, { name: 'Tall', about: 'One' }] },
+    { stages: [{ name: 'Flat', pic: { ...photo, license: { name: 'CC0', url: 'https://cc.test/0' } } }, { name: 'Tall' }] },
     { ranks: [{ season: 'Fall', names: ['<s>', 'B'], from: 'a post' }, { season: 'Spring', names: ['C'], from: 'X', url: 'https://x.com/b' }] },
     { photos: [photo, { ...photo, license: { name: 'CC BY', url: 'https://cc.test/' } }] },
   ];
