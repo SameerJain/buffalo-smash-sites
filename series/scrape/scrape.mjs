@@ -16,7 +16,7 @@ async function ask(text, variables) {
 }
 
 // every page of a list. one start.gg calls too complex gets asked for again as smaller pages
-export async function askAll(text, variables, perPage, pick) {
+async function askAll(text, variables, perPage, pick) {
   needToken();
   const getPage = pagesOf(text, variables, pick);
   const pages = await allPages((page) => fitPage(getPage, page, perPage));

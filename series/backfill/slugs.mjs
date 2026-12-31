@@ -11,7 +11,7 @@ const BATCH_SIZE = 20;
 const REQUEST_GAP = 4000;
 const SOURCE_FILE = /^(?:doubles\.json|attendance(?:-.*)?\.json|(?:.*-)?standings\.json|(?:.*-)?chars-by-event\.jsonl)$/;
 
-export function collectPlayerIds(value, ids = new Set()) {
+function collectPlayerIds(value, ids = new Set()) {
   if (!value || typeof value !== 'object') return ids;
   for (const [key, child] of Object.entries(value)) {
     if (['players', 'wPlayers', 'lPlayers'].includes(key) && Array.isArray(child)) {

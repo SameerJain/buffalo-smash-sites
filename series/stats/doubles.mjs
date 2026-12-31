@@ -2,7 +2,7 @@
 import path from 'node:path';
 import { readFolders, readJSON, SMASH_FOLDERS } from '../shared/files.mjs';
 import { dstr } from './dates.mjs';
-import { byDate, canonicalPlayers, doublesTeams, teamOf } from './doubles-teams.mjs';
+import { byNightStart, canonicalPlayers, doublesTeams, teamOf } from './doubles-teams.mjs';
 
 const DOUBLES_RE = /doubles|dubs|2v2/i;
 const GAMES = new Map([[1, 'Melee'], [1386, 'Ultimate']]);
@@ -111,7 +111,7 @@ export function extractDoubles({ tournaments = [], standings = [], sets = [], en
   const rowsOf = Map.groupBy(known, (row) => String(row.eventId));
   return [...everyEvent(tournaments, rowsOf)]
     .map(([id, { t, event }]) => doublesRow(t, event, rowsOf.get(id) ?? [], folded))
-    .filter(Boolean).sort(byDate);
+    .filter(Boolean).sort(byNightStart);
 }
 
 export const loadSeriesDoubles = (dir, { folded } = {}) => extractDoubles(readDoublesSources(dir), folded);
@@ -132,5 +132,5 @@ export function doublesAttendance(rows, otherRows, { folded, dayOf = dstr, leave
       if (!entrants.has(id) && !leaveOut.get(id)?.has(date)) entrants.set(id, { name: player.tag, players: [player] });
     }
   }
-  return [...nights.values()].map((night) => ({ ...night, entrants: [...night.entrants.values()] })).sort(byDate);
+  return [...nights.values()].map((night) => ({ ...night, entrants: [...night.entrants.values()] })).sort(byNightStart);
 }

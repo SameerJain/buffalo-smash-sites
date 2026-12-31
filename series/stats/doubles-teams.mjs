@@ -2,7 +2,7 @@
 import { isDq, personFinder } from './entrants.mjs';
 
 const byNumber = (a, b) => String(a).localeCompare(String(b), 'en', { numeric: true });
-export const byDate = (a, b) => (a.startAt ?? Infinity) - (b.startAt ?? Infinity) || byNumber(a.eventId, b.eventId);
+export const byNightStart = (a, b) => (a.startAt ?? Infinity) - (b.startAt ?? Infinity) || byNumber(a.eventId, b.eventId);
 
 // a team's players under their merged ids, each once and in a set order, so the same two always read as the same team
 export function canonicalPlayers(players = [], folded = new Map()) {
@@ -39,7 +39,7 @@ export function doublesTeams(rows) {
     if (!team.eventIds.includes(eventId)) team.eventIds.push(eventId);
     return team;
   };
-  for (const row of rows.toSorted(byDate)) {
+  for (const row of rows.toSorted(byNightStart)) {
     for (const entrant of row.entrants) recordOf(entrant, row);
     for (const standing of row.standings) {
       const team = recordOf(standing, row);

@@ -15,7 +15,7 @@ const twitchChannels = (cfg) => [cfg.social?.links.Twitch ?? []].flatMap((to) =>
   .map((url) => new URL(url).pathname.slice(1).toLowerCase());
 
 // a clip's from an event if someone made it that day or the day after, off the recording. nights is every saved event
-export function eventClips(clips, nights) {
+function eventClips(clips, nights) {
   const days = new Set(nights.map((night) => dstr(night.startAt)));
   return clips
     .filter(({ game, at }) => SMASH.has(game) && (days.has(dstr(at)) || days.has(dstr(at - DAY))))

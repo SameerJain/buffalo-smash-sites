@@ -94,7 +94,7 @@ export const writeRows = (file, rows) => (file.endsWith('.jsonl') ? writeJSONL(f
 // one run at a time. the Windows task won't start a second, but a run by hand can land on top of it. a lock whose run has
 // died, or is older than the task's 2 hour limit, gets replaced. gives back the release, or null if a run is going
 const LOCK_LIMIT_MS = 3 * 3600_000;
-export const stillRunning = (pid, kill = process.kill) => {
+const stillRunning = (pid, kill = process.kill) => {
   try {
     kill(pid, 0);
     return true;
