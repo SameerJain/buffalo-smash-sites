@@ -103,6 +103,12 @@ td {
   text-align: left;
 }
 
+/* a number on a colored cell sits inside the color, not against its edge */
+.shaded :is(th, td):not(:first-child),
+#mu-list :is(th, td):last-child {
+  padding-inline: 6px;
+}
+
 th {
   border-bottom-color: var(--fg);
   font-weight: 650;

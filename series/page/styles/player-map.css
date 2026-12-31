@@ -136,10 +136,6 @@ body.dark .player-map .pmap-legend i {
   margin-top: 10px;
 }
 
-.player-map summary {
-  cursor: pointer;
-}
-
 @media (max-width: 640px) {
   .player-map .pmap {
     height: 360px;

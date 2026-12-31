@@ -37,7 +37,7 @@ export function wireControls(document, window) {
     );
   }
 
-  for (const box of document.querySelectorAll('.toggles input')) {
+  for (const box of document.querySelectorAll('[data-t]')) {
     box.onchange = () => {
       for (const layer of document.querySelectorAll(`.attchart .${box.dataset.t}`)) layer.style.display = box.checked ? '' : 'none';
     };

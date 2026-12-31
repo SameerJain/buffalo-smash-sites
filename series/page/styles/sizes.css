@@ -173,6 +173,15 @@
   td {
     padding: 4px 8px 4px 0;
   }
+
+  /* a column a year, so it takes the matchup matrix's smaller text to fit */
+  .shaded {
+    font-size: 11px;
+  }
+
+  .shaded :is(th, td):not(:first-child) {
+    padding-inline: 3px;
+  }
 }
 
 /* the narrowest phones */

@@ -48,6 +48,15 @@ body.dark {
     padding-block: 7px;
   }
 
+  summary {
+    padding-block: 10px;
+  }
+
+  .toggles label {
+    display: inline-block;
+    padding-block: 10px;
+  }
+
   .tagmenu label {
     padding-block: 10px;
   }

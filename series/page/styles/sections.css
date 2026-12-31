@@ -12,8 +12,7 @@
   display: none;
 }
 
-.morebars summary,
-.fold summary {
+summary {
   cursor: pointer;
   font-size: 13px;
   color: var(--accent);

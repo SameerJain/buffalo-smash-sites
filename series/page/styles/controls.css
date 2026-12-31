@@ -108,7 +108,7 @@
 .playspeed select {
   font: inherit;
   font-size: 13px;
-  padding: 3px 4px;
+  padding: 5px 4px;
   border: 1px solid var(--control-line);
   border-radius: 2px;
   background: var(--card);

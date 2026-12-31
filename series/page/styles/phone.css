@@ -180,6 +180,11 @@
     overflow-wrap: anywhere;
   }
 
+  /* a long game's name would push the winner off the screen */
+  .wrap2 .pill {
+    white-space: normal;
+  }
+
   .matrix table {
     font-size: 11px;
   }

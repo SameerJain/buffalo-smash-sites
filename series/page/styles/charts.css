@@ -191,6 +191,11 @@ body.dark .scroll img.chead {
   filter: none;
 }
 
+/* start.gg's question mark is solid black */
+body.dark img.chead[src*='randomcharacter'] {
+  filter: invert(0.85);
+}
+
 .chart-narrow {
   display: none;
 }

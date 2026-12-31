@@ -50,7 +50,7 @@ export function multiline(lines, labels, { width, height }) {
       + `<polyline fill="none" stroke="${color}" stroke-width="2" points="${points.map((share, i) => plot.point(i, share)).join(' ')}"/>`
       + `${dots.join('')}</g>`;
   });
-  return `${svgTag(width, height, 11)}>${plot.levels((share) => share, percent)}${names.join('')}${drawn.join('')}</svg>`;
+  return `${svgTag(width, height, 11)}>${plot.levels((share) => share, (share) => `${Math.round(share * 100)}%`)}${names.join('')}${drawn.join('')}</svg>`;
 }
 
 // distinct players ever, as a step line since it only goes up at each event. compact is the phone version

@@ -26,7 +26,7 @@ export function attendedCard(page) {
     id: 'attended', label: 'Most events',
     html: card('attended', 'Most events attended',
       '<p><small>Playing more than one bracket on the same day counts once.</small></p>'
-      + '<p><label><input type="checkbox" id="fewtoggle"> hide players with 1–2 events</label></p>'
+      + '<div class="toggles"><label><input type="checkbox" id="fewtoggle"> hide players with 1–2 events</label></div>'
       + `<div class="scroll" id="attp-all">${chart(bars)}</div>`
       + `<div class="scroll" id="attp-regular" style="display:none">${chart(bars.filter((bar) => bar.value >= 3))}</div>`
       + filterInput('attended-q', 'attended-tbl', 'Search players…')

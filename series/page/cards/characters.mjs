@@ -63,7 +63,7 @@ function matchupStats({ game, matchups: { chars, cells } }) {
   const records = Object.fromEntries(Object.entries(cells).map(recordOf));
   const options = chars.map((name) => `<option>${esc(name)}</option>`).join('');
   return '<h3>Matchups</h3>'
-    + `<p><label>Character: <select id="mu-pick" class="picker">${options}</select></label></p>`
+    + `<div class="playbar"><label>Character: <select id="mu-pick" class="picker">${options}</select></label></div>`
     + '<div class="scroll" id="mu-list"></div>'
     + `<h4>Every matchup</h4><p><small>Color is the row character's winrate: ${swatches.join(' ')}</small></p>`
     + `<div class="matrix" id="matrix-series">${scrollTable(headers, rows.join('\n'), { full: true })}</div>`
@@ -77,7 +77,7 @@ function sharesByYear({ game, period, over: { counted, characters } }) {
   const rows = characters.map(({ name, shares }) =>
     `<tr><td>${esc(name)} ${charHead(game, name)}</td>${counted.map((year) => cell(shares[year])).join('')}</tr>`);
   const headers = `<th class="wr">Character</th>${counted.map((year) => `<th>${period.label(year)}</th>`).join('')}`;
-  return `<h3>Characters over time</h3>${scrollTable(headers, rows.join('\n'))}`;
+  return `<h3>Characters over time</h3>${scrollTable(headers, rows.join('\n'), { class: 'shaded' })}`;
 }
 
 // nobody has reported a character for some games on start.gg, so the roster stands in until someone does

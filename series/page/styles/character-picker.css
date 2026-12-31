@@ -3,6 +3,7 @@
   min-width: 0;
   max-width: 100%;
   color: var(--fg, #222);
+  font-size: 13px;
   overflow-wrap: anywhere;
 }
 
@@ -45,12 +46,16 @@
 
 .character-picker details {
   border: 1px solid var(--control-line, #ddd);
-  padding: 8px;
+  padding: 0 8px;
   min-width: 0;
 }
 
+.character-picker details[open] {
+  padding-bottom: 8px;
+}
+
 .character-picker summary {
-  cursor: pointer;
+  padding: 9px 0;
 }
 
 .character-picker .character-search {
