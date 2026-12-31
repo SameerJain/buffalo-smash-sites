@@ -40,6 +40,17 @@ export default {
     },
   },
   windows,
+  // where events are, by the building's name or a part of its address, with the map from the event's start.gg page. start.gg's api
+  // doesn't give those out, so a new room needs its own here, and until then the window at the top only says the address
+  place: {
+    address: 'Clemens Hall',
+    name: 'Clemens 120',
+    photo: {
+      file: 'venue-clemens-hall.webp',
+      about: 'Map of the way to Clemens 120. The lots circled in blue are the ones to park in, and red is the way to walk',
+      by: 'the organizers', from: 'SMASH ROYALE #53 on start.gg', url: 'https://www.start.gg/tournament/smash-royale-53/details',
+    },
+  },
   // vercel web analytics, which also has to be enabled on the ub-smash project
   analytics: true,
   academic: true,

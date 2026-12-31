@@ -5,11 +5,13 @@ import path from 'node:path';
 import test from 'node:test';
 import mnsb from '../../series/configs/monday-night-smashball.mjs';
 import ub from '../../series/configs/ub-smash-royale.mjs';
+import { whenWindow } from '../../series/page/when-where.mjs';
 import { copyPhotos, windowBoxes, windowButtons } from '../../series/page/windows.mjs';
 import { BUILT, MNSB, readMarkup, UB } from '../helpers/built-pages.js';
 import { tempFolder } from '../helpers/temp-folder.js';
 
-const SITES = [[UB, ub.windows], [MNSB, mnsb.windows]];
+// the When and where one is made from the saved events, and its picture is in the config
+const SITES = [[UB, ub], [MNSB, mnsb]].map(([site, { windows, place }]) => [site, [{ id: 'when', parts: [{ photos: [place.photo] }] }, ...windows]]);
 const photo = { file: 'a.webp', about: 'A <b>', by: 'Someone & co', from: 'X', url: 'https://x.com/a' };
 
 test('a window prints each kind of part, with nothing in it able to be html', () => {
@@ -64,4 +66,21 @@ test('a build keeps only the photos its windows show', (t) => {
   writeFileSync(path.join(saved, 'a.webp'), 'new');
   copyPhotos({ out, cfg: {} }, saved);
   assert.deepEqual(readdirSync(path.join(out, 'photos')), []);
+});
+
+test('When and where goes by the newest event in person, with the picture only while events are still at that place', (t) => {
+  // 2026-12-28 and 2027-01-04, 6:30pm in Buffalo
+  const last = { id: 1, name: 'Night 1', slug: 'tournament/1', startAt: 1798500600, venueAddress: '85 S Rossler Ave, Buffalo, NY' };
+  const next = { ...last, id: 2, name: 'Night 2', slug: 'tournament/2', startAt: 1799105400 };
+  const place = { address: '85 S Rossler Ave', name: 'The Shop', photo };
+  const open = (files) => {
+    const dir = tempFolder(t, Object.fromEntries(Object.entries(files).map(([file, rows]) => [`${file}.json`, rows])));
+    return whenWindow({ cfg: { place }, dir, series: {} }).flatMap(({ parts }) => [...parts[0].links.map(({ name }) => name), parts.length]);
+  };
+  const online = { ...last, id: 3, startAt: 1800000000, isOnline: true };
+  assert.deepEqual(open({ 'tournaments-events': [last], 'next-event': next }), ['Monday, 6:30 PM EST', 'The Shop, 85 S Rossler Ave, Buffalo, NY', 'Night 2', 2]);
+  assert.equal(open({ 'tournaments-events': [last], 'offweek-tournaments': [online], 'next-event': null })[2], 'Night 1');
+  const moved = open({ 'tournaments-events': [last], 'next-event': { ...next, venueName: 'New Hall', venueAddress: '1 Main St, Buffalo, NY' } });
+  assert.deepEqual(moved.slice(1), ['New Hall, 1 Main St, Buffalo, NY', 'Night 2', 1]);
+  assert.deepEqual(open({}), []);
 });

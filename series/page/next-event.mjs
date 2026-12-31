@@ -2,12 +2,17 @@
 import { endOf } from '../scrape/discover.mjs';
 import { esc } from './page.mjs';
 
-function placeOf({ isOnline, venueName, venueAddress, city, addrState }, homeNames) {
-  if (isOnline) return 'Online';
+// an event's building, by start.gg's name for it or the series' own, its address, and that address on Google Maps
+export function venueOf({ venueName, venueAddress, city, addrState }, homeNames = {}) {
   const address = venueAddress?.trim() || [city, addrState].filter(Boolean).join(', ');
   const known = homeNames[address.split(',')[0].trim()];
   const venue = venueName?.trim() || (known === 'N/A' ? '' : known);
-  const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+  return { venue, address, map: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}` };
+}
+
+function placeOf(event, homeNames) {
+  if (event.isOnline) return 'Online';
+  const { venue, address, map } = venueOf(event, homeNames);
   return [venue && `<b>${esc(venue)}</b>`, address && `<a href="${esc(map)}">${esc(address)}</a>`].filter(Boolean).join('<br>');
 }
 

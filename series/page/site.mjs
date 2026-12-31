@@ -19,6 +19,7 @@ import { popupsFor } from './popups.mjs';
 import { popupLists } from './scripts.mjs';
 import { IMAGES_POLICY, SERIES_HEADER_POLICY, withPolicy, writeDeployFiles } from './security.mjs';
 import { pageHtml } from './shell.mjs';
+import { whenWindow } from './when-where.mjs';
 import { copyPhotos } from './windows.mjs';
 
 // what a browser can hold on to without asking, in seconds: a year for the font and the clips, and a week for the character icons
@@ -52,6 +53,7 @@ export function buildSite(slug, options) {
   mkdirSync(path.join(page.out, 'lists'), { recursive: true });
   page.clips = clipsFor(page.series.url, withClips((db) => clipsOf(db, slug)));
   copyVideos(page);
+  page.cfg = { ...page.cfg, windows: [...whenWindow(page), ...(page.cfg.windows ?? [])] };
   copyPhotos(page);
   // before the lists are saved, since a card can still add to them while the page is put together
   const html = withPolicy(pageHtml(page), {

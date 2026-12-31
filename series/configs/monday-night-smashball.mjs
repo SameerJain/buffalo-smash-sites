@@ -12,6 +12,17 @@ export default {
   short: 'MNSB',
   // the invite on its start.gg pages is dead. this one is from 716Esports' page on X and doesn't expire
   windows,
+  // where events are, by a part of the address on start.gg, with the picture from the event's start.gg page. start.gg's api doesn't
+  // give those out, so a new venue needs its own here, and until then the window at the top only says the address
+  place: {
+    address: '85 S Rossler Ave',
+    name: 'Heart of the Game',
+    photo: {
+      file: 'venue-heart-of-the-game.webp', about: 'Heart of the Game from the parking lot, between Dollar General and Save A Lot',
+      by: 'the organizers', from: 'Monday Night SmashBall 194 on start.gg',
+      url: 'https://www.start.gg/tournament/monday-night-smashball-194-heart-of-the-game/details',
+    },
+  },
   social: {
     label: 'Follow',
     links: {

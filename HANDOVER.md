@@ -42,6 +42,7 @@ Text goes between quotes. If it has an apostrophe in it, use double quotes aroun
 Everything they open is text and links in `series/configs/ub-smash-windows.mjs`. Each semester, check:
 
 - **Beginner's guide:** the day, room and times.
+- **When and where:** the day, time and address are from the newest event on their own. The picture isn't. If events move, put the new one in `place` in `series/configs/<site>.mjs`. Until then the button only shows the address.
 - **Ruleset:** the rules and stage list on the newest event's start.gg page. Both sites share `series/configs/ruleset.mjs`, so give one its own copy if they ever differ.
 - **Contact:** who runs the events. Leave out personal emails and phone numbers.
 - **Past rankings:** add the new top 10 at the front of `ranks`, with where it was posted. The page doesn't show that part, it's there so you can check the list.

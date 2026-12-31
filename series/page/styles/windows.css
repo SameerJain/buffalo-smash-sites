@@ -158,7 +158,8 @@
   background: #fff;
 }
 
-body.dark .pictured img {
+body.dark .pictured img,
+body.dark .photos img {
   filter: brightness(0.85);
 }
 
