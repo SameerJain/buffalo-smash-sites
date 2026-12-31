@@ -6,6 +6,7 @@ import { loadLists } from './browser/lists.mjs';
 import { markLive } from './browser/live.mjs';
 import { highlightMatrix } from './browser/matchups.mjs';
 import { followMenu } from './browser/menu.mjs';
+import { isMarked, skipMarked } from './browser/not-me.mjs';
 import { wireControls } from './browser/page-controls.mjs';
 import { wirePopup } from './browser/popup.mjs';
 import { sortTables } from './browser/sort.mjs';
@@ -15,11 +16,7 @@ import { wireTables } from './browser/tables.mjs';
 // a page through one can't carry it, and only a script that does gets a hash in the page's policy. withPolicy strips it
 export const TRUSTED = `/*${randomBytes(16).toString('hex')}*/`;
 
-// vercel web analytics on plain html, which has no package to install: its queue, then its script. vercel only serves
-// that path once analytics is enabled on the project and it's deployed again. the page's policy has to allow both
 export const ANALYTICS_PATH = '/_vercel/insights/';
-export const ANALYTICS_TAGS = `<script>${TRUSTED}window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };`
-  + `</script><script defer src="${ANALYTICS_PATH}script.js"></script>`;
 
 // where Twitch keeps a picture of each stream that's on
 export const LIVE_PICTURES = 'https://static-cdn.jtvnw.net/previews-ttv/';
@@ -34,6 +31,13 @@ export const scriptJson = (value) => JSON.stringify(value).replace(/[<>&]|\p{Zl}
 const inPage = (value) => (typeof value === 'function' ? `(${value})` : scriptJson(value));
 export const call = (fn, ...args) => `(${fn})(${['document', 'window', ...args.map(inPage)].join(', ')});`;
 export const inlineScript = (...lines) => `<script>${TRUSTED}${lines.join('\n')}</script>`;
+
+// vercel web analytics on plain html, which has no package to install: its queue, then its script. vercel only serves
+// that path once analytics is enabled on the project and it's deployed again. the page's policy has to allow both
+export const ANALYTICS_TAGS = `${inlineScript(
+  'window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };',
+  call(skipMarked, isMarked),
+)}<script defer src="${ANALYTICS_PATH}script.js"></script>`;
 
 export const PAGE_SCRIPTS = [
   inlineScript(call(sortTables)),

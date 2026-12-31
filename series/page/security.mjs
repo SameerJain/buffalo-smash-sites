@@ -79,13 +79,14 @@ const NOT_PUBLIC = ['build.mjs', '.env*'];
 // every deploy reads these from the folder it uploads, so the builder writes them and a new series gets them too.
 // vercel applies every rule that matches, with the last one winning, so the images rule goes after the general one
 // vercel has a browser ask again about every file on every visit, so keep lists the paths that hardly change with how many
-// seconds it can hold on to them
-export function writeDeployFiles(folder, policy, imagesPolicy = null, keep = {}) {
+// seconds it can hold on to them. more is any other rules
+export function writeDeployFiles(folder, policy, imagesPolicy = null, keep = {}, more = []) {
   const headers = [{ source: '/(.*)', headers: securityHeaders(policy) }];
   if (imagesPolicy) headers.push({ source: '/images/(.*)', headers: [{ key: 'Content-Security-Policy', value: imagesPolicy }] });
   for (const [source, seconds] of Object.entries(keep)) {
     headers.push({ source, headers: [{ key: 'Cache-Control', value: `public, max-age=${seconds}` }] });
   }
+  headers.push(...more);
   writeFileSync(path.join(folder, 'vercel.json'), `${JSON.stringify({ headers }, null, 2)}\n`);
   writeFileSync(path.join(folder, '.vercelignore'), `${NOT_PUBLIC.join('\n')}\n`);
 }

@@ -13,6 +13,7 @@ import { writeDataFiles } from './data-files.mjs';
 import { copyIcons } from './images.mjs';
 import { linksFor } from './links.mjs';
 import { loadPage } from './load.mjs';
+import { NOT_ME_RULES, writeNotMe } from './not-me.mjs';
 import { workOut } from './numbers.mjs';
 import { popupsFor } from './popups.mjs';
 import { popupLists } from './scripts.mjs';
@@ -61,6 +62,7 @@ export function buildSite(slug, options) {
   });
   writeAtomic(path.join(page.out, page.listsFile), JSON.stringify(popupLists(page.popups)));
   writeAtomic(path.join(page.out, page.htmlFile), html);
-  writeDeployFiles(page.out, SERIES_HEADER_POLICY, IMAGES_POLICY, KEEP);
+  if (page.cfg.analytics) writeNotMe(page.out);
+  writeDeployFiles(page.out, SERIES_HEADER_POLICY, IMAGES_POLICY, KEEP, page.cfg.analytics ? NOT_ME_RULES : []);
   report(page);
 }

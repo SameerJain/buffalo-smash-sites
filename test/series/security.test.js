@@ -129,7 +129,7 @@ test('the deploy files carry the headers and keep the build script and tokens of
   for (const { outDir } of Object.values(readRegistry())) {
     const found = filesIn(outDir);
     assert.deepEqual([found.ignored, found.rules.slice(0, 2)], [ignored, rules], outDir);
-    assert.deepEqual(found.rules.slice(2).map(({ source }) => source), ['/fonts/(.*)', '/clips/(.*)', '/images/chars/(.*)'], outDir);
+    assert.deepEqual(found.rules.slice(2).map(({ source }) => source), ['/fonts/(.*)', '/clips/(.*)', '/images/chars/(.*)', '/not-me', '/not-me'], outDir);
   }
   writeDeployFiles(dir, SERIES_HEADER_POLICY, IMAGES_POLICY, { '/fonts/(.*)': 60 });
   assert.deepEqual(filesIn(dir).rules[2], { source: '/fonts/(.*)', headers: [{ key: 'Cache-Control', value: 'public, max-age=60' }] });
