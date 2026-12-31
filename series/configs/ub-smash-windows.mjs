@@ -164,7 +164,6 @@ const MELEE = {
   title: 'Melee',
   parts: [
     {
-      text: ['A lot of club events have Melee. Bring a GameCube controller, and ask in the Discord if there will be setups that week.'],
       photos: [MELEE_BANNER],
       links: [
         { name: 'UB Melee stats', url: 'melee.html', note: 'every UB Melee bracket on this site' },

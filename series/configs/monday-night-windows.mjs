@@ -114,9 +114,6 @@ const MELEE = {
   title: 'Melee',
   parts: [
     {
-      text: [
-        'Some events have a Melee bracket. As of December 2026, the last one was at #159 on April 6, 2026, so check the event page or ask in the Discord first. Bring a GameCube controller.',
-      ],
       links: [
         { name: 'MNSB Melee stats', url: 'melee.html', note: 'every MNSB Melee bracket on this site' },
         { ...DISCORD, note: 'ask if there will be Melee' },
