@@ -94,9 +94,13 @@ test('a deploy says what it did, and goes nowhere on a dry run or --no-deploy', 
   assert.match(said.at(-1), /skipped \(dry run\)/);
   assert.equal(await deploy('s', cfg, { noDeploy: true }), null);
   assert.match(said.at(-1), /skipped \(--no-deploy\)/);
-  assert.equal(await deploy('s', cfg, { send: async () => 'live' }), 42);
-  assert.match(said.at(-1), /https:\/\/x\.example is serving this build/);
-  await deploy('s', cfg, { send: async () => 'protected' });
+  const old = async () => null;
+  assert.equal(await deploy('s', cfg, { send: async () => 'live', live: old }), 42);
+  assert.match(said.at(-1), /https:\/\/x\.example is serving this build$/);
+  // a build without the change it was for
+  await deploy('s', cfg, { send: async () => 'live', live: async () => 'live' });
+  assert.match(said.at(-1), /is serving this build, the same page as before$/);
+  await deploy('s', cfg, { send: async () => 'protected', live: old });
   assert.match(said.at(-1), /deploy: protected/);
   await assert.rejects(deploy('s', cfg, { before: 100, send: fail('sent anyway') }), /counts 42 events and the live site has 100/);
 });

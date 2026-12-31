@@ -29,7 +29,11 @@ function openRepo(t) {
   const said = quiet(t);
   return {
     live, push, deployed, said,
-    tick: (result, { args = [], wait = async () => {} } = {}) => run(args, live, { wait, tests: async () => (Array.isArray(result) ? result.shift() : result), deploy: () => { deployed.push(['first', 'second', 'third'].filter((name) => existsSync(path.join(live, name))).at(-1)); return 0; } }),
+    tick: (result, { args = [], wait = async () => {}, status = 0, isLive = true } = {}) => run(args, live, {
+      wait, live: async () => isLive,
+      tests: async () => (Array.isArray(result) ? result.shift() : result),
+      deploy: () => { deployed.push(['first', 'second', 'third'].filter((name) => existsSync(path.join(live, name))).at(-1)); return status; },
+    }),
   };
 }
 
@@ -42,6 +46,21 @@ test('a push goes live once, after GitHub\'s tests pass, with its code pulled fi
   await tick([null, null, 'success']);
   await tick('success');
   assert.deepEqual(deployed, ['first', 'second']);
+});
+
+test('the log ends on what became of the newest push, and says live only once both sites serve it', async (t) => {
+  t.after(() => { process.exitCode = 0; });
+  const { push, tick, said } = openRepo(t);
+  await tick([null, 'success'], { wait: async () => assert.match(said.at(-1), /push \w+ first: not live yet/) });
+  assert.match(said.at(-1), /^LIVE on both sites: push \w+ first$/);
+  assert.equal(process.exitCode, 0);
+  push('second');
+  await tick('success', { isLive: false });
+  assert.match(said.at(-1), /^NOT live on both sites, see above: push \w+ second$/);
+  assert.equal(process.exitCode, 1);
+  push('third');
+  await tick('success', { status: 1 });
+  assert.match(said.at(-1), /^NOT live .* third$/);
 });
 
 test('a push that fails its tests stays off the sites until one that passes', async (t) => {

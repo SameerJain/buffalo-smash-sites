@@ -5,7 +5,8 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { ROOT, takeLock } from './shared/files.mjs';
+import { liveMatches } from './shared/deploy.mjs';
+import { readRegistry, ROOT, takeLock } from './shared/files.mjs';
 import { asScript } from './shared/script.mjs';
 
 const CHECKS = (commit) => `https://api.github.com/repos/SameerJain/buffalo-smash-sites/commits/${commit}/check-runs`;
@@ -32,7 +33,13 @@ async function testsOf(commit) {
 // its own process, so it runs the code that was just pulled
 const redeploy = (root) => spawnSync(process.execPath, ['series/refresh.mjs', '--deploy-only'], { cwd: root, stdio: 'inherit', windowsHide: true }).status;
 
-export async function run(args, root = ROOT, { tests = testsOf, deploy = redeploy, wait = sleep } = {}) {
+// what anyone opening the sites gets, against what was just built
+async function bothServe(root) {
+  const seen = await Promise.all(Object.values(readRegistry(root)).map(({ url, outDir }) => liveMatches(url, path.join(root, outDir))));
+  return seen.every((each) => each === 'live');
+}
+
+export async function run(args, root = ROOT, { tests = testsOf, deploy = redeploy, live = bothServe, wait = sleep } = {}) {
   const skipTests = args.includes('--skip-tests');
   const git = (...command) => execFileSync('git', command, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true }).trim();
   const until = async (tries, look) => {
@@ -50,13 +57,16 @@ export async function run(args, root = ROOT, { tests = testsOf, deploy = redeplo
   };
   const pushed = await until(PUSH_TRIES, newPush) ?? (skipTests ? git('rev-parse', 'origin/master') : null);
   if (!pushed) return console.log('nothing new on master');
+  const push = `push ${git('log', '-1', '--format=%h %s', pushed)}`;
+  // the log would end on the last push's good news until this one's tests are in
+  if (!skipTests) console.log(`--- ${new Date().toISOString()} ${push}: not live yet, waiting for GitHub's tests`);
   const result = skipTests ? 'success' : await until(TESTS_TRIES, () => tests(pushed)) ?? 'no answer';
 
   // a refresh or another push's deploy that's going finishes first
   const release = await until(LOCK_TRIES, () => takeLock(path.join(root, 'series/refresh.lock')));
   if (!release) return console.error('not deployed, series/refresh.lock was taken the whole time');
   if (!skipTests && isDone(pushed)) return release();
-  console.log(`--- ${new Date().toISOString()} push ${git('log', '-1', '--format=%h %s', pushed)}`);
+  console.log(`--- ${new Date().toISOString()} ${push}`);
   try {
     // each push gets one try. GitHub emails about failed tests, and the refresh tries a failed deploy again
     git('update-ref', DONE, pushed);
@@ -68,7 +78,9 @@ export async function run(args, root = ROOT, { tests = testsOf, deploy = redeplo
   } finally {
     release();
   }
-  process.exitCode = deploy(root);
+  const isLive = deploy(root) === 0 && await live(root);
+  console.log(`${isLive ? 'LIVE on both sites' : 'NOT live on both sites, see above'}: ${push}`);
+  process.exitCode = isLive ? 0 : 1;
 }
 
 asScript(import.meta.url, run);

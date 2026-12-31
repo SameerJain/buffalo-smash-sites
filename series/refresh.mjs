@@ -27,7 +27,7 @@ import { findNextEvent } from './scrape/discover.mjs';
 import { scrapeExtraGame } from './scrape/extra-games.mjs';
 import { getEntrants, getEvents, getSetResults, getTop8 } from './scrape/scrape.mjs';
 import { scrapeSeries } from './scrape/series.mjs';
-import { checkBuilt, checkNotShrunk, deployFolder, VERCEL_CLI } from './shared/deploy.mjs';
+import { checkBuilt, checkNotShrunk, deployFolder, liveMatches, VERCEL_CLI } from './shared/deploy.mjs';
 import { readJSON, readRegistry, ROOT, takeLock, writeJSON } from './shared/files.mjs';
 import { dueNow, openState, printStatus } from './shared/refresh-state.mjs';
 import { asScript } from './shared/script.mjs';
@@ -48,7 +48,7 @@ async function tryTo(slug, name, work) {
 }
 
 // uploads the built folder to its Vercel project, unless it's lost too many events. gives back how many it counts
-export async function deploy(slug, cfg, { dryRun = false, noDeploy = false, before = null, send = deployFolder } = {}) {
+export async function deploy(slug, cfg, { dryRun = false, noDeploy = false, before = null, send = deployFolder, live = liveMatches } = {}) {
   const command = `npx ${VERCEL_CLI} --prod in ${cfg.outDir}`;
   if (dryRun || noDeploy) {
     console.log(`[${slug}] deploy: skipped ${dryRun ? `(dry run), would run ${command}` : '(--no-deploy)'}`);
@@ -59,8 +59,10 @@ export async function deploy(slug, cfg, { dryRun = false, noDeploy = false, befo
   checkBuilt(folder);
   const events = checkNotShrunk(folder, before);
   console.log(`[${slug}] deploy: ${command}`);
+  // a build that missed the change it was for would match the live site just as well, so the log says when nothing changed
+  const isSame = cfg.url && await live(cfg.url, folder, { checks: 1 }) === 'live';
   const seen = await send(slug, folder, cfg.url);
-  console.log(`[${slug}] deploy: ${seen === 'live' ? `${cfg.url} is serving this build` : seen}`);
+  console.log(`[${slug}] deploy: ${seen === 'live' ? `${cfg.url} is serving this build${isSame ? ', the same page as before' : ''}` : seen}`);
   return events;
 }
 
