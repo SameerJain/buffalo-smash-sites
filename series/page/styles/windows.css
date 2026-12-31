@@ -125,7 +125,7 @@
 /* names alone fit side by side */
 .window .short {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   column-gap: 24px;
 }
 
@@ -167,6 +167,12 @@ body.dark .photos img {
 .pictured b {
   align-self: end;
   justify-self: start;
+}
+
+/* a name with no note under it */
+.pictured img + :last-child {
+  grid-row: span 2;
+  align-self: center;
 }
 
 .stages b {

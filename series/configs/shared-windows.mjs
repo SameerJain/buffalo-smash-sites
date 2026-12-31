@@ -27,7 +27,7 @@ export const GEAR = {
     },
     {
       heading: 'Third-party controllers',
-      list: ['Any third-party controller.'],
+      links: [{ name: 'Any third-party controller', pic: commons('playstation', 'Evan-Amos', 'DualShock_4') }],
     },
     {
       heading: 'Adapters',
@@ -41,7 +41,7 @@ export const GEAR = {
     },
     {
       heading: 'Mayflash',
-      list: ['Mayflash adapters and controllers.'],
+      links: [{ name: 'Mayflash adapters and controllers', url: 'https://www.mayflash.com/product/' }],
     },
     {
       heading: 'At an event',
