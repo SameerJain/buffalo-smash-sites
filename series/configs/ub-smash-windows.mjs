@@ -181,14 +181,6 @@ const CONTACT = {
   title: 'Contact the club',
   parts: [
     {
-      heading: 'Who runs it',
-      text: ['felix ran the Smash Royales in fall 2026.'],
-      links: [
-        { name: 'felix on start.gg', url: 'https://www.start.gg/user/17eb61f6' },
-        { name: 'Newest event page', url: `${EVENT}smash-royale-53`, note: 'has a contact for the person running it' },
-      ],
-    },
-    {
       heading: 'Reach the club',
       links: [
         { name: 'UB Esports Discord', url: DISCORD, note: 'ask in the Smash chat' },
