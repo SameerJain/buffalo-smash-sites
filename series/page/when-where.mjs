@@ -1,13 +1,10 @@
 // the When and where window: the day, time and place of the newest event, with a picture of the venue
-import path from 'node:path';
-import { readJSON, readRows } from '../shared/files.mjs';
 import { byStart } from '../stats/dates.mjs';
-import { venueOf } from './next-event.mjs';
+import { heldEvents, savedNext, venueOf } from './next-event.mjs';
 
 // goes by the next event, or the last one held when there's none up yet. it's the same on every page, and an online one has no place
 export function whenWindow({ cfg, dir, series }) {
-  const held = ['tournaments-events.json', 'offweek-tournaments.json'].flatMap((file) => readRows(path.join(dir, file)));
-  const newest = [...held, readJSON(path.join(dir, 'next-event.json'))].filter((event) => event && !event.isOnline).sort(byStart).at(-1);
+  const newest = [...heldEvents(dir), savedNext(dir)].filter((event) => event && !event.isOnline).sort(byStart).at(-1);
   if (!newest) return [];
   const inWords = (options) => new Intl.DateTimeFormat('en-US', { timeZone: series.schedule?.tz ?? 'America/New_York', ...options })
     .format(newest.startAt * 1000);

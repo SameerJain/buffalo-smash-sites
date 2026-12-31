@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { entry, main, waitForNetwork } from '../../series/refresh.mjs';
+import { entry, main, saveNextEvent, waitForNetwork } from '../../series/refresh.mjs';
 import { dueNow } from '../../series/shared/refresh-state.mjs';
 import { quiet } from '../helpers/series-startgg.js';
 import { tempFolder } from '../helpers/temp-folder.js';
@@ -34,6 +34,7 @@ function openTick(t, state = {}, deps = {}) {
       calls.ship.push([slug, options.before]);
       return 5;
     },
+    look: async () => false, pushed: () => true,
     steps: [['one', lookUp], ['two', async () => { await lookUp(); throw new Error('lookup broke'); }]],
     ...deps,
   };
@@ -82,6 +83,48 @@ test('nothing due is nothing done, --now runs it anyway, and naming a series run
   assert.deepEqual(calls.run, ['b']);
   assert.equal(await tick('nope'), 1);
   assert.match(log(), /unknown series "nope" \(known: a, b\)/);
+});
+
+test('a tick between runs looks for the next event, and only one that changed goes live', async (t) => {
+  const looked = [];
+  const look = async (slug) => {
+    looked.push(slug);
+    if (slug === 'a') throw new Error('start.gg is down');
+    return true;
+  };
+  const { tick, calls, saved, deps, log } = openTick(t, { a: { lastRun: justNow }, b: { lastRun: justNow } }, { look });
+  assert.equal(await tick(), 0);
+  assert.deepEqual([looked, calls.run, calls.built, calls.ship], [['a', 'b'], [], ['b'], [['b', null]]]);
+  assert.equal(saved().b.lastRun, justNow);
+  assert.match(log(), /\[a\] next event failed, trying again next run: start\.gg is down/);
+  // nobody's there to check it, so it never takes along work that isn't pushed
+  deps.pushed = () => false;
+  assert.equal(await tick(), 0);
+  assert.match(log(), /not looking for the next event/);
+  deps.pushed = () => true;
+  await tick('--dry-run');
+  await tick('--no-deploy');
+  assert.deepEqual([looked.length, calls.ship.length], [2, 1]);
+});
+
+test('the next event is only news when it changes, and one that\'s over stays until there\'s another', async (t) => {
+  quiet(t);
+  const dir = tempFolder(t, { 'organizer-profiles.json': { TO: 'user/to', Nobody: null } });
+  const night = { id: 1, name: 'Night 1', startAt: 1000, endAt: 2000 };
+  const save = (next, nowSec) => saveNextEvent('s', {}, { dir, nowSec, find: async (cfg, now, owners) => {
+    assert.deepEqual([...owners], ['user/to']);
+    return next;
+  } });
+  const saved = () => JSON.parse(readFileSync(path.join(dir, 'next-event.json'), 'utf8'));
+  assert.equal(await save(night, 500), true);
+  assert.equal(await save(night, 500), false);
+  // over, with nothing after it yet
+  assert.equal(await save(null, 2000), false);
+  assert.deepEqual(saved(), night);
+  // moved, then taken down before it happened
+  assert.equal(await save({ ...night, startAt: 1500 }, 500), true);
+  assert.equal(await save(null, 500), true);
+  assert.equal(saved(), null);
 });
 
 test('one series failing leaves the other to go ahead, and counts in a row', async (t) => {

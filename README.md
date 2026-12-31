@@ -47,7 +47,7 @@ node --env-file=.env series/watch.mjs monday-night-smashball
 node series/refresh.mjs --status
 ```
 
-To keep the sites current by themselves, have Windows Task Scheduler or cron run `series/refresh.mjs` without `--now` every 6 hours. It checks each series every 2 days and does nothing in between. Run it on one computer only, since two would save over each other.
+To keep the sites current by themselves, have Windows Task Scheduler or cron run `series/refresh.mjs` without `--now` every 6 hours. It checks each series every 2 days, and in between it only looks for the next event, which goes live if it's new. That look is skipped while the folder has changes that aren't on GitHub. Run it on one computer only, since two would save over each other.
 
 Deploying needs access to the two Vercel projects. To have a push to master go live by itself, run this once in the folder that deploys:
 

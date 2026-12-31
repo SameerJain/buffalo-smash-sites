@@ -8,7 +8,7 @@ import { inSeason, SCHOOL_YEAR, thisYearCard, YEAR } from './cards/wrapped.mjs';
 import { clipsBox, clipsButton, CROSS, icon } from './clips.mjs';
 import { windowBoxes, windowButtons } from './windows.mjs';
 import { liveBox } from './live-box.mjs';
-import { nextEventCard } from './next-event.mjs';
+import { heldEvents, nextEventCard, savedNext } from './next-event.mjs';
 import { esc, seriesSwitcher, socialLinks } from './page.mjs';
 import { ANALYTICS_TAGS, listsScript, PAGE_SCRIPTS } from './scripts.mjs';
 import { sectionsOf } from './sections.mjs';
@@ -64,7 +64,7 @@ const DARK_BUTTON = '<button id="darkbtn" aria-label="Dark mode" title="Dark mod
 
 export function pageHtml(page) {
   const { cfg, slug, registry, series, dir, view, listsFile } = page;
-  const next = nextEventCard(readJSON(path.join(dir, 'next-event.json')), { tz: series.schedule?.tz, homeNames: cfg.homeNames });
+  const next = nextEventCard(savedNext(dir), { last: heldEvents(dir).at(-1), tz: series.schedule?.tz, homeNames: cfg.homeNames });
   // the whole-history totals read before the view options that narrow them, so the numbers card sits above the controls and
   // not in the sections. the menu keeps its link, which lands on the card up top
   const numbers = numbersCard(page);

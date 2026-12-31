@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { nextEventCard } from '../../series/page/next-event.mjs';
 
-test('the next event card says what, when and where, and nothing at all without a link', () => {
+test('the next event card says what, when and where, and what the last one was with none coming up', () => {
   // 2026-11-09 7pm in Buffalo
   const startAt = 1794268800;
   const next = {
@@ -25,7 +25,16 @@ test('the next event card says what, when and where, and nothing at all without 
   assert.equal(card({ slug: '' }), '');
   // it stays up until the event ends, by start.gg's own end time when that makes sense
   assert.match(card({}, { now: startAt + 60 }), /nextevent/);
-  assert.equal(card({}, { now: startAt + 6 * 3600 }), '');
+  const over = card({}, { now: startAt + 6 * 3600 });
+  for (const text of ['<h2>Next event</h2>', 'Not listed here yet', '<dt>Last event</dt><dd>Monday Night SmashBall 186</dd>', 'Monday, November 9, 2026'])
+    assert.ok(over.includes(text), text);
+  assert.doesNotMatch(over, /hidden|Register/);
+  // the browser swaps to the same card when it ends on an open or an old page
+  assert.ok(card().includes(over.replace('nextevent">', `nextevent" hidden data-from="${startAt + 6 * 3600}" data-until="Infinity">`)));
+  // whichever of the two is newer is the last one
+  const last = { name: 'Night 185', slug: 't/185', startAt: startAt - 7 * 86_400 };
+  assert.match(nextEventCard(null, { last }), /Last event<\/dt><dd>Night 185/);
+  assert.match(card({}, { last, now: startAt + 6 * 3600 }), /Last event<\/dt><dd>Monday Night SmashBall 186/);
   assert.match(card({ endAt: startAt + 100 }), new RegExp(`data-until="${startAt + 100}"`));
   assert.match(card({ endAt: startAt - 100 }), new RegExp(`data-until="${startAt + 6 * 3600}"`));
   // a room's name goes above its address, from start.gg or the series' own list, and N/A means it doesn't know

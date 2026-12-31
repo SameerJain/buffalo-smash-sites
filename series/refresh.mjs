@@ -8,9 +8,9 @@
 //   --force       -> deploy even though the build counts far fewer events than the live site
 //   --status      -> print what the last runs did and whether anything's failing
 // schedules are in series.json as { everyDays, tz }. a Windows task ticks this every few hours and each series runs on the
-// first tick once that many days have gone by. deploys upload the built folders straight to Vercel, so a new night reaches the
-// pages with no commit or push
-import { spawn } from 'node:child_process';
+// first tick once that many days have gone by. the ticks in between only look for the next event, since a TO can post one any
+// day. deploys upload the built folders straight to Vercel, so a new night reaches the pages with no commit or push
+import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -23,7 +23,7 @@ import { backfillSlugs } from './backfill/slugs.mjs';
 import { VIEWER } from './configs.mjs';
 import { LINK_PREVIEWS, renderPreviews } from './page/preview.mjs';
 import { saveClips } from './scrape/clips.mjs';
-import { findNextEvent } from './scrape/discover.mjs';
+import { endOf, findNextEvent } from './scrape/discover.mjs';
 import { scrapeExtraGame } from './scrape/extra-games.mjs';
 import { getEntrants, getEvents, getSetResults, getTop8 } from './scrape/scrape.mjs';
 import { scrapeSeries } from './scrape/series.mjs';
@@ -41,7 +41,7 @@ const EXTRA_GAME_RECHECK_DAYS = 7;
 // some work the page can go up without. each piece asks again next run about whatever it missed
 async function tryTo(slug, name, work) {
   try {
-    await work();
+    return await work();
   } catch (err) {
     console.error(`[${slug}] ${name} failed, trying again next run:`, err);
   }
@@ -66,6 +66,19 @@ export async function deploy(slug, cfg, { dryRun = false, noDeploy = false, befo
   return events;
 }
 
+// saves the event that's next and says if that's news. one that's over stays until there's another, since the page names it as
+// the last event
+export async function saveNextEvent(slug, cfg, { dir = path.resolve(ROOT, cfg.researchDir), nowSec = secondsNow(), find = findNextEvent } = {}) {
+  const file = path.join(dir, 'next-event.json');
+  const profiles = readJSON(path.join(dir, 'organizer-profiles.json'), {});
+  const next = await find(cfg, nowSec, new Set(Object.values(profiles).filter(Boolean)));
+  const saved = readJSON(file, null);
+  console.log(`[${slug}] next event: ${next?.name ?? 'none posted'}`);
+  if (JSON.stringify(next) === JSON.stringify(saved) || (!next && endOf(saved) <= nowSec)) return false;
+  writeJSON(file, next);
+  return true;
+}
+
 // the main nights are saved by the time these run, so none of them can cost any
 async function scrapeExtras(slug, dir, cfg, recentIds) {
   const api = { getEvents, getTop8, getSetResults, getEntrants };
@@ -80,12 +93,7 @@ async function scrapeExtras(slug, dir, cfg, recentIds) {
     await tryTo(slug, 'clips', async () => console.log(`[${slug}] clips: ${await saveClips(slug, dir, VIEWER[slug])}`));
   }
   // what's saved stands if this fails, and an event that's started never shows anyway
-  await tryTo(slug, 'next event', async () => {
-    const profiles = readJSON(path.join(dir, 'organizer-profiles.json'), {});
-    const next = await findNextEvent(cfg, secondsNow(), new Set(Object.values(profiles).filter(Boolean)));
-    writeJSON(path.join(dir, 'next-event.json'), next);
-    console.log(`[${slug}] next event: ${next?.name ?? 'none posted'}`);
-  });
+  await tryTo(slug, 'next event', () => saveNextEvent(slug, cfg, { dir }));
 }
 
 // the build runs the data checks too
@@ -135,11 +143,16 @@ const LOOKUPS = [
   ['no-shows', backfillNoShows],
 ];
 
+// a look between runs deploys on its own, so it only happens while this folder has nothing that isn't on GitHub. data/ always
+// does, since a refresh doesn't commit
+const isPushed = () => spawnSync('git', ['diff', '--quiet', 'origin/master', '--', '.', ':!series/data'], { cwd: ROOT, windowsHide: true }).status === 0;
+
 // one tick: what's due gets scraped, built and deployed, and what's left from a failed deploy goes again. gives back the exit
 // code, so a failure of any one series still lets the others run
 export async function main(args, deps = {}) {
   const {
     registry = readRegistry(), stateFile = STATE_FILE, run = runSeries, rebuild = build, ship = deploy, steps = LOOKUPS, network = waitForNetwork,
+    look = saveNextEvent, pushed = isPushed,
   } = deps;
   const only = args.find((arg) => !arg.startsWith('--'));
   if (only && !registry[only]) {
@@ -159,7 +172,10 @@ export async function main(args, deps = {}) {
     return { slug, cfg: registry[slug], due, why };
   });
   const isDue = plans.some((plan) => plan.due);
-  if (isDue && !deployOnly && !dryRun) {
+  const isBetween = !deployOnly && !dryRun && !noDeploy && plans.some((plan) => !plan.due);
+  const isLooking = isBetween && pushed();
+  if (isBetween && !isLooking) console.log('not looking for the next event, since this folder has changes that aren\'t on GitHub');
+  if ((isDue || isLooking) && !deployOnly && !dryRun) {
     if (!process.env.STARTGG_TOKEN) {
       state.failed(plans[0].slug, new Error('no STARTGG_TOKEN, run it with --env-file=.env'));
       return 1;
@@ -200,8 +216,9 @@ export async function main(args, deps = {}) {
     const isPending = state.of(plan.slug).pendingDeploy && !dryRun && !noDeploy;
     // one series failing leaves the other's page to go ahead
     try {
-      if (deployOnly || (!plan.due && isPending)) await redeploy(plan);
-      else if (plan.due) await refresh(plan);
+      if (plan.due && !deployOnly) return await refresh(plan);
+      const isNews = isLooking && await tryTo(plan.slug, 'next event', () => look(plan.slug, plan.cfg));
+      if (deployOnly || isPending || isNews) await redeploy(plan);
     } catch (err) {
       state.failed(plan.slug, err);
       failed = true;
