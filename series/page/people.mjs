@@ -14,15 +14,17 @@ export function loadPeople(root) {
   const foldId = (id) => folded.get(String(id)) ?? id;
   const accountsOf = (id) => ghostsOf.get(String(foldId(id))) ?? [];
   const ownProfile = (id) => [id, foldId(id), ...accountsOf(id)].map((each) => profiles[each]).find(Boolean);
+  // a person's name goes to the account they use most. the popup choosing between accounts links each one's own
+  const profileOf = (id) => mainProfiles.get(String(foldId(id))) ?? ownProfile(id);
+  const nameOf = (id, fallback) => mainNames.get(String(foldId(id))) ?? fallback;
   return {
     ...identities,
     foldId,
     accountsOf,
-    nameOf: (id, fallback) => mainNames.get(String(foldId(id))) ?? fallback,
-    // a person's name goes to the account they use most. the popup choosing between accounts links each one's own
-    personLink: (id, tag) => profileLink(mainProfiles.get(String(foldId(id))) ?? ownProfile(id), tag),
+    nameOf,
+    personLink: (id, tag) => profileLink(profileOf(id), tag),
     accountLink: (id, tag) => profileLink(ownProfile(id), tag),
-    // the account this id played on, for a popup about that account's own results
-    accountSlug: (id) => ownProfile(id),
+    // who a popup is about, for the start.gg button by their name. a guest has no account, so no button
+    playerOf: (id, tag) => (profileOf(id) ? { name: nameOf(id, tag), slug: profileOf(id) } : undefined),
   };
 }

@@ -155,7 +155,7 @@ export function topTiles(page) {
 }
 
 // the NASB page has its own numbers: the night's other brackets say nothing about it
-function nasbTiles({ nasb: { played, board, entries, leaders, biggest }, addPopup }) {
+function nasbTiles({ nasb: { played, board, entries, leaders, biggest }, people, addPopup }) {
   const bracketLink = (row) => nightLink({ name: row.eventName, startAt: row.startAt, slug: row.eventSlug });
   const wins = count(leaders[0].wins, 'NASB win');
   addPopup('nasb:brackets', { title: `${count(played.length, 'NASB bracket')} played`, links: played.map(bracketLink) });
@@ -167,7 +167,7 @@ function nasbTiles({ nasb: { played, board, entries, leaders, biggest }, addPopu
     ],
   });
   addPopup('nasb:wins', leaders.length === 1
-    ? { title: `${leaders[0].tag} · ${wins}`, links: leaders[0].won.map(bracketLink) }
+    ? { title: `${leaders[0].tag} · ${wins}`, player: people.playerOf(leaders[0].id, leaders[0].tag), links: leaders[0].won.map(bracketLink) }
     : {
       title: `${count(leaders.length, 'player')} tied · ${wins} each`,
       links: leaders.flatMap(({ tag, won }) => won.map(bracketLink).map(underHeader(tag))),

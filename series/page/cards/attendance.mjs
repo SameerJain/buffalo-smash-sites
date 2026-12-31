@@ -11,7 +11,7 @@ import { attendancePlayer } from '../playback.mjs';
 const BLUE = '#1e40af';
 
 // every tournament in a year, with a mini attendance chart on top of the list, and who won how many of them
-function addYearPopups({ years, yearWord, cfg, addPopup }, prefix) {
+function addYearPopups({ years, yearWord, cfg, people, addPopup }, prefix) {
   for (const { key, year, editions, played, champions, best } of years) {
     addPopup(prefix + key, {
       title: `${year}${cfg.academic ? ` ${yearWord}` : ''} · ${count(editions, 'event')}`,
@@ -25,7 +25,7 @@ function addYearPopups({ years, yearWord, cfg, addPopup }, prefix) {
     });
     const most = count(best[0].won.length, 'tournament win');
     addPopup(`top:${prefix}${key}`, best.length === 1
-      ? { title: `${best[0].tag} · ${most} in ${year}`, links: best[0].won.map(nightLink) }
+      ? { title: `${best[0].tag} · ${most} in ${year}`, player: people.playerOf(best[0].id, best[0].tag), links: best[0].won.map(nightLink) }
       : { title: `${count(best.length, 'player')} tied · ${most} each in ${year}`, links: best.flatMap(wonBy((tag) => tag)) });
   }
 }

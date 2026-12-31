@@ -162,7 +162,7 @@ test('a chart layer\'s box shows and hides it, and what only shows for a while g
   assert.deepEqual(['started', 'soon'].map((id) => document.getElementById(id).textContent), ['Current event', 'Next event']);
 });
 
-const POPUP = '<div id="winmodal" style="display:none"><h3 id="winmodal-title"></h3><button id="winmodal-x"></button>'
+const POPUP = '<div id="winmodal" style="display:none"><h3 id="winmodal-title"></h3><a id="winmodal-profile" hidden></a><button id="winmodal-x"></button>'
   + '<div id="winmodal-list"></div></div>';
 const LINKS = [
   { n: 'Night 1', d: '2026-01-01', u: 'https://www.start.gg/tournament/one', g: 'Weekly', c: '#111' },
@@ -207,6 +207,20 @@ test('a number opens the list behind it, with each group under one header', () =
   title.textContent = '';
   nothing.click();
   assert.equal(title.textContent, '');
+});
+
+test('a popup about someone has a button to their start.gg account, and one about nobody has none', () => {
+  const { document } = popupPage('<i class="clickable" data-k="ann"></i><i class="clickable" data-k="all"></i>', {
+    ann: { title: 'Ann · 2 wins', player: { name: '<b>Ann', slug: 'user/aaa' }, links: [0] }, all: { title: 'Everything', links: [1] },
+  });
+  const [ann, all] = document.querySelectorAll('.clickable');
+  const profile = document.getElementById('winmodal-profile');
+  ann.click();
+  assert.deepEqual([profile.hidden, profile.getAttribute('href'), profile.getAttribute('aria-label')], [
+    false, 'https://www.start.gg/user/aaa', "Open <b>Ann's start.gg profile",
+  ]);
+  all.click();
+  assert.ok(profile.hidden && !profile.matches('a[href]'));
 });
 
 test('lists in a file come once the page is up, or on a click, and a failed one is tried again', async () => {

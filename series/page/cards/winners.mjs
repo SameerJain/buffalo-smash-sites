@@ -28,7 +28,7 @@ function winnerName({ id, tag }, page) {
     .filter((account) => accounts.nights.has(account.id));
   const wins = everyAccount.reduce((sum, account) => sum + (accounts.wins.get(account.id)?.length ?? 0), 0);
   addPopup(`pa:${id}`, {
-    title: `${tag} · ${count(wins, 'tournament win')} across ${everyAccount.length} accounts`,
+    title: `${tag} · ${count(wins, 'tournament win')} across ${everyAccount.length} accounts`, player: people.playerOf(id, tag),
     items: everyAccount.flatMap((account) => accountItems(account, page)),
   });
   return `<button type="button" class="sourcecell clickable" data-k="pa:${id}">${esc(tag)}</button> <small>(${everyAccount.length} accounts)</small>`;
@@ -55,7 +55,7 @@ function streakRows({ streaks, mainStandings, people, nightOf, runLink, opensNew
   return streaks.map(({ pid, tag, n, from, to, game, mark }, i) => {
     const won = mainStandings.filter((row) => row.game === game && row.startAt >= from && row.startAt <= to
       && row.standings.some(({ placement, players }) => placement === 1 && String(players[0].id) === pid));
-    const popup = { title: `${tag}${mark} · streak of ${n} (${dstr(from)} → ${dstr(to)})`, links: won.map((row) => runLink(nightOf(row))) };
+    const popup = { title: `${tag}${mark} · streak of ${n} (${dstr(from)} → ${dstr(to)})`, player: people.playerOf(pid, tag), links: won.map((row) => runLink(nightOf(row))) };
     // each date stays whole when the span wraps on a phone
     return `<tr><td>${people.personLink(pid, tag)}${mark}</td><td>${opensNew(`s:${i}`, n, popup)}</td>`
       + `<td><span class="nw">${dateHtml(from)}</span> → <span class="nw">${dateHtml(to)}</span></td></tr>`;

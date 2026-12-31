@@ -11,7 +11,7 @@ const MIN_EVENTS = 10;
 const FEW_EVENTS = 3;
 
 export function consistencyCard(page) {
-  const { meleeRecords, top8Players, mainStandings, playedLists, tagOf, personLink, resultLink, opens, opensNew } = page;
+  const { meleeRecords, top8Players, mainStandings, playedLists, people, tagOf, personLink, resultLink, opens, opensNew } = page;
   const steadyAt = (least) => top8Players.filter((player) => player.entered >= least && player.top8);
   const least = steadyAt(MIN_EVENTS).length ? MIN_EVENTS : FEW_EVENTS;
   const steady = steadyAt(least);
@@ -23,7 +23,7 @@ export function consistencyCard(page) {
   const rows = steady.map(({ id, tag, entered, top8, top8Rate, game: played, mark }, i) => {
     const links = brackets.filter((row) => (!meleeRecords || row.game === played) && lists.get(row.eventId)?.has(id)).map((row) => resultLink(row));
     return `<tr><td>${i + 1}</td><td>${personLink(id, tag)}${mark}</td>`
-      + `<td>${opensNew(`${label}:${id}${mark}:${eventIds}`, entered, { title: `${tagOf(id)}${mark} · ${label}`, links })}</td>`
+      + `<td>${opensNew(`${label}:${id}${mark}:${eventIds}`, entered, { title: `${tagOf(id)}${mark} · ${label}`, player: people.playerOf(id, tag), links })}</td>`
       + `<td>${opens(`top8:${id}${mark}`, top8)}</td><td data-v="${top8Rate.toFixed(4)}">${Math.round(top8Rate * 100)}%</td></tr>`;
   });
   const headers = '<th>#</th><th class="tx">Player</th><th>Events</th><th>Top 8s</th><th>Top-8 rate</th>';

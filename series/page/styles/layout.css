@@ -98,6 +98,18 @@ html.popup-open body {
   touch-action: none;
 }
 
+/* a player's start.gg button sits right by their name, with the way out at the far end */
+#winmodal-profile {
+  flex: none;
+  margin-right: auto;
+  padding: 6px 12px;
+  font-size: 14px;
+}
+
+#winmodal-profile[hidden] {
+  display: none;
+}
+
 #winmodal > div {
   overscroll-behavior: contain;
   touch-action: pan-y;

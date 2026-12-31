@@ -137,7 +137,7 @@ const KINDS = { events: 'event', wins: 'win', top8: 'top 8' };
 const OWN_KEYS = { events: 'e', wins: 'p1', top8: 'top8' };
 
 // this series' numbers open the lists it already has. the others' lists get built here, only for the people in both
-function addOtherSeriesPopups({ inBothSeries, otherSeries, allSeries, resultLink, addPopup }) {
+function addOtherSeriesPopups({ inBothSeries, otherSeries, allSeries, people, resultLink, addPopup }) {
   for (const { slug, tournaments, entrantRows, standings } of otherSeries) {
     const nights = new Map(tournaments.map((t) => [t.id, t]));
     const found = [
@@ -152,7 +152,7 @@ function addOtherSeriesPopups({ inBothSeries, otherSeries, allSeries, resultLink
     const { label } = allSeries.find((each) => each.slug === slug);
     for (const { id, tag } of inBothSeries) for (const [kind, word] of Object.entries(KINDS)) {
       const own = links.get(`${kind}:${id}`)?.map(({ link }) => link);
-      if (own) addPopup(`x:${slug}:${kind}:${id}`, { title: `${tag} · ${label} · ${count(own.length, word)}`, links: own });
+      if (own) addPopup(`x:${slug}:${kind}:${id}`, { title: `${tag} · ${label} · ${count(own.length, word)}`, player: people.playerOf(id, tag), links: own });
     }
   }
 }
@@ -165,7 +165,7 @@ export function bothSeriesCard(page) {
   const keyOf = (series, kind, id) => (series.slug === slug ? `${OWN_KEYS[kind]}:${id}` : `x:${series.slug}:${kind}:${id}`);
   // a total reads the same lists as the series next to it, so its numbers can't disagree with theirs
   const total = ({ id, tag }, kind, value) => (value ? opensNew(`xt:${kind}:${id}`, value, {
-    title: `${tag} · both series · ${count(value, KINDS[kind])}`, from: allSeries.map((series) => keyOf(series, kind, id)),
+    title: `${tag} · both series · ${count(value, KINDS[kind])}`, player: people.playerOf(id, tag), from: allSeries.map((series) => keyOf(series, kind, id)),
   }) : '0');
   const rows = inBothSeries.map((player, i) => {
     const each = allSeries.map((series) => `<td>${opens(keyOf(series, 'events', player.id), player.per[series.slug].events)}</td>`);

@@ -48,6 +48,10 @@ body.dark {
     padding-block: 7px;
   }
 
+  #winmodal-profile {
+    padding-block: 10px;
+  }
+
   small {
     font-size: max(11px, 0.83em);
   }

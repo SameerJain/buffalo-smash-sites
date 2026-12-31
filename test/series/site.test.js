@@ -90,10 +90,11 @@ test('a UB page keeps the lists behind its popups in a file of their own', (t) =
   assert.ok(popups['metric:events'].links.every((number) => links[number].u));
 });
 
-test('a player popup links to their start.gg account when they have one', (t) => {
-  const { root } = build(t, { 'notes/player-slugs.json': { 1: 'user/aaa', 2: null } }, 'ub-smash-royale');
+test('a player popup names their start.gg account when they have one, and the one they use most', (t) => {
+  // a merge goes by the older account, and P1 never entered with that one
+  const merged = { 'series/player-aliases.json': { P1: [0, 1] }, 'notes/player-slugs.json': { 0: 'user/old', 1: 'user/main', 2: null } };
+  const { root } = build(t, merged, 'ub-smash-royale');
   const { popups } = JSON.parse(readFileSync(path.join(root, 'out/lists/index.json'), 'utf8'));
-  const items = Object.values(popups).flatMap((p) => p.items ?? []).join('\n');
-  assert.match(items, /href="https:\/\/www\.start\.gg\/user\/aaa"[^>]*>Start\.gg profile<\/a>/);
-  assert.doesNotMatch(items, /start\.gg\/user\/(bbb|null|undefined)/);
+  for (const key of ['e:0', 'p1:0', 'top8:0']) assert.deepEqual(popups[key].player, { name: 'P1', slug: 'user/main' }, key);
+  for (const key of ['e:2', 'p1:2', 'top8:2']) assert.ok(popups[key] && !popups[key].player, key);
 });

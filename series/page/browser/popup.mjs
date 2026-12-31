@@ -5,6 +5,7 @@ export function wirePopup(document, window, popups, links, load) {
   // a finger can't land on a dot a few pixels wide, so on a touch screen a tap takes the nearest one
   const TAP_PX = 24;
   const popup = document.getElementById('winmodal');
+  const profile = document.getElementById('winmodal-profile');
   const list = document.getElementById('winmodal-list');
   const closeButton = document.getElementById('winmodal-x');
   let openedFrom = null;
@@ -56,9 +57,16 @@ export function wirePopup(document, window, popups, links, load) {
     return items.map((item) => row(item)).join('') + html + linkRows(numbers) + sets.map(setRow).join('');
   }
 
-  function show(source, title) {
+  function show(source, title, player) {
     openedFrom = source;
     document.getElementById('winmodal-title').textContent = title;
+    profile.hidden = !player;
+    // without an address it's not a stop for tab either
+    if (!player) profile.removeAttribute('href');
+    else {
+      profile.setAttribute('href', `https://www.start.gg/${player.slug}`);
+      profile.setAttribute('aria-label', `Open ${player.name}'s start.gg profile`);
+    }
     popup.style.display = 'block';
     document.documentElement.classList.toggle('popup-open', true);
     closeButton.focus();
@@ -82,7 +90,7 @@ export function wirePopup(document, window, popups, links, load) {
       line.textContent = text;
       list.append(line);
     }
-    show(source, info ? info.title : name || x);
+    show(source, info ? info.title : name || x, info?.player);
   }
 
   function close() {

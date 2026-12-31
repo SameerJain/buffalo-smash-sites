@@ -4,7 +4,7 @@ import { wilson } from '../stats/characters.mjs';
 import { dstr } from '../stats/dates.mjs';
 import { entrantIds, inTop8, standingId } from '../stats/entrants.mjs';
 import { byGame } from './games.mjs';
-import { esc, startggLink } from './page.mjs';
+import { esc } from './page.mjs';
 import { nightLink } from './links.mjs';
 
 // the results in some brackets by player, as { placement, link }
@@ -23,31 +23,25 @@ function placementPopups(page) {
   const players = byGame(page, mainStandings, (rows) => [...resultsBy(rows, resultLink)].map(([id, results]) => ({ id, results })));
   for (const { id, results, mark } of players) {
     const name = `${tagOf(id)}${mark}`;
-    const slug = people.accountSlug(id);
-    const items = slug ? [startggLink(slug, 'Start.gg profile')] : [];
+    const player = people.playerOf(id, tagOf(id));
     const places = Map.groupBy(results.toSorted((a, b) => a.placement - b.placement), (result) => result.placement);
     for (const [place, placed] of places) {
       const links = placed.map((result) => result.link);
-      popups[`p${place}:${id}${mark}`] = { title: `${name} · ${ordinal(place)} · ${count(links.length, 'result')}`, items, links };
+      popups[`p${place}:${id}${mark}`] = { title: `${name} · ${ordinal(place)} · ${count(links.length, 'result')}`, player, links };
     }
     const links = [...places.values()].flat().map((result) => result.link);
-    popups[`top8:${id}${mark}`] = { title: `${name} · ${count(links.length, 'top 8')}`, items, links };
+    popups[`top8:${id}${mark}`] = { title: `${name} · ${count(links.length, 'top 8')}`, player, links };
   }
   return popups;
 }
 
 // every event each person came to
-function enteredPopups(prefix, entered, rows, nightOf, slugOf) {
+function enteredPopups(prefix, entered, rows, nightOf, people) {
   const entries = rows.flatMap((row) => [...entrantIds(row).keys()].map((id) => ({ id, link: nightLink(nightOf(row)) })));
   const links = Map.groupBy(entries, ({ id }) => id);
-  return Object.fromEntries(entered.map(({ id, tag, events }) => {
-    const slug = slugOf(id);
-    return [`${prefix}:${id}`, {
-      title: `${tag} · entered ${count(events, 'event')}`,
-      items: slug ? [startggLink(slug, 'Start.gg profile')] : [],
-      links: links.get(id).map(({ link }) => link),
-    }];
-  }));
+  return Object.fromEntries(entered.map(({ id, tag, events }) => [`${prefix}:${id}`, {
+    title: `${tag} · entered ${count(events, 'event')}`, player: people.playerOf(id, tag), links: links.get(id).map(({ link }) => link),
+  }]));
 }
 
 // a character's popup carries its sample: games, players, wins, winrate and the 95% range
@@ -81,7 +75,7 @@ export function popupsFor(page) {
   const { entered, attendanceRows, nightOf, resultLink, tagOf, people } = page;
   const popups = {
     ...placementPopups(page),
-    ...enteredPopups('e', entered, attendanceRows, nightOf, (id) => people.accountSlug(id)),
+    ...enteredPopups('e', entered, attendanceRows, nightOf, people),
     ...characterPopups(page),
   };
   // a value that opens its popup, or just the value when there's nothing behind it
@@ -122,11 +116,8 @@ export function popupsFor(page) {
         const links = (results.get(id) ?? []).filter(({ placement }) => kind === 'top8' || placement === 1).map(({ link }) => link);
         if (!links.length) return '0';
         const amount = count(links.length, kind === 'win' ? 'win' : 'top 8');
-        const slug = people.accountSlug(id);
         return opensNew(`${prefix}:${kind}:${id}`, links.length, {
-          title: `${tag} · ${label} · ${amount}`,
-          items: slug ? [startggLink(slug, 'Start.gg profile')] : [],
-          links,
+          title: `${tag} · ${label} · ${amount}`, player: people.playerOf(id, tag), links,
         });
       };
     },
