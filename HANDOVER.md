@@ -46,6 +46,7 @@ Everything they open is text and links in `series/configs/ub-smash-windows.mjs`.
 - **Ruleset:** the rules and stage list on the newest event's start.gg page. Both sites share `series/configs/ruleset.mjs`, so give one its own copy if they ever differ.
 - **Contact:** who runs the events. Leave out personal emails and phone numbers.
 - **Past rankings:** add the new top 10 at the front of `ranks`, with where it was posted. The page doesn't show that part, it's there so you can check the list.
+- **SchuStats** (only Monday Night SmashBall): the posts are in `series/data/monday-night-smashball/schustats.json`, and new ones have to be added by hand. Copy an entry and change it. `id` is the number at the end of the post's address. `player` is optional: it makes the name after "goes to" open that player's popup, and its `id` is their start.gg player number. Each picture is a .webp in `series/data/photos/`, 1200 pixels wide so its small print can be read.
 - **VODs:** add new videos at the front of their list, by the part of the YouTube address after `v=`.
 - **Photos:** put a small copy (.webp, about 100 KB) in `series/data/photos/`, then copy an entry in `photos` and change it. Every photo needs who made it and a link to where it's from. Ask people before you put up a photo of them. The small pictures in Controllers and Ruleset work the same way: a `gear-` or `stage-` file, and a `pic` on the item. The page doesn't show who made the small ones, so only use a picture whose license doesn't need a credit.
 
@@ -61,7 +62,7 @@ It won't add the same link or the same file twice. It can't tell when a new reco
 
 Clips from Twitch also pick themselves: every refresh looks at the Twitch channels in `social`, keeps the Smash clips made on an event's day or the day after, and shows the 32 most viewed. Nobody checks new clips before they show up, so look through them now and then.
 
-Vercel limits how much a free site can upload in one deploy, about 100 MB. Monday Night SmashBall is around 87 MB and UB Smash around 70, so there's room for about 5 more short videos on the first and 15 on the second. A video off Discord is often a blurry copy, so look for the original first: 716esports has clips on Twitch, and [The ABB Rchive](https://www.youtube.com/@abbrchive) has Monday Night SmashBall's sets on YouTube. Links to Twitch and X take no room.
+Vercel limits how much a free site can upload in one deploy, about 100 MB. A bigger one fails. Monday Night SmashBall is around 96 MB and UB Smash around 74, so there's room for only 1 or 2 more short videos on the first and about 12 on the second. A video off Discord is often a blurry copy, so look for the original first: 716esports has clips on Twitch, and [The ABB Rchive](https://www.youtube.com/@abbrchive) has Monday Night SmashBall's sets on YouTube. Links to Twitch and X take no room.
 
 If someone deletes a clip from Twitch or X, its player shows an error, so hide it.
 

@@ -16,6 +16,7 @@ import { loadPage } from './load.mjs';
 import { NOT_ME_RULES, writeNotMe } from './not-me.mjs';
 import { workOut } from './numbers.mjs';
 import { popupsFor } from './popups.mjs';
+import { schuWindow } from './schustats.mjs';
 import { popupLists } from './scripts.mjs';
 import { IMAGES_POLICY, SERIES_HEADER_POLICY, withPolicy, writeDeployFiles } from './security.mjs';
 import { pageHtml } from './shell.mjs';
@@ -53,7 +54,7 @@ export function buildSite(slug, options) {
   mkdirSync(path.join(page.out, 'lists'), { recursive: true });
   page.clips = clipsFor(page.series.url, withClips((db) => clipsOf(db, slug)));
   copyVideos(page);
-  page.cfg = { ...page.cfg, windows: [...whenWindow(page), ...(page.cfg.windows ?? [])] };
+  page.cfg = { ...page.cfg, windows: [...whenWindow(page), ...schuWindow(page), ...(page.cfg.windows ?? [])] };
   copyPhotos(page);
   // before the lists are saved, since a card can still add to them while the page is put together
   const html = withPolicy(pageHtml(page), {

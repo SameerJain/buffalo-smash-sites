@@ -195,3 +195,73 @@ body.dark .photos img {
   width: 100%;
   margin-bottom: 6px;
 }
+
+/* posts from X, each with its pictures side by side */
+.window .posts {
+  padding: 0;
+  list-style: none;
+}
+
+.window .posts > li {
+  max-width: none;
+  margin: 0;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+
+.window .posts h3 {
+  margin: 0;
+}
+
+/* where the post breaks a line */
+.window .posts p {
+  white-space: pre-line;
+}
+
+.shots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(45%, 220px), 1fr));
+  gap: 10px;
+  margin: 10px 0 8px;
+}
+
+.shots > button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.shots > button img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  background: var(--head);
+}
+
+/* the whole picture at once. on a phone, pinch to read the small print */
+.shot {
+  padding: 0;
+  border: 0;
+  background: var(--card);
+}
+
+.shot::backdrop {
+  background: rgb(40 42 46 / 75%);
+}
+
+.shot img {
+  max-width: 100vw;
+  max-height: calc(100dvh - 32px);
+}
+
+.shot .cross {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  border: 1px solid var(--control-line);
+  border-radius: 2px;
+  background: var(--card);
+  color: var(--fg);
+  cursor: pointer;
+}

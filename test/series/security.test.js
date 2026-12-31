@@ -16,7 +16,8 @@ import { BUILT, readPage } from '../helpers/built-pages.js';
 import { quiet } from '../helpers/series-startgg.js';
 import { tempFolder } from '../helpers/temp-folder.js';
 
-const sha = (text) => `'sha256-${createHash('sha256').update(text).digest('base64')}'`;
+// a browser reads windows line endings as plain ones before it checks a script
+const sha = (text) => `'sha256-${createHash('sha256').update(text.replaceAll('\r\n', '\n')).digest('base64')}'`;
 const page = (body) => `<!DOCTYPE html>\n<html><head><meta charset="utf-8"><title>t</title></head><body>${body}</body></html>`;
 const built = (script) => `<script>${TRUSTED}${script}</script>`;
 // one part of a policy, as the list of what it allows
