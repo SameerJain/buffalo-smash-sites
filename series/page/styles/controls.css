@@ -148,6 +148,46 @@
 .tagfilter {
   width: auto;
   max-width: 100%;
+  cursor: pointer;
+}
+
+.tagfilter::after {
+  content: ' ▾';
+}
+
+.tagmenu label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px 6px 12px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.tagmenu label:hover {
+  background: var(--headhov);
+}
+
+.tagmenu input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.tagspicked {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tagspicked button {
+  font: inherit;
+  font-size: 13px;
+  padding: 5px 10px;
+  border: 1px solid var(--control-line);
+  border-radius: 2px;
+  background: var(--head);
+  color: var(--fg);
+  cursor: pointer;
 }
 
 /* charts fill their card and shrink to it, so a phone never scrolls sideways to see one */

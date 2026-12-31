@@ -30,17 +30,43 @@ export function wireTables(document) {
 
   for (const box of document.querySelectorAll('input.tablefilter')) {
     const table = document.getElementById(box.dataset.table);
-    const menu = document.querySelector(`select[data-table="${box.dataset.table}"]`);
+    const menu = document.getElementById(`${box.dataset.table}-tags`);
+    const tags = menu ? [...menu.querySelectorAll('input')] : [];
+    const pickedTags = () => tags.filter((tag) => tag.checked);
     const filter = () => {
       const query = box.value.trim().toLowerCase();
-      const tag = menu?.value;
-      // the whole tag has to match, since Ultimate is also in Ultimate Doubles
-      const isTagged = (row) => !tag || [...row.querySelectorAll('.pill')].some((pill) => pill.textContent === tag);
-      if (!query && !tag && table.showRows) table.showRows();
+      const wanted = pickedTags().map((tag) => tag.value);
+      // any picked tag will do. the whole tag has to match, since Ultimate is also in Ultimate Doubles
+      const isTagged = (row) => !wanted.length || [...row.querySelectorAll('.pill')].some((pill) => wanted.includes(pill.textContent));
+      if (!query && !wanted.length && table.showRows) table.showRows();
       else for (const row of dataRows(table)) show(row, row.textContent.toLowerCase().includes(query) && isTagged(row));
     };
     box.addEventListener('input', filter);
-    menu?.addEventListener('change', filter);
+    if (!menu) continue;
+
+    const opener = document.querySelector(`[popovertarget="${menu.id}"]`);
+    const chips = opener.parentNode.querySelector('.tagspicked');
+    const offButton = (text, label, off) => {
+      const button = document.createElement('button');
+      button.textContent = text;
+      button.setAttribute('aria-label', label);
+      button.onclick = () => {
+        const at = [...chips.children].indexOf(button);
+        for (const tag of off) tag.checked = false;
+        update();
+        // the button that was pressed is gone, so the one after it gets the focus
+        (chips.children[at] ?? opener).focus();
+      };
+      return button;
+    };
+    const update = () => {
+      const on = pickedTags();
+      opener.textContent = on.length ? `Tags (${on.length})` : 'Any tag';
+      chips.replaceChildren(...on.map((tag) => offButton(`${tag.value} ✕`, `Remove ${tag.value}`, [tag])));
+      if (on.length) chips.append(offButton('Clear all', 'Clear all tags', on));
+      filter();
+    };
+    for (const tag of tags) tag.addEventListener('change', update);
   }
 
   // hides players with 1 or 2 events, and swaps to the chart without them

@@ -1,4 +1,4 @@
-/* the small popup of a platform's channels. it opens under its button, or mid-screen in a browser that can't place it there */
+/* the small popups of a platform's channels and of a table's tags. each opens under its button, or mid-screen in a browser that can't place it there */
 button.series-link {
   font: inherit;
   background: none;
@@ -9,7 +9,8 @@ button.series-link {
   cursor: pointer;
 }
 
-#channels {
+#channels,
+.tagmenu {
   color: var(--fg);
   background: var(--card);
   border: 1px solid var(--muted, #888);
@@ -23,9 +24,10 @@ button.series-link {
 }
 
 @supports (position-area: bottom) {
-  #channels {
+  #channels,
+  .tagmenu {
     position-area: bottom span-right;
-    position-try-fallbacks: flip-inline;
+    position-try-fallbacks: flip-inline, flip-block;
     margin: 6px 0;
   }
 }

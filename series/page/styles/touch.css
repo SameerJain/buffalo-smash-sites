@@ -48,6 +48,10 @@ body.dark {
     padding-block: 7px;
   }
 
+  .tagmenu label {
+    padding-block: 10px;
+  }
+
   #winmodal-profile {
     padding-block: 10px;
   }

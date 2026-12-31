@@ -124,8 +124,9 @@ export function socialLinks(social) {
 // matching id
 export function filterInput(id, tableId, placeholder, tags = []) {
   const label = esc(placeholder);
-  const options = tags.map(([tag, rows]) => `<option value="${tag}">${tag} (${rows})</option>`).join('');
-  const menu = tags.length > 1 ? ` <select class="tablefilter tagfilter" data-table="${tableId}" aria-label="Tag"><option value="">Any tag</option>${options}</select>` : '';
+  const boxes = tags.map(([tag, rows]) => `<label><input type="checkbox" value="${tag}">${tag} (${rows})</label>`).join('');
+  const menu = tags.length > 1 ? ` <button class="tablefilter tagfilter" popovertarget="${tableId}-tags">Any tag</button>`
+    + `<span popover id="${tableId}-tags" class="tagmenu" role="group" aria-label="Tags">${boxes}</span> <span class="tagspicked"></span>` : '';
   return `<p class="filterrow"><input class="tablefilter" id="${id}" data-table="${tableId}" type="search" `
     + `placeholder="${label}" aria-label="${label}">${menu}</p>`;
 }

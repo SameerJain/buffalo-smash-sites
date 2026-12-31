@@ -8,6 +8,7 @@ import { wireControls } from '../../series/page/browser/page-controls.mjs';
 import { wirePopup } from '../../series/page/browser/popup.mjs';
 import { sortTables } from '../../series/page/browser/sort.mjs';
 import { wireTables } from '../../series/page/browser/tables.mjs';
+import { filterInput } from '../../series/page/page.mjs';
 import { blockedStorage } from '../helpers/fake-dom.js';
 import { fakePage } from '../helpers/fake-page.js';
 
@@ -83,21 +84,37 @@ test('a long table starts at 15 rows, and its search box reaches the hidden ones
   assert.notEqual(long.rows[2].style.display, 'none');
 });
 
-test('the tag menu shows rows with that whole tag, along with the search', () => {
-  const rows = [['A 1', 'Ultimate'], ['A 2', 'Ultimate Doubles'], ['Z 3', 'Ultimate'], ['Z 4', '']];
-  const { document, window } = fakePage(`<input class="tablefilter" data-table="t"><select class="tablefilter" data-table="t"></select>${
+test('the tag menu shows rows with any of the picked tags, along with the search', () => {
+  const rows = [['A 1', 'Ultimate'], ['A 2', 'Ultimate Doubles'], ['Z 3', 'Ultimate'], ['Z 4', ''], ['Z 5', 'Melee']];
+  const { document, window } = fakePage(`<p>${filterInput('q', 't', 'Search', [['Ultimate', 2], ['Ultimate Doubles', 1], ['Melee', 1]])}</p>${
     table(['Event'], rows.map(([name, tag]) => row(`${name}<span class="pill u">${tag}</span>`)), ' id="t"')}`);
   wireTables(document, window);
-  const [search, menu] = document.querySelectorAll('.tablefilter');
-  const pick = (element, value, kind) => {
-    element.value = value;
-    element.dispatch(kind);
-    return document.getElementById('t').rows.slice(1).filter((line) => line.style.display !== 'none').map((line) => line.textContent[2]).join('');
+  const [ultimate, , melee] = document.querySelectorAll('.tagmenu input');
+  const [search, opener] = document.querySelectorAll('.tablefilter');
+  const chips = () => document.querySelector('.tagspicked').children;
+  const shown = () => document.getElementById('t').rows.slice(1).filter((line) => line.style.display !== 'none').map((line) => line.textContent[2]).join('');
+  const pick = (box) => {
+    box.checked = true;
+    box.dispatch('change');
+    return shown();
   };
-  assert.equal(pick(menu, 'Ultimate', 'change'), '13');
-  assert.equal(pick(search, 'z', 'input'), '3');
-  assert.equal(pick(menu, '', 'change'), '34');
-  assert.equal(pick(search, '', 'input'), '1234');
+  const type = (text) => {
+    search.value = text;
+    search.dispatch('input');
+    return shown();
+  };
+  // the whole tag has to match, so Ultimate Doubles stays out
+  assert.equal(pick(ultimate), '13');
+  assert.equal(pick(melee), '135');
+  assert.equal(type('z'), '35');
+  assert.deepEqual([opener.textContent, chips().map((chip) => chip.textContent)], ['Tags (2)', ['Ultimate ✕', 'Melee ✕', 'Clear all']]);
+
+  chips()[0].click();
+  assert.deepEqual([shown(), ultimate.checked, document.activeElement.textContent], ['5', false, 'Melee ✕']);
+  pick(ultimate);
+  chips().at(-1).click();
+  assert.deepEqual([shown(), melee.checked, chips().length, document.activeElement], ['345', false, 0, opener]);
+  assert.equal(type(''), '12345');
 });
 
 test('the one-time player switch hides their rows and swaps the chart', () => {
