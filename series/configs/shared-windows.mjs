@@ -17,29 +17,31 @@ export const GEAR = {
       links: [
         { name: 'Pro Controller', pic: wiki('pro-controller', 'Nintendo'), url: 'https://www.nintendo.com/us/store/products/pro-controller/', note: 'Wireless or by USB cable, no adapter. The Switch 2 version only works on a Switch 2.' },
         { name: 'Wired GameCube controller', pic: wiki('gamecube-controller', 'maker not listed'), url: 'https://www.ssbwiki.com/GameCube_controller', note: 'Plugs into a GameCube or an older Wii, and needs an adapter for anything else. Nintendo ones are mostly sold used.' },
-        { name: 'WaveBird', pic: commons('wavebird', 'Evan-Amos', 'Nintendo-GameCube-Wavebird-Silver'), note: "Nintendo's wireless GameCube controller. No rumble, and its receiver needs the same adapter as a wired one." },
         { name: 'GameCube controller for Switch 2', pic: wiki('switch-2-gamecube', 'Nintendo'), note: 'Wireless, from Nintendo. Only works on a Switch 2.' },
         { name: 'PowerA GameCube-style', pic: pic('powera', 'PowerA', 'powera.com', POWERA), url: POWERA, note: 'Shaped like a GameCube controller, but connects straight to a Switch. The triggers are plain buttons.' },
         { name: 'Joy-Cons', pic: wiki('joy-con', 'Nintendo'), note: 'Work as a pair or one sideways. The sticks can start to drift.' },
-        { name: '8BitDo Ultimate', pic: eightBitDo('8bitdo-ultimate', 'ultimate-bluetooth-controller/'), url: 'https://www.8bitdo.com/ultimate-bluetooth-controller/', note: 'Wireless, with a charging dock.' },
-        { name: '8BitDo Pro 2', pic: eightBitDo('8bitdo-pro-2', 'pro2/'), url: 'https://www.8bitdo.com/pro2/', note: 'Wireless.' },
-        { name: 'HORI', pic: wiki('hori', 'HORI'), url: 'https://stores.horiusa.com/', note: 'Wired and wireless Switch controllers. The one pictured, the Split Pad Pro, clips onto the sides of the Switch.' },
-        { name: 'Xbox and PlayStation controllers', pic: commons('playstation', 'Evan-Amos', 'DualShock_4'), note: 'Need a USB adapter on a Switch.' },
         { name: 'B0XX', pic: wiki('b0xx', 'B0XX'), url: 'https://b0xx.com/', note: 'Buttons in place of sticks. Ask a TO before you use an all-button controller in bracket, since rules on them change.' },
         { name: 'Frame1', pic: wiki('frame1', 'Frame1'), url: 'https://frame1.gg/', note: 'Another all-button controller.' },
         { name: 'PhobGCC', url: 'https://github.com/PhobGCC', note: 'A custom GameCube controller board with sticks that read by magnet, so they wear out slower. You can build one or buy one from a modder.' },
       ],
     },
     {
+      heading: 'Third-party controllers',
+      list: ['Any third-party controller.'],
+    },
+    {
       heading: 'Adapters',
       links: [
         { name: 'Four-port GameCube adapter', pic: wiki('gamecube-adapter', 'Nintendo'), url: 'https://www.mayflash.com/', note: 'Made by Nintendo and Mayflash. Plugs into a Switch dock or a computer. Use both of its cables, since one is for rumble. On a Mayflash, set the switch on it to console or PC.' },
         { name: 'Input Integrity', pic: pic('input-integrity', 'Input Integrity', 'input-integrity.com', 'https://www.input-integrity.com/'), url: 'https://www.input-integrity.com/', note: 'A small GameCube adapter built for low input lag.' },
-        { name: '8BitDo GBros', pic: eightBitDo('8bitdo-gbros', 'gbros'), url: 'https://8bitdo.com/gbros', note: 'Makes one wired GameCube controller wireless. It can be hard to find in stock.' },
         { name: '8BitDo USB Wireless Adapter 2', pic: eightBitDo('8bitdo-usb', 'usb-wireless-adapter-2/'), url: 'https://www.8bitdo.com/usb-wireless-adapter-2/', note: 'Connects Xbox, PlayStation and other Bluetooth controllers to a Switch.' },
         { name: 'USB-C to USB adapter', note: "For a wired controller when the Switch isn't in its dock." },
         { name: 'LAN adapter', note: 'Wired internet for online play. The Switch OLED and Switch 2 docks already have the port.' },
       ],
+    },
+    {
+      heading: 'Mayflash',
+      list: ['Mayflash adapters and controllers.'],
     },
     {
       heading: 'At an event',

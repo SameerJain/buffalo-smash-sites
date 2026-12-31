@@ -100,7 +100,7 @@ const VODS = {
       ],
     },
     {
-      heading: 'Arcadians, off weeks and specials',
+      heading: 'Special Events',
       links: [
         video('4MoDahJR1AA', 'UB Smash Club Collab Tourney'),
         video('XtUh_ZvXm88', 'Spring 2026 Arcadian'),
@@ -124,7 +124,7 @@ const RANKINGS = {
   parts: [
     {
       text: [
-        "The club's own top 10 for each semester, also called the PR (power ranking). A group of people picks it from results and who beat who, and only UB students are eligible. It isn't worked out from the numbers on this site.",
+        'Only UB students are eligible for the UB rankings.',
       ],
       ranks: [
         {
@@ -181,7 +181,6 @@ const CONTACT = {
   title: 'Contact the club',
   parts: [
     {
-      heading: 'Reach the club',
       links: [
         { name: 'UB Esports Discord', url: DISCORD, note: 'ask in the Smash chat' },
         { name: 'Instagram', url: 'https://www.instagram.com/ubsmashclub/', note: '@ubsmashclub' },
