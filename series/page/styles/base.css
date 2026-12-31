@@ -75,7 +75,7 @@ a {
 
 ::selection {
   background: var(--brand);
-  color: #fff;
+  color: var(--bright);
 }
 
 :focus-visible {
@@ -197,9 +197,14 @@ nav a {
   padding: 1px 8px;
   border-radius: 2px;
   font-size: 11px;
-  color: #fff;
+  color: var(--bright);
   background: #475569;
   white-space: nowrap;
+}
+
+/* laid over each pill's own color, so softer text still reads on it */
+body.dark :is(.pill, .resetflag):not(.series-switch *) {
+  box-shadow: inset 0 0 0 99px rgb(0 0 0 / 35%);
 }
 
 .pill.u {
@@ -252,7 +257,7 @@ nav a {
 #toolbar button {
   font-size: 13px;
   padding: 4px 10px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-line);
   border-radius: 2px;
   background: var(--card);
   color: var(--fg);

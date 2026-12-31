@@ -21,7 +21,7 @@ const POPUP = '<div id="winmodal" role="dialog" aria-modal="true" aria-labelledb
   + 'padding:16px;border-radius:2px;max-height:76vh;overflow:auto">'
   + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 id="winmodal-title" style="margin:0"></h3>'
   + '<a id="winmodal-profile" class="nextevent-go" target="_blank" rel="noopener noreferrer" hidden>start.gg</a>'
-  + '<button id="winmodal-x" aria-label="close" class="cross" style="border:1px solid var(--line);'
+  + '<button id="winmodal-x" aria-label="close" class="cross" style="border:1px solid var(--control-line);'
   + 'border-radius:2px;background:var(--card);color:var(--fg);cursor:pointer">' + icon(CROSS) + '</button></div>'
   + '<div id="winmodal-list" style="margin-top:8px"></div></div></div>';
 

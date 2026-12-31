@@ -43,5 +43,5 @@ body[data-view] a.nextevent-go {
   text-decoration: none;
   border-radius: 2px;
   background: var(--brand);
-  color: #fff;
+  color: var(--bright);
 }

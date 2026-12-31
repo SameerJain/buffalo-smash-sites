@@ -9,17 +9,24 @@
   --headhov: #e4e6ea;
   --accent: #286297;
   --brand: #286297;
+  --bright: #fff; /* text on a colored background */
+}
+
+body {
+  --control-line: var(--line);
 }
 
 body.dark {
-  --bg: #121417;
-  --card: #121417;
-  --fg: #eceef1;
-  --muted: #a3a9b3;
-  --line: #343941;
-  --head: #1d2025;
-  --headhov: #292d34;
-  --accent: #93b7ff;
+  --bg: #0c0d10;
+  --card: #0c0d10;
+  --fg: #d0d4da;
+  --muted: #979da7;
+  --line: #2b2f36;
+  --head: #15171b;
+  --headhov: #20232a;
+  --accent: #83a5e8;
+  --bright: var(--fg);
+  --control-line: #686e78;
 }
 
 body[data-view] {
@@ -30,11 +37,11 @@ body[data-view] {
 }
 
 body[data-view].dark {
-  --bg: color-mix(in srgb, var(--accent) 5%, #101215);
+  --bg: color-mix(in srgb, var(--accent) 4%, #0a0b0d);
   --card: var(--bg);
-  --line: color-mix(in srgb, var(--accent) 16%, #2c3037);
-  --head: color-mix(in srgb, var(--accent) 11%, #14161a);
-  --headhov: color-mix(in srgb, var(--accent) 20%, #14161a);
+  --line: color-mix(in srgb, var(--accent) 14%, #24272d);
+  --head: color-mix(in srgb, var(--accent) 8%, #0f1114);
+  --headhov: color-mix(in srgb, var(--accent) 16%, #0f1114);
 }
 
 body[data-view='all'] {
@@ -42,8 +49,8 @@ body[data-view='all'] {
 }
 
 body[data-view='all'].dark {
-  --accent: #8fc1ff;
-  --brand: #005bbb;
+  --accent: #7dabe4;
+  --brand: #004792;
 }
 
 body[data-view='ultimate'] {
@@ -51,8 +58,8 @@ body[data-view='ultimate'] {
 }
 
 body[data-view='ultimate'].dark {
-  --accent: #86efac;
-  --brand: #166534;
+  --accent: #74cf95;
+  --brand: #114f29;
 }
 
 body[data-view='sf6'] {
@@ -60,8 +67,8 @@ body[data-view='sf6'] {
 }
 
 body[data-view='sf6'].dark {
-  --accent: #ff8fc0;
-  --brand: #b0185c;
+  --accent: #e37fab;
+  --brand: #891348;
 }
 
 body[data-view='rivals'] {
@@ -69,8 +76,8 @@ body[data-view='rivals'] {
 }
 
 body[data-view='rivals'].dark {
-  --accent: #fbbf6b;
-  --brand: #a8560a;
+  --accent: #dba75d;
+  --brand: #7f4108;
 }
 
 body[data-view='royale'] {
@@ -78,8 +85,8 @@ body[data-view='royale'] {
 }
 
 body[data-view='royale'].dark {
-  --accent: #7fdbec;
-  --brand: #0a7490;
+  --accent: #6fbfce;
+  --brand: #085a70;
 }
 
 body[data-view='melee'] {
@@ -87,8 +94,8 @@ body[data-view='melee'] {
 }
 
 body[data-view='melee'].dark {
-  --accent: #d0a3ff;
-  --brand: #7c3aed;
+  --accent: #b891e2;
+  --brand: #5a2ab0;
 }
 
 body[data-view='oneoffs'] {
@@ -96,8 +103,8 @@ body[data-view='oneoffs'] {
 }
 
 body[data-view='oneoffs'].dark {
-  --accent: #f3d66c;
-  --brand: #87610a;
+  --accent: #d4bb5f;
+  --brand: #674a08;
 }
 
 body[data-view='nasb'] {
@@ -105,8 +112,8 @@ body[data-view='nasb'] {
 }
 
 body[data-view='nasb'].dark {
-  --accent: #fb923c;
-  --brand: #c2410c;
+  --accent: #e08438;
+  --brand: #93310a;
 }
 
 body[data-view] a,

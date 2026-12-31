@@ -25,10 +25,24 @@
   background: rgb(255 255 255 / 85%);
 }
 
+body.dark #topbuttons button {
+  background: color-mix(in srgb, var(--brand) 40%, #0b0c0e);
+  color: var(--bright);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bright) 55%, transparent);
+}
+
+body.dark #topbuttons button:hover {
+  background: var(--brand);
+}
+
 #topbuttons svg {
   width: 18px;
   height: 18px;
   fill: var(--brand);
+}
+
+body.dark #topbuttons svg {
+  fill: var(--accent);
 }
 
 /* as big as the screen fits, since X picks its resolution by the size of its player. 138px is the rows above and below it,
@@ -80,7 +94,7 @@
   width: 72px;
   font: inherit;
   padding: 4px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-line);
   border-radius: 2px;
   background: var(--card);
   color: var(--fg);
@@ -142,7 +156,7 @@
 #clip-side select {
   font: inherit;
   padding: 4px 6px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-line);
   border-radius: 2px;
   background: var(--card);
   color: var(--fg);
@@ -245,7 +259,7 @@
   font: inherit;
   min-width: 40px;
   padding: 4px 10px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-line);
   border-radius: 2px;
   background: var(--card);
   color: var(--fg);

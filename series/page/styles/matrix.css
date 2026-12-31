@@ -9,6 +9,11 @@
   padding: 2px 4px;
 }
 
+/* the grey of small print is too faint on a colored cell, and on the key above the matrix */
+body.dark :is(.matrix td small, p:has(+ .matrix) span) {
+  color: var(--fg);
+}
+
 .matrix table tr > th:first-child {
   position: sticky;
   left: 0;

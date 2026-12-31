@@ -1,7 +1,7 @@
 /* the band at the top, then the box of views and the number tiles */
 .pagehead {
   background: var(--brand);
-  color: #fff;
+  color: var(--bright);
   padding: 28px 0 20px;
 }
 
@@ -31,7 +31,7 @@ body.dark .pagehead {
 }
 
 body[data-view] .series-switch :is(a, button) {
-  color: #fff;
+  color: var(--bright);
 }
 
 .logo {
@@ -94,7 +94,7 @@ body[data-view] .series-switch :is(a, button) {
 .viewseg .on {
   /* the page writes a color on the chosen one, for sites that tint only that */
   background: var(--brand) !important;
-  color: #fff;
+  color: var(--bright);
   font-weight: 600;
 }
 

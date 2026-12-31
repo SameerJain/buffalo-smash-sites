@@ -23,7 +23,7 @@
   font: inherit;
   color: inherit;
   background: var(--card, #fff);
-  border: 1px solid var(--line, #ddd);
+  border: 1px solid var(--control-line, #ddd);
   border-radius: 2px;
   max-width: 100%;
 }
@@ -44,7 +44,7 @@
 }
 
 .character-picker details {
-  border: 1px solid var(--line, #ddd);
+  border: 1px solid var(--control-line, #ddd);
   padding: 8px;
   min-width: 0;
 }

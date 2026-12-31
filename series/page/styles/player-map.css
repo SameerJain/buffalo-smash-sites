@@ -73,7 +73,7 @@ body.dark .player-map .leaflet-tile-pane {
   font: inherit;
   font-size: 13px;
   padding: 4px 10px;
-  border: 1px solid var(--line, #ddd);
+  border: 1px solid var(--control-line, #ddd);
   border-radius: 2px;
   background: var(--card, #fff);
   color: var(--fg, #222);
@@ -111,7 +111,7 @@ body.dark .player-map .leaflet-tile-pane {
   border-radius: 50% 50% 50% 0;
   transform: rotate(-45deg);
   background: var(--area);
-  border: 2px solid #fff;
+  border: 2px solid var(--bright);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
 }
 

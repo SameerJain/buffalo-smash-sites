@@ -63,7 +63,7 @@
   font-size: 13px;
   margin: 0 0 6px;
   padding: 4px 10px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-line);
   border-radius: 2px;
   background: var(--card);
   color: var(--fg);
@@ -109,7 +109,7 @@
   font: inherit;
   font-size: 14px;
   padding: 4px 8px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-line);
   border-radius: 2px;
   background: var(--card);
   color: var(--fg);
@@ -123,8 +123,8 @@
 
 /* one year at a time, on its own colored panel so it doesn't read as more of the all-time numbers */
 .wrapyear {
-  --fg: #fff;
-  --muted: rgb(255 255 255 / 76%);
+  --fg: var(--bright);
+  --muted: color-mix(in srgb, var(--bright) 76%, transparent);
   --line: rgb(255 255 255 / 20%);
 
   color: var(--fg);
@@ -134,7 +134,7 @@
 }
 
 body.dark .wrapyear {
-  background: color-mix(in srgb, var(--panel) 72%, #000);
+  background: color-mix(in srgb, var(--panel) 52%, #000);
 }
 
 /* a pair of colors a year, going around again after 8. y2 is 2026 */

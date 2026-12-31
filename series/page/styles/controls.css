@@ -16,7 +16,7 @@
   border: 1px solid var(--brand);
   border-radius: 2px;
   background: var(--brand);
-  color: #fff;
+  color: var(--bright);
   font-weight: 600;
   cursor: pointer;
 }
@@ -109,7 +109,7 @@
   font: inherit;
   font-size: 13px;
   padding: 3px 4px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-line);
   border-radius: 2px;
   background: var(--card);
   color: var(--fg);
@@ -120,7 +120,7 @@
   padding: 0 8px;
   border-radius: 2px;
   background: #e45756;
-  color: #fff;
+  color: var(--bright);
   font-size: 12px;
   font-weight: 600;
 }
@@ -137,7 +137,7 @@
   font: inherit;
   font-size: 13px;
   padding: 5px 10px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-line);
   border-radius: 2px;
   background: var(--card);
   color: var(--fg);
@@ -192,7 +192,7 @@ textarea {
   font: inherit;
   font-size: 13px;
   padding: 6px 14px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-line);
   border-radius: 2px;
   background: var(--card);
   color: var(--fg);
@@ -202,13 +202,13 @@ textarea {
 .seg-toggle.on {
   background: var(--brand);
   border-color: var(--brand);
-  color: #fff;
+  color: var(--bright);
   font-weight: 600;
 }
 
 .seg {
   display: inline-flex;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-line);
   border-radius: 2px;
   overflow: hidden;
   margin: 6px 0;
@@ -230,6 +230,11 @@ textarea {
 
 .seg button.on {
   background: var(--brand);
-  color: #fff;
+  color: var(--bright);
   font-weight: 600;
+}
+
+/* a dark color on a near-black page needs an edge to read as a button */
+body.dark :is(#runs-play, .playbtn, .nextevent-go, .seg-toggle.on, .seg .on, .viewseg .on) {
+  box-shadow: inset 0 0 0 1px var(--control-line);
 }

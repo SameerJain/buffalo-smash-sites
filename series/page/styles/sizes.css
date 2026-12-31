@@ -36,7 +36,7 @@
   #toolbar button {
     background: none;
     border-color: rgb(255 255 255 / 55%);
-    color: #fff;
+    color: var(--bright);
   }
 
   .pagehead::before {
