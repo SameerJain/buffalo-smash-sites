@@ -103,7 +103,7 @@ test('every built page can load the clip players and no other frame', () => {
   for (const file of BUILT) {
     const html = readPage(file);
     assert.match(html, /<button id="clips-open">/, file);
-    assert.equal(html.match(/frame-src ([^;"]*)/)[1], 'https://clips.twitch.tv https://twitter.com https://platform.twitter.com', file);
+    assert.equal(html.match(/frame-src ([^;"]*)/)[1], 'https://clips.twitch.tv https://twitter.com https://platform.twitter.com https://player.twitch.tv', file);
     assert.match(html, /media-src 'self'/, file);
   }
 });

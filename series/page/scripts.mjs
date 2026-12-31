@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { chartTips } from './browser/chart-tips.mjs';
 import { openLinksInNewTabs } from './browser/links.mjs';
 import { loadLists } from './browser/lists.mjs';
-import { markLive } from './browser/live.mjs';
+import { markLive, showLive } from './browser/live.mjs';
 import { highlightMatrix } from './browser/matchups.mjs';
 import { followMenu } from './browser/menu.mjs';
 import { isMarked, skipMarked } from './browser/not-me.mjs';
@@ -20,6 +20,8 @@ export const ANALYTICS_PATH = '/_vercel/insights/';
 
 // where Twitch keeps a picture of each stream that's on
 export const LIVE_PICTURES = 'https://static-cdn.jtvnw.net/previews-ttv/';
+// and where it plays one
+export const LIVE_PLAYER = 'https://player.twitch.tv';
 
 // data going inside a <script>. <!-- would stop the next </script> closing it, so nothing in it can look like html.
 // Zl and Zp are the two unicode line breaks, which would end a line of script
@@ -42,7 +44,7 @@ export const ANALYTICS_TAGS = `${inlineScript(
 export const PAGE_SCRIPTS = [
   inlineScript(call(sortTables)),
   inlineScript(call(openLinksInNewTabs), call(wireControls), call(highlightMatrix), call(wireTables)),
-  inlineScript(call(followMenu), call(markLive, LIVE_PICTURES)),
+  inlineScript(call(followMenu), call(markLive, LIVE_PICTURES, showLive)),
 ].join('\n');
 
 // the lists behind a page's popups. the same tournament sits in hundreds of them, so each link is written once and the

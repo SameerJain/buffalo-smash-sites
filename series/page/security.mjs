@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { OUTSIDE } from './player-map.mjs';
-import { ANALYTICS_PATH, LIVE_PICTURES, TRUSTED } from './scripts.mjs';
+import { ANALYTICS_PATH, LIVE_PICTURES, LIVE_PLAYER, TRUSTED } from './scripts.mjs';
 
 // browsers turn every line ending into \n before hashing a script, and Function.toString() keeps a checkout's \r\n
 const hashOf = (script) => `'sha256-${createHash('sha256').update(script.replace(/\r\n?/g, '\n')).digest('base64')}'`;
@@ -22,6 +22,7 @@ const inlineScriptCount = (html) => [...html.matchAll(/<script\b(?![^>]*\bsrc\s*
 // address when it has vercel analytics on. that comes from the config and not the page, since a tag could say anything
 export function pagePolicy(html, { analytics = null, frames = [], live = false, videos = false } = {}) {
   const map = html.includes(OUTSIDE.js);
+  const players = [...frames, ...(live ? [LIVE_PLAYER] : [])];
   const scripts = [
     ...inlineScriptHashes(html),
     ...(map ? [OUTSIDE.js] : []),
@@ -37,8 +38,8 @@ export function pagePolicy(html, { analytics = null, frames = [], live = false, 
     // data: is the favicon
     `img-src 'self' data:${map ? ` ${new URL(OUTSIDE.tiles.split('{')[0]).origin}` : ''}`,
     ...(html.includes('@font-face') ? ["font-src 'self'"] : []),
-    // the players in the Clips window, from the config like analytics
-    ...(frames.length ? [`frame-src ${frames.join(' ')}`] : []),
+    // the players in the Clips window and the live stream's, from the config like analytics
+    ...(players.length ? [`frame-src ${players.join(' ')}`] : []),
     ...(videos ? ["media-src 'self'"] : []),
     "base-uri 'none'",
     "form-action 'none'",
