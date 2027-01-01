@@ -212,14 +212,15 @@ function sideNumbers({ cfg, standings, winsOf }) {
   };
 }
 
-// each numbered series the students have run, all ult first and then all melee, so the two games read as two blocks. a
+// each numbered series the students have run, all ult first and then all melee, so the two games read as two blocks. a page
+// that counts every game has both here, even with melee out of its other cards (the owner, 2027-01-01). a
 // series with one long run shows it only on the view that has the numbers card
-function runNumbers({ cfg, view, dir, chartedTournaments, meleeRecords, offweeksOnly, place }) {
+function runNumbers({ cfg, view, dir, tournaments, everyGame, offweeksOnly, place }) {
   if (!cfg.numberedSeries || !(cfg.academic || view?.totals)) return { runs: [], meleeSeriesNights: [] };
   // melee's own series stay on an off-week page's chart as part of the history, and nowhere else on it
-  const withMelee = meleeRecords && offweeksOnly && place !== 'online';
+  const withMelee = everyGame && offweeksOnly && place !== 'online';
   const meleeSeriesNights = withMelee ? readRows(path.join(dir, 'melee/tournaments-events.json')) : [];
-  const runs = numberedRuns([...chartedTournaments, ...meleeSeriesNights], cfg.numberedSeries)
+  const runs = numberedRuns([...tournaments, ...meleeSeriesNights], cfg.numberedSeries)
     .sort((a, b) => isMeleeRun(a.name) - isMeleeRun(b.name) || a.from - b.from);
   return { runs, meleeSeriesNights };
 }

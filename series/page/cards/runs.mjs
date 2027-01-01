@@ -46,8 +46,8 @@ export function runsCard(page) {
   const { view, runs, addPopup } = page;
   if (runs.length < (view?.totals ? 1 : 2)) return null;
   const nights = numberedNights(runs);
-  // a series with a melee page of its own keeps melee's winners there
-  const games = page.otherGame ? [page.game] : ['Ultimate', ...(page.meleeRecords || !page.cfg.meleePage ? ['Melee'] : [])];
+  // a page that only counts ultimate leaves melee's winners to the melee page, when there is one
+  const games = page.otherGame ? [page.game] : ['Ultimate', ...(page.everyGame || !page.cfg.meleePage ? ['Melee'] : [])];
   const totals = runningTotals(page, nights, games);
   const players = runs.length === 1 ? totals.map((by) => by.uniqueEntrants) : null;
   // bigger dots on the phone one, since they get tapped

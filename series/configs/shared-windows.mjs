@@ -3,7 +3,6 @@
 // the page doesn't show who made these, so one with a license that needs a credit can't go here
 const pic = (file, by, from, url) => ({ file: `gear-${file}.webp`, by, from, url });
 const wiki = (file, by) => pic(file, by, 'SmashWiki', 'https://www.ssbwiki.com/Controller');
-const commons = (file, by, title) => pic(file, by, 'Wikimedia Commons', `https://commons.wikimedia.org/wiki/File:${title}.jpg`);
 const eightBitDo = (file, page) => pic(file, '8BitDo', '8bitdo.com', `https://www.8bitdo.com/${page}`);
 const POWERA = 'https://www.powera.com/c/nintendo/nintendo-switch/controllers/nintendo-switch-gamecube-style-controllers/';
 
@@ -27,14 +26,13 @@ export const GEAR = {
     },
     {
       heading: 'Third-party controllers',
-      links: [{ name: 'Any third-party controller', pic: commons('playstation', 'Evan-Amos', 'DualShock_4') }],
+      links: [{ name: 'Any third-party controller', pic: eightBitDo('8bitdo-ultimate', 'ultimate-bluetooth-controller/') }],
     },
     {
       heading: 'Adapters',
       links: [
         { name: 'Four-port GameCube adapter', pic: wiki('gamecube-adapter', 'Nintendo'), url: 'https://www.mayflash.com/', note: 'Made by Nintendo and Mayflash. Plugs into a Switch dock or a computer. Use both of its cables, since one is for rumble. On a Mayflash, set the switch on it to console or PC.' },
         { name: 'Input Integrity', pic: pic('input-integrity', 'Input Integrity', 'input-integrity.com', 'https://www.input-integrity.com/'), url: 'https://www.input-integrity.com/', note: 'A small GameCube adapter built for low input lag.' },
-        { name: '8BitDo USB Wireless Adapter 2', pic: eightBitDo('8bitdo-usb', 'usb-wireless-adapter-2/'), url: 'https://www.8bitdo.com/usb-wireless-adapter-2/', note: 'Connects Xbox, PlayStation and other Bluetooth controllers to a Switch.' },
         { name: 'USB-C to USB adapter', note: "For a wired controller when the Switch isn't in its dock." },
         { name: 'LAN adapter', note: 'Wired internet for online play. The Switch OLED and Switch 2 docks already have the port.' },
       ],
@@ -46,8 +44,8 @@ export const GEAR = {
     {
       heading: 'At an event',
       list: [
-        'Charge a wireless controller first, and bring its cable.',
-        "Disconnect it from the setup when you're done, or it can pause someone else's set.",
+        'Charge a wireless controller first, and bring its cable so you can easily connect it to any switch.',
+        "Disconnect it from the setup when you're done! This is mandatory as if you don't, it can pause someone else's set.",
         'Bring your GameCube adapter if you have one.',
       ],
     },

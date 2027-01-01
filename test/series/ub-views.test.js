@@ -162,7 +162,10 @@ test('all of UB Smash counts every game in its totals and players, and keeps Mel
   const melee = winnersIn('melee');
   assert.ok(melee.length > 10);
   assert.ok(![...melee, ...winnersIn('all'), ...winnersIn('')].some(isMarked));
-  for (const id of ['winners', 'form', 'h2h', 'upsets', 'runs']) assert.doesNotMatch(wordsOf('index', id) ?? '', /Melee/, id);
+  for (const id of ['winners', 'form', 'h2h', 'upsets']) assert.doesNotMatch(wordsOf('index', id) ?? '', /Melee/, id);
+  // the history of each series is the one card with both
+  for (const name of ['UB Smash Ultimate Singles', 'Smash Royale Series', 'UB Playing Melee', 'Midweek Melee at UB']) assert.ok(wordsOf('index', 'runs').includes(name), name);
+  assert.doesNotMatch(wordsOf('royale', 'runs') ?? '', /Melee/);
 
   // meleeRecords puts them back, marked, with the melee-only nights on the charts
   const mixed = loadPage('ub-smash-royale', { ...everything, meleeRecords: true });

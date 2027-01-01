@@ -75,8 +75,8 @@ const VODS = {
   parts: [
     {
       links: [
-        { name: 'UB Smash Club on YouTube', url: 'https://www.youtube.com/@ubsmashclub/videos', note: 'every video' },
-        { name: 'megachadssb on Twitch', url: 'https://www.twitch.tv/megachadssb', note: 'where past events were streamed' },
+        { name: 'UB Smash Club on YouTube', url: 'https://www.youtube.com/@ubsmashclub/videos' },
+        { name: 'megachadssb on Twitch', url: 'https://www.twitch.tv/megachadssb' },
       ],
     },
     {
@@ -154,7 +154,6 @@ const RANKINGS = {
       ],
       photos: [FALL_2024, FALL_2023],
     },
-    { text: ["Fall 2022, Spring 2023 and everything after Spring 2025 are missing because we couldn't find where they were posted. If you have one, send it to the club."] },
   ],
 };
 
