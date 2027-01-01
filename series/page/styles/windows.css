@@ -196,43 +196,34 @@ body.dark .photos img {
   margin-bottom: 6px;
 }
 
-/* posts from X, each with its pictures side by side */
-.window .posts {
+/* pictures to press, with the month under each */
+.window .shots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(45%, 200px), 1fr));
+  gap: 16px 12px;
+  margin: 12px 0 28px;
   padding: 0;
   list-style: none;
 }
 
-.window .posts > li {
-  max-width: none;
-  margin: 0;
-  padding: 16px 0;
-  border-top: 1px solid var(--line);
-}
-
-.window .posts h3 {
+.window .shots > li {
   margin: 0;
 }
 
-/* where the post breaks a line */
-.window .posts p {
-  white-space: pre-line;
-}
-
-.shots {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(45%, 220px), 1fr));
-  gap: 10px;
-  margin: 10px 0 8px;
-}
-
-.shots > button {
+.shots > li > button {
+  width: 100%;
   padding: 0;
   border: 0;
   background: none;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
   cursor: zoom-in;
 }
 
-.shots > button img {
+.shots > li > button img {
+  display: block;
+  margin-bottom: 4px;
   width: 100%;
   aspect-ratio: 1;
   object-fit: contain;

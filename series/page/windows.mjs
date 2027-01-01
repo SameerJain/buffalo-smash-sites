@@ -20,16 +20,14 @@ const ranking = ({ season, names }) => `<li><h4>${esc(season)}</h4>${list('ol', 
 const photo = ({ file, about, by, from, url, license }) => `<figure><img src="photos/${esc(file)}" alt="${esc(about)}" loading="lazy">`
   + `<figcaption>${esc(about)}<small>By ${esc(by)}, from ${link({ name: from, url })}${license ? `, ${link(license)}` : ''}</small></figcaption></figure>`;
 
-// a post's picture, which opens large in a box of its own
-const shot = ({ file, about }) => {
+// a picture with its month under it, which opens large in a box of its own
+const shot = ({ file, about, when }) => {
   const id = file.replace('.webp', '');
   const image = `<img src="photos/${esc(file)}" alt="${esc(about)}" loading="lazy">`;
-  return `<button popovertarget="${esc(id)}" aria-label="${esc(about)}, large">${image}</button>`
+  return `<li><button popovertarget="${esc(id)}" aria-label="${esc(about)}, large">${image}${esc(when)}</button>`
     + `<div popover class="shot" id="${esc(id)}" role="dialog" aria-label="${esc(about)}"><button popovertarget="${esc(id)}" popovertargetaction="hide" class="cross" `
-    + `aria-label="Close" autofocus>${icon(CROSS)}</button>${image}</div>`;
+    + `aria-label="Close" autofocus>${icon(CROSS)}</button>${image}</div></li>`;
 };
-const post = ({ when, html, pictures, by, link: source }) => `<li><h3>${esc(when)}</h3><p>${html}</p><div class="shots">${pictures.map(shot).join('')}</div>`
-  + `<small>By ${link(by)}. ${link(source)}</small></li>`;
 
 const PARTS = {
   heading: (text) => `<h3>${esc(text)}</h3>`,
@@ -39,7 +37,7 @@ const PARTS = {
   stages: (stages) => `<ul class="stages">${stages.map(stage).join('')}</ul>`,
   ranks: (ranks) => `<ul class="ranks">${ranks.map(ranking).join('')}</ul>`,
   photos: (photos) => `<div class="photos">${photos.map(photo).join('')}</div>`,
-  posts: (posts) => `<ol class="posts">${posts.map(post).join('')}</ol>`,
+  shots: (shots) => `<ol class="shots">${shots.map(shot).join('')}</ol>`,
 };
 const partHtml = (part) => Object.entries(PARTS).map(([kind, html]) => (part[kind] ? html(part[kind]) : '')).join('');
 
@@ -59,7 +57,7 @@ export function copyPhotos({ out, cfg }, from = PHOTOS) {
   const shown = (cfg.windows ?? []).flatMap(({ parts }) => [
     ...parts.flatMap(({ photos = [] }) => photos),
     ...pictured(parts).map(({ pic }) => pic),
-    ...parts.flatMap(({ posts = [] }) => posts).flatMap(({ pictures }) => pictures),
+    ...parts.flatMap(({ shots = [] }) => shots),
   ]).map(({ file }) => file);
   const to = path.join(out, 'photos');
   mkdirSync(to, { recursive: true });
