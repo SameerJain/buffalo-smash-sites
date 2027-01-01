@@ -31,15 +31,11 @@ export const GEAR = {
     {
       heading: 'Adapters',
       links: [
-        { name: 'Four-port GameCube adapter', pic: wiki('gamecube-adapter', 'Nintendo'), url: 'https://www.mayflash.com/', note: 'Made by Nintendo and Mayflash. Plugs into a Switch dock or a computer. Use both of its cables, since one is for rumble. On a Mayflash, set the switch on it to console or PC.' },
+        { name: 'Official GameCube adapter', pic: wiki('gamecube-adapter', 'Nintendo'), note: 'Made by Nintendo, with four ports. Plugs into a Switch dock or a computer. Use both of its cables, since one is for rumble.' },
         { name: 'Input Integrity', pic: pic('input-integrity', 'Input Integrity', 'input-integrity.com', 'https://www.input-integrity.com/'), url: 'https://www.input-integrity.com/', note: 'A small GameCube adapter built for low input lag.' },
         { name: 'USB-C to USB adapter', note: "For a wired controller when the Switch isn't in its dock." },
         { name: 'LAN adapter', note: 'Wired internet for online play. The Switch OLED and Switch 2 docks already have the port.' },
       ],
-    },
-    {
-      heading: 'Mayflash',
-      links: [{ name: 'Mayflash adapters and controllers', url: 'https://www.mayflash.com/product/' }],
     },
     {
       heading: 'At an event',
