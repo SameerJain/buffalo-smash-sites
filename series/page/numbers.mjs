@@ -79,9 +79,9 @@ function championsOf(tournaments, winnersAt) {
 }
 
 // each year's events, average crowd and champions. two tournaments on one date count once, and so does someone at both
-function yearRows({ crowds, chartedTournaments, winnersAt }, period) {
+function yearRows({ crowds, tournaments, winnersAt }, period) {
   return byPeriod(crowds, (t) => period.of(t.startAt)).map(([year, nights]) => {
-    const played = chartedTournaments.filter((t) => period.of(t.startAt) === year);
+    const played = tournaments.filter((t) => period.of(t.startAt) === year);
     const champions = championsOf(played, winnersAt);
     const best = topOf(champions, (champion) => champion.won.length);
     const names = tiedNames(best.toSorted((a, b) => a.id - b.id).map((champion) => champion.tag));
@@ -213,8 +213,8 @@ function sideNumbers({ cfg, standings, winsOf }) {
 }
 
 // each numbered series the students have run, all ult first and then all melee, so the two games read as two blocks. a page
-// that counts every game has both here, even with melee out of its other cards (the owner, 2027-01-01). a
-// series with one long run shows it only on the view that has the numbers card
+// that counts every game has both here, even with melee out of its other cards (the owner, 2027-01-01). a series with
+// one long run shows it only on the view that has the numbers card
 function runNumbers({ cfg, view, dir, tournaments, everyGame, offweeksOnly, place }) {
   if (!cfg.numberedSeries || !(cfg.academic || view?.totals)) return { runs: [], meleeSeriesNights: [] };
   // melee's own series stay on an off-week page's chart as part of the history, and nowhere else on it

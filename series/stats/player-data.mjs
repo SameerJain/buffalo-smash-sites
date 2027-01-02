@@ -2,29 +2,29 @@
 // goes by everything saved, before any view narrows it
 import path from 'node:path';
 import { MAIN_BRACKET_RE } from '../shared/brackets.mjs';
-import { readFolders, readJSON } from '../shared/files.mjs';
-import { attendanceRanking, nightsAttended } from './attendance.mjs';
-import { byDate, dstr } from './dates.mjs';
-import { loadSeriesDoubles } from './doubles.mjs';
+import { readFolders, readJSON, SMASH_FOLDERS } from '../shared/files.mjs';
+import { attendanceRanking } from './attendance.mjs';
+import { byDate } from './dates.mjs';
+import { doublesAttendance, loadSeriesDoubles } from './doubles.mjs';
 import { isDoubles } from './entrants.mjs';
+import { miscEntrants } from './nasb.mjs';
 import { winnersFromStandings } from './winners.mjs';
 
-const FOLDERS = ['', 'pre-rebrand', 'melee', 'one-offs'];
 const isMainGame = (row) => (row.game ?? 'Ultimate') === 'Ultimate' && !/redemption/i.test(row.eventName);
 
 // the first of each wins, so a series' own files go ahead of its older ones
-function uniqueBy(rows, key) {
+function firstOfEach(rows, key) {
   const seen = new Set();
   return rows.filter((row) => !seen.has(String(row[key])) && seen.add(String(row[key])));
 }
 
-const savedNights = (dir) => uniqueBy(FOLDERS.map((folder) => path.join(dir, folder)).flatMap((folder) => [
+const savedNights = (dir) => firstOfEach(SMASH_FOLDERS.map((folder) => path.join(dir, folder)).flatMap((folder) => [
   ...readJSON(path.join(folder, 'tournaments-events.json')) ?? readJSON(path.join(folder, 'tournaments.json'), []),
   ...readJSON(path.join(folder, 'offweek-tournaments.json'), []),
 ]), 'id').sort(byDate);
 
 export function loadSeriesPlayers(dir, { folded = new Map(), dqNights = new Map(), mainNames = new Map() } = {}) {
-  const read = (...files) => readFolders(dir, files, FOLDERS);
+  const read = (...files) => readFolders(dir, files, SMASH_FOLDERS);
   const tournaments = savedNights(dir);
   const startOf = new Map(tournaments.map((t) => [String(t.id), t.startAt]));
   const atNights = (rows) => rows.filter((row) => startOf.has(String(row.tournamentId)))
@@ -45,28 +45,22 @@ export function loadSeriesPlayers(dir, { folded = new Map(), dqNights = new Map(
   const foldEntrants = (rows) => atNights(rows).map((row) => ({ ...row, entrants: row.entrants.map(foldPlayers) }));
 
   const doubles = loadSeriesDoubles(dir, { folded }).filter((row) => row.entrants.length);
-  const brackets = foldEntrants([...read('attendance-ultimate.json'), ...read('attendance-offweek.json'), ...doubles]);
+  const brackets = foldEntrants([...read('attendance-ultimate.json'), ...read('attendance-offweek.json')]);
   // these say who was there and nothing else
-  const others = foldEntrants([...read('attendance-melee.json'), ...read('attendance-side.json')]);
+  const others = foldEntrants([
+    ...read('attendance-melee.json'), ...read('attendance-side.json'), ...miscEntrants(read('misc-standings.json'), tournaments),
+  ]);
 
   const mainStandings = read('standings.json').filter((row) => isMainGame(row) && MAIN_BRACKET_RE.test(row.eventName));
   const offWeekStandings = read('offweek-standings.json').filter(isMainGame);
-  const results = atNights(uniqueBy([...mainStandings, ...offWeekStandings], 'eventId'))
+  const results = atNights(firstOfEach([...mainStandings, ...offWeekStandings], 'eventId'))
     .map((row) => ({ ...row, standings: row.standings.map(foldPlayers) }));
   // a bracket called singles is still doubles if any file has teams in it
-  const evidence = [...results, ...read('chars-by-event.jsonl', 'offweek-chars-by-event.jsonl'), ...brackets];
+  const evidence = [...results, ...read('chars-by-event.jsonl', 'offweek-chars-by-event.jsonl'), ...brackets, ...doubles];
   const doublesEvents = new Set(evidence.filter(isDoubles).map((row) => String(row.eventId)));
   const standings = results.filter((row) => !doublesEvents.has(String(row.eventId)));
 
-  // a date someone only got DQed on isn't a night they came
-  const withoutNoShows = (rows) => rows.map((row) => ({
-    ...row,
-    entrants: row.entrants.map((entrant) => ({
-      ...entrant, players: entrant.players.filter((player) => !dqNights.get(player.id)?.has(dstr(row.startAt))),
-    })).filter((entrant) => entrant.players.length),
-  }));
-  const dateOf = (tournamentId) => dstr(startOf.get(String(tournamentId)));
-  const entrantRows = nightsAttended(withoutNoShows(brackets), withoutNoShows(others), dateOf);
+  const entrantRows = doublesAttendance(foldEntrants(doubles), [...brackets, ...others], { folded, leaveOut: dqNights });
   return {
     tournaments, entrantRows, standings,
     attendance: attendanceRanking(entrantRows).map(({ id, tag, events }) => ({ id, tag, eventsEntered: events })),

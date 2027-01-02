@@ -98,7 +98,7 @@ export function returnsCard(page) {
       + `<div class="scroll">${barList(newcomerBars(newcomers), { labelW: 70 })}</div>`
       + '<h3>How many events people came to</h3>'
       + `<div class="scroll">${barList(histogramBars(page), { labelW: 90 })}</div>`
-      + fold('Show return rates by event and year', returnTables(page)), '#9467bd'),
+      + fold('Show return rates by event and year', returnTables(page))),
   };
 }
 
@@ -129,7 +129,7 @@ export function retentionCard({ retention, attendanceRows, startAtOf, period, ye
   const table = scrollTable(headers, rows.join('\n'));
   return {
     id: 'churn', label: 'Retention',
-    html: card('churn', `Who came back each ${yearWord}`, kept + fold('Show every year', table), '#72b7b2'),
+    html: card('churn', `Who came back each ${yearWord}`, kept + fold('Show every year', table)),
   };
 }
 
@@ -180,6 +180,6 @@ export function bothSeriesCard(page) {
     id: 'cross', label: 'Both series',
     html: card('cross', `${inBothSeries.length} players have played both series`,
       `<p><small>${esc(BOTH_SERIES)}.</small></p>`
-      + filterInput('cross-q', 'cross-tbl', 'Search players…') + scrollTable(headers, rows.join('\n'), { id: 'cross-tbl' }), '#e45756'),
+      + filterInput('cross-q', 'cross-tbl', 'Search players…') + scrollTable(headers, rows.join('\n'), { id: 'cross-tbl' })),
   };
 }

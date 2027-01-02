@@ -34,7 +34,7 @@ export function meleeCard(page) {
       `<p><small>${esc(cfg.meleeNote)}</small></p>`
       + winnersTable(page, { prefix: 'melee', label: 'Melee', wins: '1st', brackets, winners: meleeWinners })
       + `<h3>All ${brackets.length} Melee brackets</h3>`
-      + bracketList('Tournament', brackets, (row) => startggLink(row.slug, trunc(row.tournamentName, 55))), '#2ca02a'),
+      + bracketList('Tournament', brackets, (row) => startggLink(row.slug, trunc(row.tournamentName, 55)))),
   };
 }
 
@@ -45,7 +45,7 @@ export function redemptionCard(page) {
     id: 'redemption', label: 'Redemption',
     html: card('redemption', `Redemption brackets (${count(finished(brackets), 'event')} with a reported winner)`,
       '<p><small>Redemption is another name for an amateur bracket.</small></p>'
-      + winnersTable(page, { prefix: 'red', label: 'redemption', wins: 'Redemption wins', brackets, winners }), '#8c564b'),
+      + winnersTable(page, { prefix: 'red', label: 'redemption', wins: 'Redemption wins', brackets, winners })),
   };
 }
 

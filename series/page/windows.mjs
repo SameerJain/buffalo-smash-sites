@@ -17,8 +17,7 @@ const stage = ({ name, pic }) => `<li>${image(pic)}<b>${esc(name)}</b></li>`;
 // `from` and `url` say where it was posted, for whoever checks the list. they aren't shown (the owner)
 const ranking = ({ season, names }) => `<li><h4>${esc(season)}</h4>${list('ol', names.map(esc))}</li>`;
 
-const photo = ({ file, about, by, from, url, license }) => `<figure><img src="photos/${esc(file)}" alt="${esc(about)}" loading="lazy">`
-  + `<figcaption>${esc(about)}<small>By ${esc(by)}, from ${link({ name: from, url })}${license ? `, ${link(license)}` : ''}</small></figcaption></figure>`;
+const photo = ({ file, about }) => `<figure><img src="photos/${esc(file)}" alt="" loading="lazy"><figcaption>${esc(about)}</figcaption></figure>`;
 
 // a picture with its month under it, which opens large in a box of its own
 const shot = ({ file, about, when }) => {

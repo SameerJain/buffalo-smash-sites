@@ -27,7 +27,7 @@ export function venuesCard({ cfg, crowds, over, period, yearWord, opens, opensNe
   return {
     id: 'location', label: 'Venues',
     html: card('location', 'Events per venue',
-      scrollTable('<th class="tx">Venue</th><th>Events</th>', venues.join('\n')) + (moved ? homes : ''), '#72b7b2'),
+      scrollTable('<th class="tx">Venue</th><th>Events</th>', venues.join('\n')) + (moved ? homes : '')),
   };
 }
 

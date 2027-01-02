@@ -5,7 +5,7 @@ import { DAY } from '../../src/time.js';
 import { utcDay } from '../stats/dates.mjs';
 import { isNamed, kindOf, searchSeries } from './discover.mjs';
 import { openMisc } from './misc-brackets.mjs';
-import { addNights, dropNight, noNights, readNights, saveNights } from './night-files.mjs';
+import { addNights, mergeNight, noNights, readNights, saveNights } from './night-files.mjs';
 import { addOffWeek, scrapeMeleeNight, scrapeOneOff, scrapeSeriesNight } from './nights.mjs';
 import { isSmash } from './rows.mjs';
 import { getEvents, getTournament } from './scrape.mjs';
@@ -37,8 +37,8 @@ function openSeries(dir, cfg, nowSec) {
       if (counted) fresh.offNights.push(night);
       return counted;
     },
-    'one-off': (night) => scrapeOneOff(night, oneOffs),
-    melee: (night) => scrapeMeleeNight(night, melees),
+    'one-off': (night, out = oneOffs) => scrapeOneOff(night, out),
+    melee: (night, out = melees) => scrapeMeleeNight(night, out),
     'miscellaneous NASB': async (night) => {
       await misc.capture(night);
       return true;
@@ -66,10 +66,9 @@ async function recheck({ saved, oneOffs, melees, scrape }, isRecent) {
   for (const [kind, apart] of [['one-off', oneOffs], ['melee', melees]]) {
     for (const { id } of apart.nights.filter(isRecent)) {
       const answer = await getTournament(id);
-      // no brackets in the answer would drop the night and put nothing back
-      if (!answer?.events?.length) continue;
-      dropNight(apart, id);
-      await scrape[kind](answer);
+      const again = noNights();
+      if (!answer?.events?.length || !await scrape[kind](answer, again)) continue;
+      mergeNight(apart, again);
       refreshed++;
     }
   }

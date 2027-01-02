@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { DAY } from '../../src/time.js';
 import { readJSON, writeJSON } from '../shared/files.mjs';
-import { NIGHT_FILES, readNights, saveNights } from './night-files.mjs';
+import { mergeNight, NIGHT_FILES, noNights, readNights, saveNights } from './night-files.mjs';
 import { charRow, entrantsRow, standingsRow } from './rows.mjs';
 import { getTop8 } from './scrape.mjs';
 
@@ -12,10 +12,6 @@ const PLAYED = 'played';
 
 // start.gg ties everyone at last place in a bracket nobody finished, so those placements say nothing
 const finished = (standings) => (standings.some((row) => row.placement === 1) ? standings : []);
-
-function dropBracket(out, eventId) {
-  for (const key of ['standings', 'melee', 'chars']) out[key] = out[key].filter((row) => String(row.eventId) !== String(eventId));
-}
 
 // each night's crowd here is its bracket's entrants, not the smash players next door
 function nightsOf(brackets, nights) {
@@ -45,11 +41,9 @@ export async function scrapeExtraGame(dir, { id, folder }, options = {}) {
     const played = chars.sets.some((set) => !set.dq);
     // start.gg can answer short, and a bracket that was played can't stop having been
     if (!played && done[event.id] === PLAYED) continue;
-    dropBracket(out, event.id);
     if (played) {
-      out.standings.push(standingsRow(night, event, finished(await getTop8(event.id))));
-      out.melee.push(await entrantsRow(night, event));
-      out.chars.push(chars);
+      const standings = standingsRow(night, event, finished(await getTop8(event.id)));
+      mergeNight(out, { ...noNights(), standings: [standings], melee: [await entrantsRow(night, event)], chars: [chars] });
     }
     done[event.id] = played ? PLAYED : 'no sets played';
     onEvent({ name: night.name, played });

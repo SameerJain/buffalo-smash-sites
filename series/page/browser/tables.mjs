@@ -7,16 +7,28 @@ export function wireTables(document) {
     element.style.display = on ? '' : 'none';
   };
 
+  // what each table's search box and tags let through, while someone's using them
+  const wanted = new Map();
+
   for (const table of document.querySelectorAll('.scroll > table')) {
     const total = dataRows(table).length;
     if (total <= LONG || table.hasAttribute('data-full')) continue;
     const button = document.createElement('button');
     button.className = 'rowsbtn';
     let collapsed = true;
-    // sorting and an emptied search box come back to this
+    // a search shows everything it finds, so there's nothing for the button to do. the css hides one-time players when that
+    // switch is on, so they don't take up any of the first rows
     table.showRows = () => {
+      const isWanted = wanted.get(table);
+      const hidesFew = table.closest('.hide-few');
       button.textContent = collapsed ? `Show all ${total}` : 'Show less';
-      dataRows(table).forEach((row, i) => show(row, !collapsed || i < FIRST_ROWS));
+      show(button, !isWanted);
+      let left = collapsed && !isWanted ? FIRST_ROWS : total;
+      for (const row of dataRows(table)) {
+        const counts = !(hidesFew && row.dataset.events <= 2) && (!isWanted || isWanted(row));
+        show(row, counts && left > 0);
+        if (counts) left--;
+      }
     };
     button.onclick = () => {
       collapsed = !collapsed;
@@ -35,11 +47,13 @@ export function wireTables(document) {
     const pickedTags = () => tags.filter((tag) => tag.checked);
     const filter = () => {
       const query = box.value.trim().toLowerCase();
-      const wanted = pickedTags().map((tag) => tag.value);
+      const picked = pickedTags().map((tag) => tag.value);
       // any picked tag will do. the whole tag has to match, since Ultimate is also in Ultimate Doubles
-      const isTagged = (row) => !wanted.length || [...row.querySelectorAll('.pill')].some((pill) => wanted.includes(pill.textContent));
-      if (!query && !wanted.length && table.showRows) table.showRows();
-      else for (const row of dataRows(table)) show(row, row.textContent.toLowerCase().includes(query) && isTagged(row));
+      const isTagged = (row) => !picked.length || [...row.querySelectorAll('.pill')].some((pill) => picked.includes(pill.textContent));
+      const isWanted = (row) => row.textContent.toLowerCase().includes(query) && isTagged(row);
+      wanted.set(table, query || picked.length ? isWanted : null);
+      if (table.showRows) table.showRows();
+      else for (const row of dataRows(table)) show(row, isWanted(row));
     };
     box.addEventListener('input', filter);
     if (!menu) continue;
@@ -73,7 +87,9 @@ export function wireTables(document) {
   const fewToggle = document.getElementById('fewtoggle');
   if (!fewToggle) return;
   fewToggle.onchange = () => {
-    document.getElementById('attended').classList.toggle('hide-few', fewToggle.checked);
+    const attended = document.getElementById('attended');
+    attended.classList.toggle('hide-few', fewToggle.checked);
+    for (const table of attended.querySelectorAll('table')) table.showRows?.();
     show(document.getElementById('attp-all'), !fewToggle.checked);
     show(document.getElementById('attp-regular'), fewToggle.checked);
   };

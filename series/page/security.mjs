@@ -78,7 +78,7 @@ const securityHeaders = (policy) => [
 const NOT_PUBLIC = ['build.mjs', '.env*'];
 
 // every deploy reads these from the folder it uploads, so the builder writes them and a new series gets them too.
-// vercel applies every rule that matches, with the last one winning, so the images rule goes after the general one
+// vercel applies every rule that matches, with the last one winning, so the images rule goes after the general one.
 // vercel has a browser ask again about every file on every visit, so keep lists the paths that hardly change with how many
 // seconds it can hold on to them. more is any other rules
 export function writeDeployFiles(folder, policy, imagesPolicy = null, keep = {}, more = []) {

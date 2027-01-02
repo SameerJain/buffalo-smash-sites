@@ -71,6 +71,9 @@ export async function query(text, variables, retries = 2) {
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(`start.gg: ${body.message ?? `HTTP ${res.status}`}`);
   if (body.errors) throw new Error(`start.gg: ${body.errors[0].message}`);
+  // an answer with no data isn't "nothing found", and taking it as that could empty what's saved
+  if (!body.data && retries > 0) return query(text, variables, retries - 1);
+  if (!body.data) throw new Error('start.gg answered with no data');
   return body.data;
 }
 

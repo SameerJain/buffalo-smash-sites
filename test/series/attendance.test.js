@@ -4,7 +4,7 @@ import test from 'node:test';
 import { ACADEMIC } from '../../series/page/periods.mjs';
 import {
   attendanceFlow, attendanceHistogram, attendanceNights, attendanceRanking, crossSeries, cumulativePlayers, histogramBuckets,
-  nightsAttended, periodRetention, returnRates, seasonality,
+  periodRetention, returnRates, seasonality,
 } from '../../series/stats/attendance.mjs';
 import { dstr, monthOf, yearOf } from '../../series/stats/dates.mjs';
 
@@ -32,19 +32,6 @@ test('someone in several of a night\'s brackets came once', () => {
   assert.deepEqual(perEvent.map((row) => [row.entrants, row.first, row.second]), [[3, 3, 0], [1, 0, 1]]);
 });
 
-test('melee players count toward a night once, and only on nights that count', () => {
-  const bracket = [{ tournamentId: 1, eventId: 10, entrants: [entrant(1)] }, { tournamentId: 2, entrants: [entrant(1)] }];
-  const nights = nightsAttended(bracket, [
-    { tournamentId: 1, entrants: [entrant(1), entrant(2)] },
-    { tournamentId: 2, entrants: [entrant(3)] },
-    // a club night with nothing but melee isn't a night of the series
-    { tournamentId: 3, entrants: [entrant(1), entrant(2), entrant(3)] },
-  ]);
-  assert.deepEqual(attendanceRanking(nights).map((each) => [each.tag, each.events]), [['P1', 2], ['P2', 1], ['P3', 1]]);
-  // the bracket rows stay as they were, for the stats about who entered the ultimate bracket
-  assert.deepEqual(bracket[0].entrants, [entrant(1)]);
-});
-
 test('two tournaments on one evening are one night, and someone at both counts once', () => {
   const DAY = 86400;
   const dayOf = (startAt) => Math.floor(startAt / DAY);
@@ -54,7 +41,6 @@ test('two tournaments on one evening are one night, and someone at both counts o
     { id: 3, name: 'Next week', startAt: 107 * DAY, numAttendees: 2 },
   ];
   const rows = [night(1, 100 * DAY, [1, 2, 3]), night(2, 100 * DAY, [1, 4]), night(3, 107 * DAY, [1])];
-  assert.equal(nightsAttended(rows, [], (id) => dayOf(tournaments[id - 1].startAt)).length, 2);
   const crowds = attendanceNights(tournaments, rows, dayOf);
   // the biggest stands for the night, and one tournament alone keeps start.gg's own number
   assert.deepEqual(crowds.map((each) => [each.id, each.numAttendees, each.name]), [[1, 7, 'Club + Melee next door'], [3, 2, 'Next week']]);

@@ -24,7 +24,7 @@ function teamRow(team, rows, people) {
     ? team.players.map((p) => people.personLink(p.id, p.tag ?? p.id)).join(' / ')
     : esc(team.name);
   return `<tr><td>${name}</td><td>${team.wins}</td><td>${team.events}</td>`
-    + `<td>${team.setWins}–${team.setLosses}</td><td>${team.recordedSets}</td><td>${events}</td></tr>`;
+    + `<td data-v="${team.setWins - team.setLosses}">${team.setWins}–${team.setLosses}</td><td>${team.recordedSets}</td><td>${events}</td></tr>`;
 }
 
 function partnerRows(rows, people) {

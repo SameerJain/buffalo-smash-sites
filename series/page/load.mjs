@@ -8,6 +8,7 @@ import { attendanceNights } from '../stats/attendance.mjs';
 import { byStart, dstr } from '../stats/dates.mjs';
 import { doublesAttendance, loadSeriesDoubles } from '../stats/doubles.mjs';
 import { entrantIds, isDoubles, listedPlayers } from '../stats/entrants.mjs';
+import { miscEntrants } from '../stats/nasb.mjs';
 import { peopleSums } from '../stats/totals.mjs';
 import { loadPeople } from './people.mjs';
 
@@ -18,13 +19,14 @@ export const isMeleeSingles = (row) => row.game === 'Melee' && MELEE_SINGLES_RE.
 // start.gg's flag is right, even for the 2020 UB Smash Offline nights: their own pages call them online tournaments
 export const isOnline = (t) => Boolean(t.isOnline);
 
-// a view is one of cfg.views, or the only one a series without views has. everyEvent brings in the nights from before a
-// rebrand and has every card count off weeks, everyGame counts melee too in the totals and who came and, with both kinds of
-// week, the melee-only and one-off nights. meleeRecords puts melee in the winners, records and charts as well, marked. it's off
-// on the owner's word on 2026-12-29, since mixing the games was confusing. place keeps only its online or offline nights,
-// and folder reads a separate
-// set of nights instead of the series' own. dataFolder is where a view's data goes, and the one without one is the series'
-// own page
+// a view is one of cfg.views, or the only one a series without views has
+// - everyEvent brings in the nights from before a rebrand and has every card count off weeks
+// - everyGame counts melee too in the totals and attendance and, with both kinds of week, the melee-only and one-off nights
+// - meleeRecords puts melee in the winners and records as well, marked. no view sets it, since mixing who won at two games was
+//   confusing (the owner, 2026-12-29)
+// - place keeps only its online or offline nights
+// - folder reads a separate set of nights instead of the series' own
+// - dataFolder is where a view's data goes, and the one without one is the series' own page
 const DEFAULTS = {
   root: ROOT, game: 'Ultimate', htmlFile: 'index.html', dataFolder: null, countOffweeks: true, offweeksOnly: false,
   everyEvent: false, everyGame: false, meleeRecords: false, place: 'both', folder: null, slim: false, nasbOnly: false,
@@ -80,8 +82,7 @@ function loadNights(settings, read, readOwn) {
   const mainNights = [...read('tournaments-events.json'), ...own];
   const everyOffweek = read('offweek-tournaments.json');
   const offweeks = countOffweeks ? everyOffweek : [];
-  // a melee view
-  // without its own folder keeps only the nights with a saved melee bracket
+  // a melee view without its own folder keeps only the nights with a saved melee bracket
   const melee = otherGame && !folder ? new Set(readOwn('attendance-melee.json').map((row) => row.tournamentId)) : null;
   const tournaments = [...mainNights, ...offweeks].filter((t) => !melee || melee.has(t.id)).sort(byStart)
     // start.gg's api only gives some nights a zip; the room is on the night's own page
@@ -124,14 +125,11 @@ function loadEntrantLists({ game, folder, otherGame, everyGame, countOffweeks },
     const own = game === 'Melee' && folder ? readOwn('attendance-melee.json') : [];
     return { mainLists: [...read('attendance-melee.json'), ...own], meleeLists: [], sideLists: [], miscLists: [] };
   }
-  // a misc bracket's results name its players with no entrant list behind them, and only its night says where it was
-  const nightOfEvent = new Map(tournaments.flatMap((t) => (t.events ?? []).map((event) => [event.id, t.id])));
-  const miscRows = everyGame ? readOwn('misc-standings.json').filter((row) => nightOfEvent.has(row.eventId)) : [];
   return {
     mainLists: [...read('attendance-ultimate.json'), ...(countOffweeks ? read('attendance-offweek.json') : [])],
     meleeLists: read('attendance-melee.json'),
     sideLists: read('attendance-side.json'),
-    miscLists: miscRows.map((row) => ({ ...row, tournamentId: nightOfEvent.get(row.eventId), entrants: row.standings })),
+    miscLists: everyGame ? miscEntrants(readOwn('misc-standings.json'), tournaments) : [],
   };
 }
 
@@ -253,18 +251,15 @@ export function loadPage(slug, given) {
     entrants: row.entrants.filter(({ players }) => players.some((player) => cameOn(player, startOf.get(row.tournamentId)))),
   }));
 
-  // a melee-only night adds to the totals, and its handful of people would drag down every average and chart
-  const chartedTournaments = settings.meleeRecords ? tournaments : tournaments.filter((t) => nights.asideFrom.get(t.id) !== 'melee');
-
   return {
     ...settings, ...nights, ...brackets, ...lists, ...sets, people, namesOf, accounts, playerSums, startOf,
-    tournaments, chartedTournaments, bracketLists, playedLists, doubles,
+    tournaments, bracketLists, playedLists, doubles,
     // attendance keeps both games, since someone there for melee doubles was still there. what a page shows is its own game
     shownDoubles: doubles.filter((row) => row.game === game),
     // who came each night, melee included, for attendance, return visits, newcomers and retention. a person counts once a
     // night, however many brackets or tournaments they entered that evening
     attendanceRows: doublesAttendance(doubles, dated(everyList), { folded: people.folded, leaveOut: people.dqNights }),
-    crowds: attendanceNights(chartedTournaments, [...everyList, ...doubles], dstr),
+    crowds: attendanceNights(tournaments, [...everyList, ...doubles], dstr),
     entrantsOf: mainEntrants(settings, { ...nights, ...brackets }),
   };
 }

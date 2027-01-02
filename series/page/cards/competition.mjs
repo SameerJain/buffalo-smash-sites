@@ -1,6 +1,6 @@
 // how players do against the field and each other: consistency, upsets, new champions and rivalries
 import { count } from '../../../src/format.js';
-import { isDoubles, entrantIds, standingId, winnerOf } from '../../stats/entrants.mjs';
+import { entrantIds, hasScore, inTop8, isDoubles, standingId, winnerOf } from '../../stats/entrants.mjs';
 import { firstTournamentWins, hasTop8 } from '../../stats/winners.mjs';
 import { byGame, markOf } from '../games.mjs';
 import { card, dateHtml, esc, filterInput, scrollTable } from '../page.mjs';
@@ -11,7 +11,7 @@ const MIN_EVENTS = 10;
 const FEW_EVENTS = 3;
 
 export function consistencyCard(page) {
-  const { meleeRecords, top8Players, mainStandings, playedLists, people, tagOf, personLink, resultLink, opens, opensNew } = page;
+  const { meleeRecords, top8Players, mainStandings, playedLists, people, tagOf, personLink, resultLink, opensNew } = page;
   const steadyAt = (least) => top8Players.filter((player) => player.entered >= least && player.top8);
   const least = steadyAt(MIN_EVENTS).length ? MIN_EVENTS : FEW_EVENTS;
   const steady = steadyAt(least);
@@ -21,10 +21,14 @@ export function consistencyCard(page) {
   const brackets = mainStandings.filter(hasTop8);
   const eventIds = brackets.map((row) => row.eventId).join(',');
   const rows = steady.map(({ id, tag, entered, top8, top8Rate, game: played, mark }, i) => {
-    const links = brackets.filter((row) => (!meleeRecords || row.game === played) && lists.get(row.eventId)?.has(id)).map((row) => resultLink(row));
+    const at = brackets.filter((row) => (!meleeRecords || row.game === played) && lists.get(row.eventId)?.has(id));
+    const player = people.playerOf(id, tag);
+    const title = `${tagOf(id)}${mark} · ${label}`;
+    const finishes = at.flatMap((row) => row.standings.filter((standing) => inTop8(standing) && standingId(standing) === id)
+      .map(({ placement }) => resultLink(row, placement)));
     return `<tr><td>${i + 1}</td><td>${personLink(id, tag)}${mark}</td>`
-      + `<td>${opensNew(`${label}:${id}${mark}:${eventIds}`, entered, { title: `${tagOf(id)}${mark} · ${label}`, player: people.playerOf(id, tag), links })}</td>`
-      + `<td>${opens(`top8:${id}${mark}`, top8)}</td><td data-v="${top8Rate.toFixed(4)}">${Math.round(top8Rate * 100)}%</td></tr>`;
+      + `<td>${opensNew(`${label}:${id}${mark}:${eventIds}`, entered, { title, player, links: at.map((row) => resultLink(row)) })}</td>`
+      + `<td>${opensNew(`steady8:${id}${mark}`, top8, { title: `${tagOf(id)}${mark} · ${count(top8, 'top 8')} in singles`, player, links: finishes })}</td><td data-v="${top8Rate.toFixed(4)}">${Math.round(top8Rate * 100)}%</td></tr>`;
   });
   const headers = '<th>#</th><th class="tx">Player</th><th>Events</th><th>Top 8s</th><th>Top-8 rate</th>';
   return {
@@ -32,7 +36,7 @@ export function consistencyCard(page) {
     html: card('form', 'Most consistent',
       `<p><small>How often someone finishes in the top 8, with ${least} or more events entered.</small></p>`
       + `${filterInput('form-q', 'form-tbl', 'Search players…')}`
-      + scrollTable(headers, rows.join('\n'), { id: 'form-tbl' }), '#54a24b'),
+      + scrollTable(headers, rows.join('\n'), { id: 'form-tbl' })),
   };
 }
 
@@ -46,7 +50,7 @@ export function upsetsCard(page) {
     id: 'upsets', label: 'Upsets',
     html: card('upsets', 'Upsets and new champions',
       `<h3>Notable upsets</h3>${upsetTable(globalUpsets, { game: meleeRecords ? null : game, markOf: (each) => markOf(page, each), setUrl, nameOf: personLink })}`
-      + `<h3>First tournament wins</h3>${scrollTable('<th>Date</th><th class="tx">Champion</th>', rows.join('\n'))}`, '#e45756'),
+      + `<h3>First tournament wins</h3>${scrollTable('<th>Date</th><th class="tx">Champion</th>', rows.join('\n'))}`),
   };
 }
 
@@ -59,12 +63,11 @@ function setsByPair(page) {
     .filter((set) => !isDoubles(set) && !set.dq)
     .map((set) => {
       const [winner, loser] = [set.wPlayers[0], set.lPlayers[0]];
-      const hasScore = [set.wScore, set.lScore].every((score) => Number.isInteger(score) && score >= 0);
       const { d, u } = resultLink(row);
       return {
         pair: pairKey(winner.id, loser.id) + markOf(page, row.game), at: row.startAt, id: eventSlug(row.eventId) ? set.id : null,
         link: { n: esc(row.tournamentName ?? row.eventName), d, u },
-        text: esc(`${tagOf(winner.id, winner.tag)} won${hasScore ? ` ${set.wScore}–${set.lScore}` : ''}`),
+        text: esc(`${tagOf(winner.id, winner.tag)} won${hasScore(set) ? ` ${set.wScore}–${set.lScore}` : ''}`),
       };
     }));
   return Map.groupBy(sets.toSorted((a, b) => b.at - a.at), (set) => set.pair);
@@ -88,6 +91,6 @@ export function rivalriesCard(page) {
   return {
     id: 'rivals', label: 'Most played H2Hs',
     html: card('rivals', `Top ${pairs.length} most played head-to-heads`,
-      scrollTable(headers, rows.join('\n'), { full: true, id: 'rivals-tbl' }), '#f28e2b'),
+      scrollTable(headers, rows.join('\n'), { full: true, id: 'rivals-tbl' })),
   };
 }

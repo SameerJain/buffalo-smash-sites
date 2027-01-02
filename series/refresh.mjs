@@ -33,16 +33,20 @@ import { dueNow, openState, printStatus } from './shared/refresh-state.mjs';
 import { asScript } from './shared/script.mjs';
 
 const STATE_FILE = path.join(ROOT, 'series/refresh-state.json');
-export const LOCK_FILE = path.join(ROOT, 'series/refresh.lock');
+const LOCK_FILE = path.join(ROOT, 'series/refresh.lock');
 const BUILD_TIMEOUT_MS = 20 * 60_000;
 // a finished bracket doesn't change, so an extra game's nights only get asked again for a week, not the 45 days smash gets
 const EXTRA_GAME_RECHECK_DAYS = 7;
 
-// some work the page can go up without. each piece asks again next run about whatever it missed
-async function tryTo(slug, name, work) {
+// what entry gives back when another run has the lock, and this one did nothing
+export const BUSY = 'busy';
+
+// some work the page can go up without. each piece asks again next run about whatever it missed, and missed gets its name
+async function tryTo(slug, name, work, missed = []) {
   try {
     return await work();
   } catch (err) {
+    missed.push(name);
     console.error(`[${slug}] ${name} failed, trying again next run:`, err);
   }
 }
@@ -79,21 +83,23 @@ export async function saveNextEvent(slug, cfg, { dir = path.resolve(ROOT, cfg.re
   return true;
 }
 
-// the main nights are saved by the time these run, so none of them can cost any
+// the main nights are saved by the time these run, so none of them can cost any. gives back the names of the ones that failed
 async function scrapeExtras(slug, dir, cfg, recentIds) {
+  const missed = [];
   const api = { getEvents, getTop8, getSetResults, getEntrants };
-  await tryTo(slug, 'doubles', () => backfillDoubles(dir, { api, refreshIds: recentIds }));
+  await tryTo(slug, 'doubles', () => backfillDoubles(dir, { api, refreshIds: recentIds }), missed);
   for (const game of cfg.extraGames ?? []) {
     await tryTo(slug, game.name, async () => {
       const { checked, brackets } = await scrapeExtraGame(dir, game, { recheckDays: EXTRA_GAME_RECHECK_DAYS });
       console.log(`[${slug}] ${game.name}: ${checked} checked, ${brackets} saved`);
-    });
+    }, missed);
   }
   if (VIEWER[slug]?.social?.links.Twitch) {
-    await tryTo(slug, 'clips', async () => console.log(`[${slug}] clips: ${await saveClips(slug, dir, VIEWER[slug])}`));
+    await tryTo(slug, 'clips', async () => console.log(`[${slug}] clips: ${await saveClips(slug, dir, VIEWER[slug])}`), missed);
   }
   // what's saved stands if this fails, and an event that's started never shows anyway
-  await tryTo(slug, 'next event', () => saveNextEvent(slug, cfg, { dir }));
+  await tryTo(slug, 'next event', () => saveNextEvent(slug, cfg, { dir }), missed);
+  return missed;
 }
 
 // the build runs the data checks too
@@ -113,10 +119,9 @@ export async function runSeries(slug, cfg, { dryRun, noDeploy, lastRunMs = null,
   if (dryRun) {
     console.log(`[${slug}] dry run: no writes`);
   } else {
-    await scrapeExtras(slug, dir, cfg, recentIds);
-    await beforeBuild?.();
+    const missed = [...await scrapeExtras(slug, dir, cfg, recentIds), ...await beforeBuild?.() ?? []];
     await build(slug, cfg);
-    onBuilt?.(stats);
+    onBuilt?.({ ...stats, missed });
   }
   const events = await deploy(slug, cfg, { dryRun, noDeploy, before });
   return { ...stats, ...(events != null && { events }) };
@@ -188,7 +193,9 @@ export async function main(args, deps = {}) {
 
   const liveEvents = (slug) => (args.includes('--force') ? null : state.of(slug).events ?? null);
   const lookUp = async () => {
-    for (const [name, work] of steps) await tryTo('players', name, work);
+    const missed = [];
+    for (const [name, work] of steps) await tryTo('players', name, work, missed);
+    return missed;
   };
   const redeploy = async ({ slug, cfg }) => {
     // pages built somewhere else can have an old player map, since the locations file isn't in git
@@ -237,7 +244,7 @@ export async function entry(args, { lockFile = LOCK_FILE, ...deps } = {}) {
   const release = readOnly ? () => {} : takeLock(lockFile);
   if (!release) {
     console.log(`--- ${new Date().toISOString()} refresh: another run is going, leaving it to finish`);
-    return 0;
+    return BUSY;
   }
   process.once('exit', release);
   try {
@@ -252,5 +259,6 @@ export async function entry(args, { lockFile = LOCK_FILE, ...deps } = {}) {
 }
 
 asScript(import.meta.url, async (args) => {
-  process.exitCode = await entry(args);
+  const code = await entry(args);
+  process.exitCode = code === BUSY ? 0 : code;
 });

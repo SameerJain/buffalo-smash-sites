@@ -2,12 +2,11 @@
 // usage: node --env-file=.env series/watch.mjs monday-night-smashball
 // finished means the TO has ended every bracket and nothing has changed for 10 minutes, so late fixes and characters get in
 import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { query } from '../src/startgg/queue.js';
 import { DAY, secondsNow } from '../src/time.js';
-import { entry, LOCK_FILE } from './refresh.mjs';
+import { BUSY, entry } from './refresh.mjs';
 import { readJSON, readRegistry, ROOT } from './shared/files.mjs';
 import { asScript } from './shared/script.mjs';
 
@@ -34,7 +33,6 @@ export function popUp(text, url, { platform = process.platform, start = spawn } 
 
 export async function watch(slug, {
   registry = readRegistry(), root = ROOT, ask = bracketsOf, refresh = entry, tell = popUp, wait = sleep, now = secondsNow,
-  isRefreshing = () => existsSync(LOCK_FILE),
 } = {}) {
   const series = registry[slug];
   if (!series) throw new Error(`usage: node series/watch.mjs <${Object.keys(registry).join(' | ')}>`);
@@ -60,8 +58,8 @@ export async function watch(slug, {
   }
 
   // the scheduled refresh can be in the middle of a run that started too early
-  while (isRefreshing()) await wait(60_000);
-  const failed = await refresh([slug, '--now']);
+  let failed;
+  while ((failed = await refresh([slug, '--now'])) === BUSY) await wait(60_000);
   const result = failed ? 'finished, but the update failed. See the log' : 'is done and the page is updated';
   tell(`${event.name} ${result}.${going.length ? ` Never ended: ${going.map(({ name }) => name).join(', ')}.` : ''}`, series.url);
   return failed;

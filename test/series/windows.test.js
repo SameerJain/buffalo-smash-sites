@@ -19,15 +19,15 @@ test('a window prints each kind of part, with nothing in it able to be html', ()
     { heading: 'H <i>', text: ['one'], list: ['two'], links: [{ name: 'L', url: 'https://a.test/?a&"b', note: 'why' }, { name: 'M', url: 'm.html' }, { name: 'N', pic: { ...photo, file: 'n.webp' } }] },
     { stages: [{ name: 'Flat', pic: { ...photo, license: { name: 'CC0', url: 'https://cc.test/0' } } }, { name: 'Tall' }] },
     { ranks: [{ season: 'Fall', names: ['<s>', 'B'], from: 'a post' }, { season: 'Spring', names: ['C'], from: 'X', url: 'https://x.com/b' }] },
-    { photos: [photo, { ...photo, license: { name: 'CC BY', url: 'https://cc.test/' } }] },
+    { photos: [photo] },
   ];
   const html = windowBoxes([{ id: 'w', button: 'W', title: 'T', parts }]);
   assert.doesNotMatch(html, /<i>|<s>|A <b>/);
   assert.match(html, /<li><a href="https:\/\/a\.test\/\?a&amp;&quot;b">L<\/a><small>why<\/small><\/li><li><a href="m\.html">M<\/a><\/li><li class="pictured"><img src="photos\/n\.webp" alt="" loading="lazy"><b>N<\/b><\/li>/);
   assert.doesNotMatch(html, /a post|x\.com\/b/);
-  assert.match(html, /By Someone &amp; co, from <a href="https:\/\/x\.com\/a">X<\/a><\/small>.*, <a href="https:\/\/cc\.test\/">CC BY<\/a>/);
-  // a small picture's maker isn't shown
-  assert.doesNotMatch(windowBoxes([{ id: 'w', title: 'T', parts: parts.slice(0, 2) }]), /Someone|x\.com|CC0/);
+  assert.match(html, /<figcaption>A &lt;b&gt;<\/figcaption>/);
+  // who made a picture isn't shown
+  assert.doesNotMatch(html, /Someone|x\.com|CC0/);
   assert.deepEqual([windowBoxes(), windowButtons()], ['', '']);
 });
 
@@ -43,16 +43,16 @@ test('every button at the top of a page opens a window that is there', () => {
   }
 });
 
-test('every link is https or a page of the site, and every photo says who made it and where it is from', () => {
+test('every link is https or a page of the site, and every photo has its maker and source saved', () => {
   for (const [site, windows] of SITES) {
     const parts = windows.flatMap((each) => each.parts);
     for (const { url } of parts.flatMap(({ links = [], ranks = [], photos = [] }) => [...links, ...ranks, ...photos])) {
       if (url) assert.ok(url.startsWith('https://') || existsSync(`${site}/${url}`), url);
     }
     const pics = parts.flatMap(({ links = [], stages = [] }) => [...links, ...stages]).flatMap(({ name, pic }) => (pic ? [{ about: name, ...pic }] : []));
-    // nothing on the page credits the small ones, so none can need it
-    for (const { file, license } of pics) assert.equal(license, undefined, file);
-    for (const { file, about, by, from, url } of [...parts.flatMap(({ photos = [] }) => photos), ...pics]) {
+    for (const { file, about, by, from, url, license } of [...parts.flatMap(({ photos = [] }) => photos), ...pics]) {
+      // nothing on the page credits them, so none can need it
+      assert.equal(license, undefined, file);
       assert.ok(about && by && from && url && existsSync(`${site}/photos/${file}`), file);
     }
   }

@@ -1,6 +1,6 @@
 // a click on a bar, dot, cell or tile opens a popup with what's behind it: a list of tournaments, sets or names. the
 // builder escaped the text in popups and links, and anything read off the page goes in as plain text
-// load is for a page that keeps its lists in a file, and it resolves once they're in popups and links
+// load resolves once the page's lists, which are in a file of their own, are in popups and links
 export function wirePopup(document, window, popups, links, load) {
   // a finger can't land on a dot a few pixels wide, so on a touch screen a tap takes the nearest one
   const TAP_PX = 24;
@@ -58,7 +58,8 @@ export function wirePopup(document, window, popups, links, load) {
   }
 
   function show(source, title, player) {
-    openedFrom = source;
+    // one opened from inside another goes back to where the first came from, since its own button is gone by then
+    if (popup.style.display !== 'block') openedFrom = source;
     document.getElementById('winmodal-title').textContent = title;
     profile.hidden = !player;
     // without an address it's not a stop for tab either
@@ -102,12 +103,10 @@ export function wirePopup(document, window, popups, links, load) {
   document.addEventListener('click', (event) => {
     const source = event.target.closest('.clickable, .dot') ?? nearestDot(event);
     if (!source || event.target.closest('a')) return;
-    if (!load) open(source);
-    else
-      load().then(
-        () => open(source),
-        () => openFailed(source),
-      );
+    load().then(
+      () => open(source),
+      () => openFailed(source),
+    );
   });
   closeButton.onclick = close;
   popup.onclick = (event) => {

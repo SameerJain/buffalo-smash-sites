@@ -120,8 +120,3 @@ body[data-view] a,
 body[data-view] nav.side a.active {
   color: var(--accent);
 }
-
-/* the accents written on the cards are for pages with no theme of their own */
-body[data-view] .card {
-  border-top: 0 !important;
-}

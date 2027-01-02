@@ -5,7 +5,7 @@ import { attendanceChart } from '../attendance-chart.mjs';
 import { eventBars, seasonBars } from '../bars.mjs';
 import { barList, miniAttendance, wideAndNarrow } from '../charts.mjs';
 import { eventLinks, nightLink, underHeader } from '../links.mjs';
-import { card, dateHtml, fold, pill, scrollTable, startggLink, trunc } from '../page.mjs';
+import { card, dateHtml, fold, inWords, pill, scrollTable, startggLink, trunc } from '../page.mjs';
 import { attendancePlayer } from '../playback.mjs';
 
 const BLUE = '#1e40af';
@@ -65,10 +65,8 @@ export function attendanceCard(page) {
   };
 }
 
-const inWords = (list) => (list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} and ${list.at(-1)}`);
-
 export function seasonCard(page) {
-  const { season, chartedTournaments: every, opensNew } = page;
+  const { season, tournaments: every, opensNew } = page;
   const played = season.filter((month) => month.tournaments);
   // only months exactly level are tied, so this goes by the real average and not the rounded one on the page
   const biggest = topOf(played, (month) => month.totalAttendees / month.tournaments);
@@ -116,10 +114,11 @@ export function crowdsCard({ nights, biggestInPerson, opensAttendees }) {
   };
 }
 
-export function recentCard({ game, chartedTournaments, winnerOfNight, entrantsOf, offweekIds, people, opensAttendees }) {
-  const rows = chartedTournaments.slice(-10).reverse().map((t) => {
+export function recentCard({ game, tournaments, winnerOfNight, entrantsOf, offweekIds, asideFrom, people, opensAttendees }) {
+  const rows = tournaments.slice(-10).reverse().map((t) => {
     const winner = winnerOfNight.get(t.id);
-    const nobody = offweekIds.has(t.id) ? '<i>off week</i>' : '<i>unknown</i>';
+    const week = offweekIds.has(t.id) ? 'off week' : 'unknown';
+    const nobody = `<i>${asideFrom.get(t.id) === 'melee' ? 'Melee only' : week}</i>`;
     return `<tr><td>${dateHtml(t.startAt)}</td><td>${startggLink(t.slug, trunc(t.name, 45))}</td>`
       + `<td>${opensAttendees(t, t.numAttendees)}</td><td>${entrantsOf.get(t.id) ?? ''}</td>`
       + `<td>${winner ? people.personLink(winner.id, winner.tag) + winner.mark : nobody}</td></tr>`;

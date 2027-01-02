@@ -84,7 +84,9 @@ export async function backfillDoubles(dir, options = {}) {
     saved.set(String(row.eventId), record);
     for (const field of FIELDS) {
       if (!refreshIds.has(String(row.tournamentId)) && !needsField(record, field, now())) continue;
-      record[field] = await FETCH[field](api, row.eventId);
+      const answer = await FETCH[field](api, row.eventId);
+      // start.gg can answer short, and that never replaces what was saved
+      if (answer.length || !record[field]?.length) record[field] = answer;
       record[`${field}CheckedAt`] = now();
       save();
       onProgress({ eventId: row.eventId, eventName: row.eventName, field, count: record[field].length });

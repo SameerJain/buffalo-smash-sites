@@ -26,7 +26,7 @@ const LISTS = [
   { file: 'attendance-melee.json', game: 'Melee' }, { file: 'attendance-offweek.json', game: 'Ultimate' },
 ];
 const COUNTS = ['nights', 'brackets', 'sets', 'games', 'uniqueEntrants'];
-const uniqueBy = (rows, key) => [...new Map(rows.map((row) => [String(row[key]), row])).values()];
+const lastOfEach = (rows, key) => [...new Map(rows.map((row) => [String(row[key]), row])).values()];
 
 // how a player count adds up, for its popup. each game only adds who the bigger ones didn't have, and the ids say how
 // many start.gg ids became one person. lists are [{ game, entrants }] with their ids as saved, before any merging
@@ -66,7 +66,7 @@ function sourcesOf(dir, parts, { doubles, savedDoubles, folded, dqNights, dayOf 
   const read = (...files) => files.flatMap((file) => readFolders(dir, [file], folders));
   const hasMisc = parts.some((part) => part.misc);
   const readMisc = (file) => (hasMisc ? readJSON(path.join(dir, file), []) : []);
-  const nights = uniqueBy([...read('tournaments-events.json', 'offweek-tournaments.json'), ...readMisc('misc-tournaments.json')], 'id');
+  const nights = lastOfEach([...read('tournaments-events.json', 'offweek-tournaments.json'), ...readMisc('misc-tournaments.json')], 'id');
   const startOf = new Map(nights.map((t) => [String(t.id), t.startAt]));
   const lists = [
     ...LISTS.flatMap(({ file, game }) => read(file).map((row) => ({ ...row, game }))),
@@ -82,7 +82,7 @@ function sourcesOf(dir, parts, { doubles, savedDoubles, folded, dqNights, dayOf 
     tournaments: nights,
     rows: doublesAttendance(ownDoubles, lists, { folded, dayOf, leaveOut: dqNights }),
     brackets: [...nights.flatMap(playedBrackets), ...standings, ...ownDoubles],
-    charRows: uniqueBy(charRows, 'eventId'),
+    charRows: lastOfEach(charRows, 'eventId'),
     dayOf,
     lists: [...lists, ...savedDoubles.filter(isHere)],
   };

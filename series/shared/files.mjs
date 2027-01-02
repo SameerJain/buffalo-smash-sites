@@ -11,7 +11,6 @@ export const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 export const SMASH_FOLDERS = ['', 'pre-rebrand', 'melee', 'one-offs'];
 // and every folder it can keep any event in
 export const EVENT_FOLDERS = [...SMASH_FOLDERS, 'sf6', 'rivals'];
-// the clips each refresh finds on Twitch, in a series' own folder
 
 const LOCKED = new Set(['UNKNOWN', 'EPERM', 'EBUSY', 'EACCES']);
 // windows antivirus or sync can hold a file it just saw written for a moment. those wait 200ms and try again, up to 2 seconds

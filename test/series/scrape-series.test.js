@@ -254,3 +254,32 @@ test('a dry run asks nothing and writes nothing', async (t) => {
   assert.deepEqual(asked, []);
   assert.match(said.join('\n'), /candidates: 0 \(dry run, skipped scan\)[\s\S]*dry run: no writes[\s\S]*deploy: skipped \(dry run\)/);
 });
+
+test('a one-off or Melee night checked again keeps its results when the answer is empty, and takes the new ones when it isn\'t', async (t) => {
+  const party = union(1, 'Welcome Week', [event(10)]);
+  const melee = union(2, 'UB Playing Melee #1', [event(20, 'Melee Singles', 8, MELEE)]);
+  const settings = { oneOffNameRe: 'welcome week', meleeNameRe: 'melee', recheckDays: 45 };
+  const { run, read } = openSeries(t, {}, settings);
+  const found = (people) => ({ standings: () => placed(...people), entrants: () => people.map((id) => entrant(id)) });
+  const saved = () => [['one-offs', 'attendance-ultimate.json'], ['melee', 'attendance-melee.json']]
+    .map(([folder, list]) => [`${folder}/standings.json`, `${folder}/${list}`].map((file) => (read(file)[0].standings ?? read(file)[0].entrants).length));
+  withNights([party, melee], found([1, 2]));
+  await run();
+  assert.deepEqual(saved(), [[2, 2], [2, 2]]);
+  withNights([party, melee], { ...found([]), found: () => [] });
+  await run();
+  assert.deepEqual(saved(), [[2, 2], [2, 2]]);
+  // no entrants yet by its count, so there's no main bracket to find
+  withNights([{ ...party, events: [event(10, 'Ultimate Singles', null)] }, melee], { ...found([1, 2, 3]), found: () => [] });
+  await run();
+  assert.equal(read('one-offs/tournaments-events.json').length, 1);
+  assert.deepEqual(saved()[1], [3, 3]);
+});
+
+test('a numbered night saved while only its melee bracket had entrants is still a numbered night', async (t) => {
+  const early = union(1, 'Smash Royale #78', [event(10, 'Ultimate Singles', 0), event(11, 'Melee Singles', 1, MELEE)]);
+  const { run, read } = openSeries(t, {}, { meleeNameRe: 'melee' });
+  withNights([early]);
+  await run();
+  assert.deepEqual([idsOf(read('tournaments-events.json')), read('melee/tournaments-events.json')], [[1], []]);
+});

@@ -58,14 +58,15 @@ export function kindOf(night, cfg) {
     if (!isNumbered) return null;
   }
   if (isNamed(night, cfg.oneOffNameRe) && (hasUltimate || !cfg.meleeNameRe)) return 'one-off';
-  if (cfg.meleeNameRe && hasMelee && !hasUltimate) return 'melee';
+  // ahead of melee, since a night gets saved a day early, when its melee bracket can be the only one with entrants yet
   if (isNumbered) return 'on week';
+  if (cfg.meleeNameRe && hasMelee) return 'melee';
   return cfg.oneOffNameRe && !isNamed(night, cfg.offWeekNameRe) ? 'one-off' : 'off week';
 }
 
-// the event going on now, or the soonest one to come. a venue hosts other games too, so it needs a Smash bracket, and one with no brackets up yet
-// waits for the next run. anyone can make a tournament with any name at any venue, and this sits at the top of every page, so
-// it has to be from someone who's run the series on start.gg. a new TO's first event just gets no card
+// the event going on now, or the soonest one to come. a venue hosts other games too, so it needs a Smash bracket, and one
+// with no brackets up yet waits for the next run. anyone can make a tournament with any name at any venue, and this sits at
+// the top of every page, so it has to be from someone who's run the series on start.gg. a new TO's first event gets no card
 export async function findNextEvent(cfg, nowSec, knownOwners = new Set()) {
   const found = await searchSeries(cfg, nowSec - 2 * DAY, nowSec + NEXT_EVENT_DAYS * DAY);
   const upcoming = found.filter((tournament) => endOf(tournament) > nowSec && knownOwners.has(tournament.owner?.slug))

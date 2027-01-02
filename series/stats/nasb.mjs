@@ -22,6 +22,14 @@ function statusOf(winner, entrants) {
   return entrants != null && entrants < 2 ? 'Fewer than 2 entrants listed' : 'Results not collected';
 }
 
+// who was in the saved ones, for attendance. their results name the players with no entrant list behind them, and only the
+// tournament a bracket is at says when it was
+export function miscEntrants(results, tournaments) {
+  const nightOf = new Map(tournaments.flatMap((t) => (t.events ?? []).map((event) => [event.id, t.id])));
+  return results.filter((row) => nightOf.has(row.eventId))
+    .map((row) => ({ ...row, tournamentId: nightOf.get(row.eventId), entrants: row.standings }));
+}
+
 // every NASB bracket at these tournaments, oldest first. results are { eventId, standings }
 export function miscBrackets(tournaments, results = []) {
   const winners = new Map(results.map((result) => [String(result.eventId), winnerIn(result.standings)]));

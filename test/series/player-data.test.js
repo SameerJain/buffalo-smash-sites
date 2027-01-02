@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import { loadPage } from '../../series/page/load.mjs';
+import { readRegistry } from '../../series/shared/files.mjs';
+import { attendanceRanking } from '../../series/stats/attendance.mjs';
 import { loadSeriesPlayers } from '../../series/stats/player-data.mjs';
 import { putFiles, tempFolder } from '../helpers/temp-folder.js';
 
@@ -156,4 +159,14 @@ test('doubles attendance and canonical aliases survive without individual wins',
   assert.ok(data.winners[0].aliases.includes('Team Alias'));
   assert.ok(data.winners[0].aliases.includes('Singles Alias'));
   assert.equal(data.attendance.find((p) => p.id === '3').eventsEntered, 1);
+});
+
+// the card about who plays in both shows these beside the other series' own count
+test('each series counts a player\'s events the same on the other\'s page as on its own', () => {
+  for (const [slug, options] of [['monday-night-smashball', {}], ['ub-smash-royale', { everyEvent: true, everyGame: true }]]) {
+    const page = loadPage(slug, options);
+    const { attendance } = loadSeriesPlayers(readRegistry()[slug].researchDir, page.people);
+    const own = attendanceRanking(page.attendanceRows).map(({ id, events }) => [id, events]);
+    assert.deepEqual(new Map(attendance.map(({ id, eventsEntered }) => [id, eventsEntered])), new Map(own));
+  }
 });

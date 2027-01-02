@@ -27,8 +27,9 @@ function answering(...answers) {
     const answer = answers[Math.min(sent.length, answers.length - 1)];
     sent.push({ at: Date.now(), ...JSON.parse(options.body).variables });
     if (answer === 'down') throw new Error('timed out');
-    if (typeof answer === 'string') return { ok: true, status: 200, json: async () => ({ errors: [{ message: answer }] }) };
+    if (typeof answer === 'string' && answer !== 'empty') return { ok: true, status: 200, json: async () => ({ errors: [{ message: answer }] }) };
     if (answer === 502) return { ok: false, status: 502, json: async () => { throw new Error('not json'); } };
+    if (answer === 'empty') return { ok: true, status: 200, json: async () => { throw new Error('not json'); } };
     return { ok: answer === 200, status: answer, json: async () => (answer === 200 ? { data: { ok: true } } : { message: 'Invalid token' }) };
   };
   return sent;
@@ -44,6 +45,14 @@ test('requests go out one at a time, 800ms apart until a script asks for slower'
   await settle(Promise.all([1, 2, 3].map((id) => query('q', { id }))));
   assert.ok(sent[2].at - sent[1].at >= 1500);
   setRequestGap(800);
+});
+
+test('an answer with no data is asked again, and never taken for nothing found', async () => {
+  const sent = answering('empty', 200);
+  assert.deepEqual(await settle(query('q', {})), { ok: true });
+  assert.equal(sent.length, 2);
+  answering('empty');
+  await assert.rejects(settle(query('q', {})), /answered with no data/);
 });
 
 test('a 429 pushes everything back 15 seconds, and what was waiting still goes through', async () => {

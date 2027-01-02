@@ -54,6 +54,40 @@ test('a header sorts its column by what the cells mean, and pressing it again tu
   assert.deepEqual(players.rows.slice(1).map((each) => each.cells[2].dataset.v), ['-3', '0', '8']);
 });
 
+test('numbers sort as numbers with an about sign, a place\'s ending or a dash among them', () => {
+  const cells = ['~110', '2nd', '—', '~1,200', '10th', '57%'];
+  const { document, window } = fakePage(table(['Value'], cells.map((cell) => row(cell))));
+  sortTables(document, window);
+  const values = document.querySelector('table');
+  values.rows[0].cells[0].click();
+  assert.deepEqual(column(values, 0), ['—', '2nd', '10th', '57%', '~110', '~1,200']);
+});
+
+test('sorting keeps what a search found, and one-time players don\'t use up the first rows while they\'re hidden', () => {
+  // the first 20 have 1 event each, and the other 20 have 5
+  const rows = Array.from({ length: 40 }, (_, i) => `<tr data-events="${i < 20 ? 1 : 5}"><td>Player ${i + 1}</td></tr>`);
+  const { document, window } = fakePage(`<div id="attended"><input id="fewtoggle"><input class="tablefilter" data-table="t"><div class="scroll">${
+    table(['Player'], rows, ' id="t"')}</div></div><div id="attp-all"></div><div id="attp-regular"></div>`);
+  sortTables(document, window);
+  wireTables(document);
+  const long = document.getElementById('t');
+  const shown = () => long.rows.slice(1).filter((line) => line.style.display !== 'none').map((line) => line.textContent);
+  const search = document.querySelector('.tablefilter');
+  const type = (text) => {
+    search.value = text;
+    search.dispatch('input');
+  };
+  type('player 30');
+  long.rows[0].cells[0].click();
+  assert.deepEqual(shown(), ['Player 30']);
+  type('');
+  const few = document.getElementById('fewtoggle');
+  few.checked = true;
+  few.dispatch('change');
+  assert.equal(shown().length, 15);
+  assert.ok(shown().every((name) => Number(name.split(' ')[1]) > 20));
+});
+
 test('a long table starts at 15 rows, and its search box reaches the hidden ones', () => {
   const names = Array.from({ length: 31 }, (_, i) => `Player ${i + 1}`);
   const { document, window } = fakePage(`<input class="tablefilter" data-table="long"><div class="scroll">${
@@ -188,9 +222,11 @@ const LINKS = [
     also: [{ n: 'Side', u: 'https://www.start.gg/tournament/side' }],
   },
 ];
+// a page whose lists came before anyone pressed anything
+const alreadyLoaded = () => ({ then: (open) => open() });
 function popupPage(html, popups) {
   const page = fakePage(`${html}${POPUP}`);
-  wirePopup(page.document, page.window, popups, LINKS);
+  wirePopup(page.document, page.window, popups, LINKS, alreadyLoaded);
   const [popup, title, list] = ['winmodal', 'winmodal-title', 'winmodal-list'].map(page.document.getElementById);
   return { ...page, popup, title, list, isOpen: () => popup.style.display === 'block' };
 }
@@ -224,6 +260,18 @@ test('a number opens the list behind it, with each group under one header', () =
   title.textContent = '';
   nothing.click();
   assert.equal(title.textContent, '');
+});
+
+test('closing a popup opened from inside another goes back to where the first one came from', () => {
+  const { document } = popupPage('<button class="clickable" data-k="all"></button>', {
+    all: { title: 'All', html: '<button class="clickable" data-k="ann"></button>' }, ann: { title: 'Ann', links: [0] },
+  });
+  const source = document.querySelector('.clickable');
+  source.click();
+  document.getElementById('winmodal-list').querySelector('.clickable').click();
+  assert.equal(document.getElementById('winmodal-title').textContent, 'Ann');
+  document.getElementById('winmodal-x').click();
+  assert.equal(document.focused, source);
 });
 
 test('a popup about someone has a button to their start.gg account, and one about nobody has none', () => {

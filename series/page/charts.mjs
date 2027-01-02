@@ -13,12 +13,11 @@ export function barList(items, { labelW = 170, valueW = 4.5, max = Math.max(...i
   if (!items.length) return '';
   const rows = items.map(({ label, value, color = BAR_COLOR, shown = value, key, icon = '' }) => {
     const share = Math.max(0, value / max).toFixed(4);
-    const data = `data-x="${esc(label)}" data-y="${esc(shown)}"${key ? ` data-k="${esc(key)}"` : ''}`;
+    const opens = `<button type="button" class="bar-h clickable" data-k="${esc(key)}" aria-label="${esc(label)}: ${esc(shown)}"></button>`;
     return `<div class="bar"><span class="bar-l" title="${esc(label)}">${esc(label)}${icon}</span>`
       + `<span class="bar-t" style="--w:calc((100% - ${valueW}em) * ${share})">`
       + `<span class="bar-f" style="background:${color}"></span>`
-      + `<button type="button" class="bar-h clickable" ${data} aria-label="${esc(label)}: ${esc(shown)}"></button>`
-      + `<span class="bar-v">${esc(shown)}</span></span></div>`;
+      + `${key ? opens : ''}<span class="bar-v">${esc(shown)}</span></span></div>`;
   });
   return `<div class="bars" style="--lw:${labelW}px;--hit:44px">${rows.join('')}</div>`;
 }

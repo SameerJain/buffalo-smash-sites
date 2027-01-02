@@ -60,10 +60,11 @@ export const PLAYER_COUNT_NOTE = [
   "and an event someone only got DQed at doesn't count for them.",
 ].join(' ');
 
-export function card(id, title, body, accent) {
-  const attributes = `${id ? ` id="${id}"` : ''}${accent ? ` style="border-top:4px solid ${accent}"` : ''}`;
-  return `<div class="card"${attributes}>${title ? `<h2>${title}</h2>` : ''}${body}</div>`;
-}
+export const card = (id, title, body) =>
+  `<div class="card"${id ? ` id="${id}"` : ''}>${title ? `<h2>${title}</h2>` : ''}${body}</div>`;
+
+// a, b and c
+export const inWords = (list) => (list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} and ${list.at(-1)}`);
 
 export function coverageNote({ gamePercent, reportedGames, games, setPercent, fullSets, sets }) {
   // with no scores saved there are no games to count, so it goes by sets
@@ -100,9 +101,9 @@ export function seriesSwitcher(current, registry) {
   return `<p class="series-switch">More: ${links.join(' · ')}</p>`;
 }
 
+const logoOf = (url) => `<svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="${LOGOS[new URL(url).hostname]}"/></svg>`;
 // where to find the people behind a series, as { label, links: { name: address } } from its config. each goes behind
 // its platform's mark. a platform with several channels has { channel: address } and opens a small popup of them
-const logoOf = (url) => `<svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="${LOGOS[new URL(url).hostname]}"/></svg>`;
 export function socialLinks(social) {
   if (!social) return '';
   // a channel's name in its address is what says whether it's live

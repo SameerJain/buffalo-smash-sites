@@ -35,11 +35,6 @@ export function saveNights(dir, out) {
   }
 }
 
-// everything saved for one night, so a rescrape replaces it
-export function dropNight(out, id) {
-  for (const key of Object.keys(NIGHT_FILES)) out[key] = out[key].filter((row) => (row.tournamentId ?? row.id) !== id);
-}
-
 // in its old one's place, or at the end when it's new
 export function putRow(rows, row, key) {
   const at = rows.findIndex((each) => each[key] === row[key]);
@@ -53,6 +48,11 @@ export function mergeRows(saved, fresh, key) {
   const rows = new Map(saved.map((row) => [row[key], row]));
   for (const row of fresh) if (hasResults(row) || !hasResults(rows.get(row[key]))) rows.set(row[key], row);
   return [...rows.values()];
+}
+
+// a night scraped again goes in beside everything else in its folder
+export function mergeNight(out, fresh) {
+  for (const key of Object.keys(NIGHT_FILES)) out[key] = mergeRows(out[key], fresh[key], key === 'nights' ? 'id' : 'eventId');
 }
 
 // one event per line, by date
@@ -88,9 +88,4 @@ export function addNights(dir, fresh, found) {
   if (fresh.offStandings.length) writeJSON(fileOf('offStandings'), merge('offStandings', 'tournamentId').sort(byStart));
   // off-week singles have a file of their own, so they reach the rivalries and never the character stats
   for (const key of ['chars', 'offChars']) if (fresh[key].length) mergeJsonl(fileOf(key), fresh[key]);
-  if (fresh.chars.length) {
-    const progressFile = path.join(dir, 'chars-progress.json');
-    const scraped = Object.fromEntries(fresh.chars.map((row) => [row.eventId, true]));
-    writeJSON(progressFile, { ...readJSON(progressFile, {}), ...scraped });
-  }
 }

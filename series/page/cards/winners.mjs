@@ -71,6 +71,6 @@ export function winnersCard(page) {
       + `<div class="scroll">${foldedBars(winnerBars(winners), { labelW: 170 })}</div>`
       + '<h3>Longest win streaks</h3>'
       + scrollTable('<th class="tx">Player</th><th>Wins in a row</th><th class="wr">Dates</th>', streakRows(page).join('\n'))
-      + `<h3>Every placement</h3>${filterInput('winners-q', 'winners-tbl', 'Search players…')}${winnersTable(page)}`, '#4c78a8'),
+      + `<h3>Every placement</h3>${filterInput('winners-q', 'winners-tbl', 'Search players…')}${winnersTable(page)}`),
   };
 }

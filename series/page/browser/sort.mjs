@@ -2,8 +2,8 @@
 // like "57% 4/7" or a 13–13 record
 export function sortTables(document, window) {
   const valueOf = (cell) => cell.dataset.v ?? cell.textContent.trim();
-  const looksNumeric = (text) => text === '' || /^-?[0-9.,%]+$/.test(text);
-  const numberOf = (text) => (text === '' ? -Infinity : parseFloat(text.replace(/,/g, '')));
+  const looksNumeric = (text) => text === '' || /^[-~]?[0-9.,]+(%|st|nd|rd|th)?$|^—$/.test(text);
+  const numberOf = (text) => (text === '' || text === '—' ? -Infinity : parseFloat(text.replace(/[~,]/g, '')));
 
   function sortRows(table, column, direction) {
     const rows = [...table.rows].slice(1);

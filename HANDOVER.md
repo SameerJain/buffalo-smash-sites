@@ -48,7 +48,7 @@ Everything they open is text and links in `series/configs/ub-smash-windows.mjs`.
 - **Past rankings:** add the new top 10 at the front of `ranks`, with where it was posted. The page doesn't show that part, it's there so you can check the list.
 - **SchuStats** (only Monday Night SmashBall): the pictures are listed in `series/data/monday-night-smashball/schustats.json` under their headings, and new ones have to be added by hand. Copy a line and change it. They sort by `month`, which is the month a highlight is for, or the month of the "Up to date to" line on a ranking. Each picture is a .webp in `series/data/photos/`, 1200 pixels wide so its small print can be read, named `schu-`, the number at the end of the post's address, then which picture it was.
 - **VODs:** add new videos at the front of their list, by the part of the YouTube address after `v=`.
-- **Photos:** put a small copy (.webp, about 100 KB) in `series/data/photos/`, then copy an entry in `photos` and change it. Every photo needs who made it and a link to where it's from. Ask people before you put up a photo of them. The small pictures in Controllers and Ruleset work the same way: a `gear-` or `stage-` file, and a `pic` on the item. The page doesn't show who made the small ones, so only use a picture whose license doesn't need a credit.
+- **Photos:** put a small copy (.webp, about 100 KB) in `series/data/photos/`, then copy an entry in `photos` and change it. Write down who made it and where it's from. The page doesn't show that, so only use a picture whose license doesn't need a credit. Ask people before you put up a photo of them. The small pictures in Controllers and Ruleset work the same way: a `gear-` or `stage-` file, and a `pic` on the item.
 
 ## Clips
 

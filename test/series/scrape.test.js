@@ -227,4 +227,8 @@ test('an extra game\'s bracket counts once a real set was played, and one that\'
   // a night recent enough to still be changing gets asked about again, and an empty answer then doesn't unplay it
   fakeSeries({ sets: () => [] });
   assert.deepEqual(await scrape({ now: old + 5, recheckDays: 30 }), { checked: 3, brackets: 2 });
+  // nor does one with its sets and nothing else take the results it had
+  fakeSeries({ sets: (id) => (id === 30 ? [] : [wonSet(id)]), standings: () => [], entrants: () => [] });
+  await scrape({ now: old + 5, recheckDays: 30 });
+  assert.deepEqual([read('standings.json')[0].standings.length, read('attendance-melee.json')[0].entrants.length], [3, 1]);
 });

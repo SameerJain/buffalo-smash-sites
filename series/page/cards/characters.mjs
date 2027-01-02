@@ -98,6 +98,6 @@ export function charactersCard(page) {
   return {
     id: 'characters', label: 'Characters',
     html: card('characters', `${game} characters`,
-      coverageNote(coverage) + characterStats(page) + matchupStats(page) + sharesByYear(page), '#4c78a8'),
+      coverageNote(coverage) + characterStats(page) + matchupStats(page) + sharesByYear(page)),
   };
 }

@@ -69,7 +69,10 @@ test('a refresh updates views, drops what it found before and lost, and leaves c
     addClip(db, { series: 'mine', title: 'Mine', url: url('best') });
     addClip(db, { series: 'mine', title: 'Kept', url: url('hand') });
     addClip(db, { series: 'mine', url: url('lost'), foundBy: 'refresh' });
+    addClip(db, { series: 'mine', title: 'Hidden', url: url('hidden'), place: 'hidden', foundBy: 'refresh' });
   }, at(dir));
   await saveClips('mine', dir, CFG, { file: at(dir), env, ask: fakeTwitch({ one: [[clip('best', 9, '2026-11-04T01:00:00Z')]] }) });
-  assert.deepEqual(savedIn(dir), [{ title: 'Mine', url: url('best'), views: 9 }, { title: 'Kept', url: url('hand'), views: 0 }]);
+  assert.deepEqual(savedIn(dir), [{ title: 'Mine', url: url('best'), views: 9 }, { title: 'Kept', url: url('hand'), views: 0 },
+    // one someone hid would come back showing if it left
+    { title: 'Hidden', url: url('hidden'), views: 0 }]);
 });

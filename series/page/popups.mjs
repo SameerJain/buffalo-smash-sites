@@ -60,10 +60,10 @@ function characterPopups({ characters, charRows, playersOf, people, tagOf, resul
     const players = [...pickedBy.get(name)].sort(([, a], [, b]) => a.localeCompare(b));
     const brackets = [...pickedAt.get(name).values()].map((link) => `<a href="${esc(link.u)}">${link.n}</a>`);
     return [`c:${name}`, {
-      title: `${name} · ${games} games`,
+      title: `${name} · ${count(games, 'game')}`,
       items: [
         `${wins} game wins · ${percent(winrate)}% winrate (95% ${percent(low)}–${percent(high)}%)`,
-        `${playersOf[name] ?? 0} players played them`,
+        `${count(playersOf[name] ?? 0, 'player')} played them`,
         ...players.map(([id, tag]) => people.personLink(id, tag)),
       ],
       html: `<p>${brackets.join(' · ')}</p>`,

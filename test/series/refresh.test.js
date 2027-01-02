@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { entry, main, saveNextEvent, waitForNetwork } from '../../series/refresh.mjs';
+import { BUSY, entry, main, saveNextEvent, waitForNetwork } from '../../series/refresh.mjs';
 import { dueNow } from '../../series/shared/refresh-state.mjs';
 import { quiet } from '../helpers/series-startgg.js';
 import { tempFolder } from '../helpers/temp-folder.js';
@@ -45,6 +45,12 @@ function openTick(t, state = {}, deps = {}) {
     log: () => said.splice(0).join('\n'),
   };
 }
+
+test('what a run couldn\'t get shows in --status until a run gets it', async (t) => {
+  const { tick, log } = openTick(t, { a: { lastRun: justNow, missed: ['doubles', 'clips'] }, b: { lastRun: justNow, missed: [] } });
+  await tick('--status');
+  assert.equal(log().match(/couldn't update .*/g).join(), "couldn't update doubles, clips last time, trying again next run");
+});
 
 test('a series comes due every 2 calendar days, whatever time the ticks land', () => {
   const due = (last, now) => dueNow(CFG, last && Date.parse(last), Date.parse(now)).due;
@@ -237,7 +243,7 @@ test('only one run at a time gets the lock, and it\'s given back however the run
   // another run is going: this very process, so it's alive
   writeFileSync(lockFile, JSON.stringify({ pid: process.pid, at: Date.now() }));
   log();
-  assert.equal(await run(), 0);
+  assert.equal(await run(), BUSY);
   assert.match(log(), /another run is going, leaving it to finish/);
   // looking at it doesn't need the lock
   assert.equal(await run({}, '--status'), 0);

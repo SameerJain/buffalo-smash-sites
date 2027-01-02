@@ -183,3 +183,17 @@ test('empty pre-event results are checked again after the tournament', async (t)
   await backfillDoubles(dir, { api, now: () => 400 });
   assert.equal(calls, 6);
 });
+
+test('a recent night asked about again keeps its doubles results when the answer is empty', async (t) => {
+  const dir = tempFolder(t);
+  putFiles(dir, { 'tournaments-events.json': [night([event(1)], { startAt: 100, endAt: 200 })] });
+  const nobody = async () => [];
+  const check = async (rows) => {
+    const api = { getTop8: async () => rows, getSetResults: nobody, getEntrants: nobody };
+    const { events } = await backfillDoubles(dir, { api, now: () => 300, refreshIds: new Set(['100']) });
+    return events[0].standings.map(({ name }) => name);
+  };
+  assert.deepEqual(await check([standing(1, [1, 2])]), ['1 / 2']);
+  assert.deepEqual(await check([]), ['1 / 2']);
+  assert.deepEqual(await check([standing(1, [3, 4])]), ['3 / 4']);
+});

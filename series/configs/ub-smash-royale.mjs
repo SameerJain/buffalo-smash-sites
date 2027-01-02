@@ -2,7 +2,7 @@
 import windows from './ub-smash-windows.mjs';
 
 const BOTH_ERAS = 'from before and after the club became the Smash Royale Series';
-const ULTIMATE = 'Totals and player lists count every game. Everything else is Ultimate only.';
+const ULTIMATE = 'Totals, attendance and player lists count every game. Everything else is Ultimate only.';
 const APART = 'Singles and doubles wins stay separate.';
 const MAIN_BRACKET = 'winner is from its main bracket, with the format next to it.';
 

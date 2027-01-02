@@ -3,7 +3,7 @@ import { charHead } from './page.mjs';
 
 export const seasonBars = ({ season }) => season.map(({ month, short, tournaments, avgAttendees }) => ({
   label: short, value: avgAttendees ?? 0, color: tournaments ? '#4c78a8' : '#cccccc',
-  shown: avgAttendees ? avgAttendees.toFixed(1) : '—', key: `m:${month}`,
+  shown: avgAttendees ? avgAttendees.toFixed(1) : '—', key: tournaments ? `m:${month}` : null,
 }));
 
 export const winnerBars = (winners) => winners.filter((winner) => winner.wins)

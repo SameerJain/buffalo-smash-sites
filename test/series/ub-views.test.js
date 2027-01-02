@@ -167,10 +167,16 @@ test('all of UB Smash counts every game in its totals and players, and keeps Mel
   for (const name of ['UB Smash Ultimate Singles', 'Smash Royale Series', 'UB Playing Melee', 'Midweek Melee at UB']) assert.ok(wordsOf('index', 'runs').includes(name), name);
   assert.doesNotMatch(wordsOf('royale', 'runs') ?? '', /Melee/);
 
-  // meleeRecords puts them back, marked, with the melee-only nights on the charts
+  // a melee-only night is in the attendance, and has no winner to show
+  const meleeOnly = page.tournaments.filter((t) => page.asideFrom.get(t.id) === 'melee');
+  const dates = new Set(page.crowds.map((night) => dstr(night.startAt)));
+  assert.ok(meleeOnly.length && meleeOnly.every((t) => dates.has(dstr(t.startAt))));
+  const { winnerOfNight } = workOut(page);
+  assert.ok(meleeOnly.every((t) => !winnerOfNight.has(t.id)));
+
+  // meleeRecords puts them back, marked
   const mixed = loadPage('ub-smash-royale', { ...everything, meleeRecords: true });
   assert.ok(workOut(mixed).winners.some(({ mark }) => mark === ' (Melee)'));
-  assert.ok(mixed.crowds.length > page.crowds.length);
 });
 
 test('the one-offs and NASB pages keep to their few numbers and lists', () => {

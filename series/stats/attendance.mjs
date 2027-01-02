@@ -16,22 +16,6 @@ export function attendanceRanking(rows, winsById = {}) {
   }).sort((a, b) => b.events - a.events || a.tag.localeCompare(b.tag));
 }
 
-// who came each night, one row per tournament: its ultimate bracket or off-week brackets, plus anyone in a melee event that
-// night. someone in more than one is still there once, since every count here goes per row. melee rows only join a night
-// already counted, so a club night that ran nothing but melee stays out. nightOf says which night a tournament id belongs
-// to, for two tournaments that were one evening
-export function nightsAttended(bracketRows, meleeRows = [], nightOf = (id) => id) {
-  const nights = new Map();
-  for (const row of bracketRows) {
-    const key = nightOf(row.tournamentId);
-    const night = nights.get(key);
-    if (night) night.entrants.push(...row.entrants);
-    else nights.set(key, { ...row, entrants: [...row.entrants] });
-  }
-  for (const row of meleeRows) nights.get(nightOf(row.tournamentId))?.entrants.push(...row.entrants);
-  return [...nights.values()];
-}
-
 // each date's crowd. two tournaments on one date were one evening, like a club night with melee next door, and start.gg
 // counts each on its own, so anyone on both entrant lists comes off once. the biggest one stands for the night
 export function attendanceNights(tournaments, rows, dayOf) {

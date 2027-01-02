@@ -44,7 +44,7 @@ export function shareTags(page, icon) {
   }), path.join(root, 'series/.previews'));
   const tags = previewTags({
     title, description: `${amount}, ${rest} ${since}. Every number comes from start.gg.`,
-    siteName: series.name, siteUrl: series.url, file: htmlFile, version: amount.replace(/\D/g, ''),
+    siteName: series.name, siteUrl: series.url, file: htmlFile, version: tiles.map(([, number]) => String(number).replace(/\D/g, '')).join('-'),
   });
   return { title, tags };
 }

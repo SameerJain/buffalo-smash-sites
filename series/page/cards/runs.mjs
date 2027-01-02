@@ -70,6 +70,6 @@ export function runsCard(page) {
     html: card('runs', `The series: ${title}`,
       `${runsPlayer(steps, totals, games)}<div class="scroll" id="runs-chart">${svgs}${ending}</div>`
       + runsTable(page)
-      + (runs.length > 1 ? `<h3>Average attendance by series</h3>${chart}` : ''), '#f58518'),
+      + (runs.length > 1 ? `<h3>Average attendance by series</h3>${chart}` : '')),
   };
 }

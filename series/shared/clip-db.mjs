@@ -57,13 +57,16 @@ export function placeClip(db, id, place) {
   if (!changes) throw new Error(`there's no clip number ${id}`);
 }
 
-// what a refresh found on Twitch. views change on every clip, and only the ones a refresh put there can come out
+// what a refresh found on Twitch. views change on every clip, and only one a refresh put there can come out, unless someone
+// has placed it since. a hidden one that left would come back showing
 export function saveFound(db, series, found) {
   db.exec('BEGIN');
   try {
     const before = clipsOf(db, series);
     const urls = new Set(found.map(({ url }) => url));
-    for (const { id, url, found_by: by } of before) if (by === 'refresh' && !urls.has(url)) db.prepare('DELETE FROM clips WHERE id = ?').run(id);
+    for (const { id, url, place, found_by: by } of before) {
+      if (by === 'refresh' && place === 'normal' && !urls.has(url)) db.prepare('DELETE FROM clips WHERE id = ?').run(id);
+    }
     for (const { title, url, views, made } of found) {
       const old = before.find((clip) => clip.url === url);
       if (old) db.prepare('UPDATE clips SET views = ? WHERE id = ?').run(views, old.id);

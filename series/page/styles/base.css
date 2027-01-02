@@ -209,7 +209,7 @@ nav a {
 }
 
 /* laid over each pill's own color, so softer text still reads on it */
-body.dark :is(.pill, .resetflag):not(.series-switch *) {
+body.dark .pill:not(.series-switch *) {
   box-shadow: inset 0 0 0 99px rgb(0 0 0 / 35%);
 }
 
@@ -288,10 +288,6 @@ body:not(.dark) #darkbtn .sun {
 
 body.nav-hidden nav {
   display: none;
-}
-
-rect.clickable:hover {
-  opacity: 0.7;
 }
 
 .dot {

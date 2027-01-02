@@ -1,6 +1,6 @@
-// records on a page that shows melee's too (meleeRecords in load.mjs). a person's events add up across games, but a win or
-// a set only says something
-// about the game it was in, so each game keeps its own and the ones outside the page's main game are marked
+// records on a page that shows melee's too (meleeRecords in load.mjs). a person's events add up across games, but a win or a
+// set only says something about the game it was in, so each game keeps its own, and the ones outside the page's main game are
+// marked
 import { headToHead, mostPlayed } from '../stats/head-to-head.mjs';
 import { streaksFromStandings, winnersFromStandings } from '../stats/winners.mjs';
 

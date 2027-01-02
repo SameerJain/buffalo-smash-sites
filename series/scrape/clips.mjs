@@ -1,10 +1,10 @@
 // the Smash clips from a series' own events on its Twitch channels, most viewed first, for the Clips window
-import { EVENT_LISTS } from '../backfill/organizers.mjs';
+import { DAY } from '../../src/time.js';
+import { EVERY_EVENT_LIST } from '../backfill/organizers.mjs';
 import { saveFound, withClips } from '../shared/clip-db.mjs';
 import { readFolders } from '../shared/files.mjs';
 import { dstr } from '../stats/dates.mjs';
 
-const DAY = 86_400;
 // twitch's ids for Ultimate and Melee, since the channels stream other games too
 const SMASH = new Set(['504461', '16282']);
 const SAME_MOMENT = 60; // seconds between people clipping the same thing live
@@ -56,7 +56,7 @@ async function findClips(channels, nights, { id, secret, ask = fetch }) {
 export async function saveClips(slug, dir, cfg, { env = process.env, ask, file } = {}) {
   const { TWITCH_CLIENT_ID: id, TWITCH_CLIENT_SECRET: secret } = env;
   if (!id || !secret) return 'kept the saved ones, since .env has no Twitch key';
-  const clips = await findClips(twitchChannels(cfg), readFolders(dir, EVENT_LISTS), { id, secret, ask });
+  const clips = await findClips(twitchChannels(cfg), readFolders(dir, EVERY_EVENT_LIST), { id, secret, ask });
   if (!clips.length) return 'kept the saved ones, since Twitch had none';
   withClips((db) => saveFound(db, slug, clips), file);
   return `${clips.length} from its events on Twitch`;

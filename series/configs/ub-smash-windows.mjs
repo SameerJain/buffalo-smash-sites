@@ -20,11 +20,6 @@ const MELEE_BANNER = {
   file: 'melee-at-ub.webp', about: 'The banner for Melee @ UB Smash Club #1, February 2025', by: 'UB Smash Club', from: 'start.gg',
   url: `${EVENT}melee-ub-smash-club-1-the-return`,
 };
-const CAMPUS = {
-  file: 'north-campus.webp', about: 'North Campus, where events are held', by: 'Andre Carrotflower', from: 'Wikimedia Commons, made smaller',
-  url: 'https://commons.wikimedia.org/wiki/File:%22North_Campus_Old_and_New%22,_University_at_Buffalo,_Amherst,_New_York_-_20230214.jpg',
-  license: { name: 'CC BY-SA 4.0', url: 'https://creativecommons.org/licenses/by-sa/4.0/' },
-};
 
 const GUIDE = {
   id: 'guide',
@@ -54,7 +49,6 @@ const GUIDE = {
       text: [
         'In fall 2026, events were Fridays in Clemens 120, with doors at 7:00 PM and bracket at 7:30 PM. The day and room can change each semester, so check the newest event.',
       ],
-      photos: [CAMPUS],
     },
     {
       heading: 'On weeks and off weeks',

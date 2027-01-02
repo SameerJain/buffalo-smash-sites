@@ -1,5 +1,5 @@
-// how a night gets scraped into the files it's saved as. each of these takes a night with its events and the lists to add to, and is false when the night
-// has nothing to save
+// how a night gets scraped into the files it's saved as. each of these takes a night with its events and the lists to add
+// to, and is false when the night has nothing to save
 import { MELEE, ULTIMATE } from '../../src/startgg/queue.js';
 import { MAIN_BRACKET_RE, OFFWEEK_SINGLES_RE } from '../shared/brackets.mjs';
 import {

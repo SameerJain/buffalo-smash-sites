@@ -46,8 +46,9 @@ export function openState(file, dryRun) {
 export function printStatus(slugs, state) {
   const when = (ms) => (ms ? new Date(ms).toLocaleString('en-US', { timeZone: 'America/New_York' }) : 'never');
   for (const slug of slugs) {
-    const { lastRun, events, pendingDeploy, failures, lastError } = state.of(slug);
+    const { lastRun, events, pendingDeploy, missed, failures, lastError } = state.of(slug);
     console.log(`${slug}: last run ${when(lastRun)}${events ? `, ${events} events live` : ''}${pendingDeploy ? ', DEPLOY PENDING' : ''}`);
+    if (missed?.length) console.log(`  couldn't update ${missed.join(', ')} last time, trying again next run`);
     if (failures) console.log(`  ${failures} failed in a row, last at ${when(lastError?.at)}: ${lastError?.message}`);
   }
 }

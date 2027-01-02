@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { BUSY } from '../../series/refresh.mjs';
 import { popUp, stillGoing, watch } from '../../series/watch.mjs';
 import { quiet } from '../helpers/series-startgg.js';
 import { tempFolder } from '../helpers/temp-folder.js';
@@ -16,7 +17,7 @@ async function evening(t, ask, more = {}) {
   const root = tempFolder(t, { 'notes/next-event.json': { id: 7, name: 'Night 7', startAt: START } });
   await watch('s', {
     root, registry: { s: { short: 'S', researchDir: 'notes', url: 'https://s.example' } },
-    ask: async () => ask(clock), now: () => clock, wait: async (ms) => { clock += ms / 1000; }, isRefreshing: () => false,
+    ask: async () => ask(clock), now: () => clock, wait: async (ms) => { clock += ms / 1000; },
     refresh: async (args) => { seen.refreshed.push([args, clock]); return 0; },
     tell: (text, url) => seen.told.push([text, url]),
     ...more,
@@ -39,10 +40,15 @@ test('the refresh waits for every bracket to end and for 10 quiet minutes, then 
 });
 
 test('a bracket nobody ends doesn\'t hold it up all night, and a failed refresh says so', async (t) => {
-  let refreshing = 3;
-  const { told } = await evening(t, () => [bracket('Side', 'ACTIVE')], { refresh: async () => 1, isRefreshing: () => refreshing-- > 0 });
+  const { told } = await evening(t, () => [bracket('Side', 'ACTIVE')], { refresh: async () => 1 });
   assert.match(told[0][0], /update failed.*Never ended: Side/);
-  assert.equal(refreshing, -1);
+});
+
+test('it waits out another refresh instead of taking that one for its own', async (t) => {
+  const answers = [BUSY, BUSY, 0];
+  const { told } = await evening(t, () => [bracket('Singles', 'COMPLETED')], { refresh: async () => answers.shift() });
+  assert.deepEqual(answers, []);
+  assert.match(told[0][0], /is done and the page is updated/);
 });
 
 test('no event today, or a series it doesn\'t know, stops right away', async (t) => {
